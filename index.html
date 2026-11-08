@@ -50,6 +50,7 @@
                 <div class="nav-menu" id="navMenu">
                     <a href="#about" data-i18n="nav_about">ABOUT</a>
                     <a href="#skills" data-i18n="nav_stack">STACK</a>
+                    <a href="#k8s" data-i18n="nav_k8s">K8S</a>
                     <a href="#experience" data-i18n="nav_exp">EXP</a>
                     <a href="#projects" data-i18n="nav_projects">PROJECTS</a>
                     <a href="#education" data-i18n="nav_edu">EDU</a>
@@ -113,8 +114,20 @@
                     </div>
 
                     <div class="status-widget float-anim">
+                        <svg class="k8s-ornament-wheel status-k8s-watermark" viewBox="0 0 100 100" aria-hidden="true">
+                            <polygon points="50,6 84.4,22.6 92.9,59.8 69.1,89.6 30.9,89.6 7.1,59.8 15.6,22.6" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" />
+                            <circle cx="50" cy="50" r="23" fill="none" stroke="currentColor" stroke-width="4.5" />
+                            <circle cx="50" cy="50" r="8" fill="currentColor" />
+                            <line x1="50" y1="50" x2="50" y2="16" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                            <line x1="50" y1="50" x2="76.6" y2="28.8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                            <line x1="50" y1="50" x2="83.1" y2="57.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                            <line x1="50" y1="50" x2="64.8" y2="80.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                            <line x1="50" y1="50" x2="35.2" y2="80.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                            <line x1="50" y1="50" x2="16.9" y2="57.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                            <line x1="50" y1="50" x2="23.4" y2="28.8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                        </svg>
                         <div class="status-widget-top">CURRENT_NODE // PRODUCTION</div>
-                        <div class="status-widget-main"><i class="fa-solid fa-cubes"></i> PT LINK NET TBK</div>
+                        <div class="status-widget-main"><i class="devicon-kubernetes-plain"></i> PT LINK NET TBK</div>
                         <div class="status-widget-sub">CLUSTERS: GKE &bull; EKS &bull; TKE</div>
                     </div>
                 </div>
@@ -377,10 +390,170 @@
         </div>
     </section>
 
-    <!-- 003 // EXPERIENCE DEPLOYMENT LOGS -->
+    <!-- 003 // INTERACTIVE KUBERNETES ARCHITECTURE & LIVE TOPOLOGY -->
+    <section class="section-wrapper" id="k8s">
+        <div class="section-head-row reveal">
+            <h2 class="section-header" data-i18n="sec_k8s_title">003 // K8S_ARCHITECTURE</h2>
+            <span class="section-sub-note" data-i18n="sec_k8s_sub">// MULTI-CLOUD BLUEPRINT &amp; LIVE POD TOPOLOGY</span>
+        </div>
+
+        <div class="k8s-panel reveal delay-100">
+            <!-- Top Control Plane Header with K8s Wheel Ornament -->
+            <div class="k8s-panel-header">
+                <svg class="k8s-ornament-wheel k8s-panel-watermark" viewBox="0 0 100 100" aria-hidden="true">
+                    <polygon points="50,6 84.4,22.6 92.9,59.8 69.1,89.6 30.9,89.6 7.1,59.8 15.6,22.6" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" />
+                    <circle cx="50" cy="50" r="23" fill="none" stroke="currentColor" stroke-width="4" />
+                    <circle cx="50" cy="50" r="8" fill="currentColor" />
+                    <line x1="50" y1="50" x2="50" y2="16" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" />
+                    <line x1="50" y1="50" x2="76.6" y2="28.8" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" />
+                    <line x1="50" y1="50" x2="83.1" y2="57.6" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" />
+                    <line x1="50" y1="50" x2="64.8" y2="80.6" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" />
+                    <line x1="50" y1="50" x2="35.2" y2="80.6" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" />
+                    <line x1="50" y1="50" x2="16.9" y2="57.6" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" />
+                    <line x1="50" y1="50" x2="23.4" y2="28.8" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" />
+                </svg>
+
+                <div class="k8s-header-top">
+                    <div class="k8s-badge-cluster">
+                        <i class="devicon-kubernetes-plain"></i> <span data-i18n="k8s_badge">CONTROL_PLANE // MULTI-CLOUD ORCHESTRATION</span>
+                    </div>
+                    <div class="k8s-api-pill">
+                        <span class="k8s-pulse-dot"></span> <span id="k8sApiStatus">API_SERVER: HEALTHY</span>
+                    </div>
+                </div>
+
+                <div class="k8s-ctx-bar">
+                    <div class="k8s-ctx-tabs" role="tablist" aria-label="Kubernetes Cluster Contexts">
+                        <button type="button" class="k8s-ctx-tab active" data-cluster="gke">
+                            <i class="devicon-googlecloud-plain colored"></i> <span>ctx: gke-prod</span>
+                        </button>
+                        <button type="button" class="k8s-ctx-tab" data-cluster="eks">
+                            <i class="fa-brands fa-aws" style="color: #FF9900;"></i> <span>ctx: eks-prod</span>
+                        </button>
+                        <button type="button" class="k8s-ctx-tab" data-cluster="tke">
+                            <i class="fa-solid fa-cloud" style="color: #00A4FF;"></i> <span>ctx: tke-prod</span>
+                        </button>
+                        <button type="button" class="k8s-ctx-tab" data-cluster="k3s">
+                            <i class="devicon-linux-plain"></i> <span>ctx: k3s-lab</span>
+                        </button>
+                    </div>
+
+                    <div class="k8s-ctx-actions">
+                        <button type="button" class="k8s-action-btn rollout" id="k8sRolloutBtn" title="Simulate Zero-Downtime Rolling Update">
+                            <i class="fa-solid fa-rotate"></i> <span data-i18n="k8s_btn_rollout">ROLLING UPDATE</span>
+                        </button>
+                        <button type="button" class="k8s-action-btn yaml" id="k8sYamlBtn" title="View Production Kubernetes Manifests">
+                            <i class="fa-solid fa-file-code"></i> <span data-i18n="k8s_btn_yaml">K8S YAML</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cluster Telemetry Summary Strip -->
+            <div class="k8s-telemetry-grid">
+                <div class="k8s-stat-box">
+                    <span class="k8s-stat-k" data-i18n="k8s_stat_1">ACTIVE_CLUSTER</span>
+                    <span class="k8s-stat-v" id="k8sStatProvider">Google GKE (Prod)</span>
+                </div>
+                <div class="k8s-stat-box">
+                    <span class="k8s-stat-k">KUBE_VERSION &amp; ZONE</span>
+                    <span class="k8s-stat-v" id="k8sStatVersion">v1.30 • asia-southeast2</span>
+                </div>
+                <div class="k8s-stat-box">
+                    <span class="k8s-stat-k">WORKER_NODES</span>
+                    <span class="k8s-stat-v green" id="k8sStatNodes">3 / 3 Ready</span>
+                </div>
+                <div class="k8s-stat-box">
+                    <span class="k8s-stat-k">POD_REPLICAS</span>
+                    <span class="k8s-stat-v cyan" id="k8sStatPods">9 / 9 Running</span>
+                </div>
+            </div>
+
+            <!-- 01 // INTERACTIVE CLUSTER ARCHITECTURE BLUEPRINT -->
+            <div class="k8s-subblock">
+                <div class="k8s-subhead">
+                    <span class="k8s-subhead-title"><i class="fa-solid fa-diagram-project"></i> <span data-i18n="k8s_arch_title">01 // PRODUCTION_TRAFFIC_&_CICD_BLUEPRINT</span></span>
+                    <span class="k8s-subhead-hint" data-i18n="k8s_arch_hint">CLICK ANY NODE TO INSPECT LAYER</span>
+                </div>
+
+                <div class="k8s-arch-flow">
+                    <button type="button" class="k8s-arch-node" data-arch="cicd">
+                        <span class="k8s-node-step">STAGE_01</span>
+                        <div class="k8s-node-icon"><i class="fa-solid fa-code-branch"></i></div>
+                        <div class="k8s-node-name">CI/CD &amp; Sec Gate</div>
+                        <div class="k8s-node-sub">Azure DevOps &bull; Trivy</div>
+                    </button>
+
+                    <div class="k8s-arch-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></div>
+
+                    <button type="button" class="k8s-arch-node" data-arch="ingress">
+                        <span class="k8s-node-step">STAGE_02</span>
+                        <div class="k8s-node-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="k8s-node-name">WAF &amp; Ingress</div>
+                        <div class="k8s-node-sub">FortiWeb &bull; K8s Ingress</div>
+                    </button>
+
+                    <div class="k8s-arch-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></div>
+
+                    <button type="button" class="k8s-arch-node active" data-arch="workloads">
+                        <span class="k8s-node-step">STAGE_03</span>
+                        <div class="k8s-node-icon"><i class="devicon-kubernetes-plain"></i></div>
+                        <div class="k8s-node-name">Service &amp; Pods</div>
+                        <div class="k8s-node-sub">Deployments &bull; HA</div>
+                    </button>
+
+                    <div class="k8s-arch-arrow" aria-hidden="true"><i class="fa-solid fa-arrows-left-right"></i></div>
+
+                    <button type="button" class="k8s-arch-node" data-arch="secrets">
+                        <span class="k8s-node-step">STAGE_04</span>
+                        <div class="k8s-node-icon"><i class="fa-solid fa-vault"></i></div>
+                        <div class="k8s-node-name">Config &amp; Secrets</div>
+                        <div class="k8s-node-sub">ConfigMap &bull; Key Vault</div>
+                    </button>
+
+                    <div class="k8s-arch-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></div>
+
+                    <button type="button" class="k8s-arch-node" data-arch="telemetry">
+                        <span class="k8s-node-step">STAGE_05</span>
+                        <div class="k8s-node-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="k8s-node-name">Observability</div>
+                        <div class="k8s-node-sub">Prometheus &bull; Grafana</div>
+                    </button>
+                </div>
+
+                <!-- Dynamic Layer Inspector -->
+                <div class="k8s-inspector" id="k8sInspector">
+                    <div class="k8s-inspector-top">
+                        <span class="k8s-inspector-kind" id="k8sInspKind">KIND: Deployment &amp; ClusterIP Service</span>
+                        <code class="k8s-inspector-cmd" id="k8sInspCmd">$ kubectl rollout status deployment/core-api -n production</code>
+                    </div>
+                    <p class="k8s-inspector-desc" id="k8sInspDesc">
+                        Managing high-availability Pod replicas across GKE, EKS, and TKE with readiness/liveness probes, rolling updates, and rapid incident triage for CrashLoopBackOff &amp; ImagePullBackOff.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 02 // LIVE CLUSTER TOPOLOGY & POD VISUALIZER -->
+            <div class="k8s-subblock k8s-topology-block">
+                <div class="k8s-subhead">
+                    <span class="k8s-subhead-title"><i class="fa-solid fa-cubes"></i> <span data-i18n="k8s_topo_title">02 // LIVE_NODE_&_POD_TOPOLOGY</span></span>
+                    <span class="k8s-subhead-hint" data-i18n="k8s_topo_hint">CLICK ANY POD TO RUN KUBECTL DESCRIBE</span>
+                </div>
+
+                <div class="k8s-nodes-grid" id="k8sNodesGrid"></div>
+
+                <div class="k8s-console-bar">
+                    <span class="k8s-console-prompt">kubectl&gt;</span>
+                    <span class="k8s-console-text" id="k8sEventStream">get pods -n production -o wide — All replicas Running (0 restarts)</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 004 // EXPERIENCE DEPLOYMENT LOGS -->
     <section class="section-wrapper" id="experience">
         <div class="section-head-row reveal">
-            <h2 class="section-header">003 // EXP_LOGS</h2>
+            <h2 class="section-header">004 // EXP_LOGS</h2>
             <span class="section-sub-note" data-i18n="sec_exp_sub">// PRODUCTION WORKLOADS &amp; OPERATIONS</span>
         </div>
 
@@ -388,7 +561,19 @@
             <!-- PT Link Net Tbk -->
             <article class="card exp-card active-role reveal delay-100">
                 <div class="exp-sidebar">
-                    <div>
+                    <svg class="k8s-ornament-wheel exp-k8s-watermark" viewBox="0 0 100 100" aria-hidden="true">
+                        <polygon points="50,6 84.4,22.6 92.9,59.8 69.1,89.6 30.9,89.6 7.1,59.8 15.6,22.6" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" />
+                        <circle cx="50" cy="50" r="23" fill="none" stroke="currentColor" stroke-width="4.5" />
+                        <circle cx="50" cy="50" r="8" fill="currentColor" />
+                        <line x1="50" y1="50" x2="50" y2="16" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                        <line x1="50" y1="50" x2="76.6" y2="28.8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                        <line x1="50" y1="50" x2="83.1" y2="57.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                        <line x1="50" y1="50" x2="64.8" y2="80.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                        <line x1="50" y1="50" x2="35.2" y2="80.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                        <line x1="50" y1="50" x2="16.9" y2="57.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                        <line x1="50" y1="50" x2="23.4" y2="28.8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+                    </svg>
+                    <div style="position: relative; z-index: 1;">
                         <div class="exp-status-pill">
                             <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-green); display: inline-block;"></span>
                             <span data-i18n="exp1_date">JUL 2026 - PRESENT</span>
@@ -398,8 +583,8 @@
                         <div class="exp-loc-badge"><i class="fa-solid fa-location-dot"></i> Tangerang, Indonesia</div>
                     </div>
 
-                    <div style="font-family: var(--font-mono); font-size: 0.75rem; border-top: 2px solid rgba(255,255,255,0.4); padding-top: 10px;">
-                        STATUS: ACTIVE_NODE // MULTI-CLOUD
+                    <div style="position: relative; z-index: 1; font-family: var(--font-mono); font-size: 0.75rem; border-top: 2px solid rgba(255,255,255,0.4); padding-top: 10px; display: flex; align-items: center; gap: 6px;">
+                        <i class="devicon-kubernetes-plain"></i> STATUS: ACTIVE_NODE // MULTI-CLOUD
                     </div>
                 </div>
 
@@ -462,10 +647,10 @@
         </div>
     </section>
 
-    <!-- 004 // PERSONAL LAB PROJECTS -->
+    <!-- 005 // PERSONAL LAB PROJECTS -->
     <section class="section-wrapper" id="projects">
         <div class="section-head-row reveal">
-            <h2 class="section-header" data-i18n="sec_prj_title">004 // PERSONAL_PROJECTS</h2>
+            <h2 class="section-header" data-i18n="sec_prj_title">005 // PERSONAL_PROJECTS</h2>
             <span class="section-sub-note" data-i18n="sec_prj_sub">// CI/CD PIPELINES, DEVSECOPS &amp; K8S LABS</span>
         </div>
 
@@ -527,7 +712,7 @@
             <!-- Track App -->
             <article class="card prj-card reveal delay-200">
                 <div class="prj-topbar">
-                    <span>PRJ_02 // CLUSTER_LAB</span>
+                    <span><i class="devicon-kubernetes-plain" style="color: var(--accent-text-cyan); margin-right: 4px;"></i> PRJ_02 // CLUSTER_LAB</span>
                     <span class="prj-badge cyan">K8S / CD &amp; TELEMETRY</span>
                 </div>
 
@@ -578,10 +763,10 @@
         </div>
     </section>
 
-    <!-- 005 // EDUCATION & CERTIFICATIONS -->
+    <!-- 006 // EDUCATION & CERTIFICATIONS -->
     <section class="section-wrapper" id="education">
         <div class="section-head-row reveal">
-            <h2 class="section-header">005 // EDU_CERTS</h2>
+            <h2 class="section-header">006 // EDU_CERTS</h2>
             <span class="section-sub-note" data-i18n="sec_edu_sub">// DEGREES, BOOTCAMPS &amp; VERIFIED CREDENTIALS</span>
         </div>
 
@@ -625,7 +810,7 @@
                 <h3 style="font-size: 1.15rem; margin-bottom: 16px;"><i class="fa-solid fa-award" style="color: var(--accent-text-green);"></i> <span data-i18n="edu_cert_title">Certifications</span></h3>
                 <ul class="cert-list-brutal">
                     <li>
-                        <div class="cert-name"><i class="fa-brands fa-aws" style="color: var(--accent-orange);"></i> AWS re/Start Graduate Badge</div>
+                        <div class="cert-name"><i class="fa-brands fa-aws" style="color: #FF9900;"></i> AWS re/Start Graduate Badge</div>
                         <div class="cert-issuer">Amazon Web Services</div>
                     </li>
                     <li>
@@ -641,10 +826,10 @@
         </div>
     </section>
 
-    <!-- 006 // OPERATIONAL PLAYBOOK SECTION -->
+    <!-- 007 // OPERATIONAL PLAYBOOK SECTION -->
     <section class="section-wrapper" id="playbook" style="margin-bottom: 84px;">
         <div class="section-head-row reveal">
-            <h2 class="section-header">006 // OPS_PLAYBOOK</h2>
+            <h2 class="section-header">007 // OPS_PLAYBOOK</h2>
             <span class="section-sub-note" data-i18n="sec_play_sub">// HOW I OPERATE &amp; AUTOMATE IN PRODUCTION</span>
         </div>
 
@@ -655,7 +840,7 @@
                     <span class="playbook-id">RUNBOOK_01</span>
                     <span class="playbook-tag orange">MULTI-CLOUD K8S</span>
                 </div>
-                <h3 class="playbook-title"><i class="fa-solid fa-cubes" style="color: var(--accent-orange);"></i> <span data-i18n="play1_title">K8s Triage &amp; Zero-Downtime Ops</span></h3>
+                <h3 class="playbook-title"><i class="devicon-kubernetes-plain" style="color: var(--accent-orange);"></i> <span data-i18n="play1_title">K8s Triage &amp; Zero-Downtime Ops</span></h3>
                 <div class="playbook-cmd">
                     <code>$ kubectl rollout status deploy/app -n prod</code>
                 </div>
