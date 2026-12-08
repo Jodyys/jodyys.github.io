@@ -103,13 +103,13 @@ const i18nID = {
     },
     html: {
         hero_desc: 'Halo, saya <strong>Devin Jodiyudanto</strong> — membangun infrastruktur cloud yang andal, mengotomasi deployment CI/CD, dan menjaga sistem production tetap stabil.',
-        about_p1: 'Saya seorang <strong>DevOps Engineer</strong> yang berfokus pada <strong>Cloud Engineering, Multi-Cloud Kubernetes, dan DevSecOps</strong>. Saat ini menangani cluster Kubernetes production di <strong>GKE, EKS, dan TKE</strong> pada PT Link Net Tbk untuk menjembatani kecepatan rilis developer dan stabilitas production melalui otomasi CI/CD, manajemen secret, dan penanganan insiden.',
+        about_p1: 'Saya seorang <strong>DevOps Engineer</strong> yang berfokus pada <strong>Cloud Engineering, Multi-Cloud Kubernetes, dan DevSecOps</strong>. Saat ini menangani cluster Kubernetes production di <strong>GKE, EKS, dan TKE</strong> pada PT Link Net Tbk untuk menjembatani kecepatan rilis developer dan stabilitas production melalui otomasi CI/CD, manajemen secret via <strong>External Secrets Operator (Azure Key Vault)</strong>, dan penanganan insiden.',
         about_p2: 'Mulai dari otomasi agen monitoring di server Linux menggunakan <strong>Ansible</strong> hingga penerapan security gate (<strong>SonarQube, Gitleaks, Trivy</strong>) di dalam workflow CI, saya fokus membangun infrastruktur cloud-native yang terukur, terpantau, dan konsisten.',
-        exp1_b1: 'Mengelola dan memelihara cluster Kubernetes production lintas environment <strong>GKE, EKS, dan TKE</strong> untuk aplikasi berkeandalan tinggi.',
-        exp1_b2: 'Mengelola dan memelihara <strong>pipeline CI/CD Azure DevOps</strong> guna mengotomasi proses build, deployment, dan rilis aplikasi.',
-        exp1_b3: 'Mengadministrasi resource Kubernetes—Deployments, Services, Ingress, ConfigMaps, dan Secrets—yang terintegrasi aman dengan <strong>Azure Key Vault</strong>.',
-        exp1_b4: 'Mendiagnosis dan menyelesaikan insiden Kubernetes di production, termasuk <span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, dan <span class="code-chip">CreateContainerConfigError</span>.',
-        exp1_b5: 'Berkolaborasi dengan tim Developer, QA, DBA, dan Infrastruktur untuk mengeksekusi rolling update, restart pod, validasi rilis, dan pembaruan konfigurasi.',
+        exp1_b1: 'Memelihara cluster Kubernetes production lintas environment <strong>GKE, TKE, dan multi-account AWS EKS</strong>, serta mengelola lifecycle container image di <strong>Amazon ECR</strong>.',
+        exp1_b2: 'Merancang dan memelihara <strong>pipeline CI/CD dan IaC Azure DevOps</strong>, mencakup Service Connections, promosi rilis multi-environment (Dev &rarr; Staging &rarr; Prod), dan PR approval gates.',
+        exp1_b3: 'Mengadministrasi resource Kubernetes (Deployments, Services, Ingress, TLS, ConfigMaps) serta menyinkronkan secret secara aman melalui <strong>External Secrets Operator (ExternalSecret)</strong> dengan <strong>Azure Key Vault</strong>.',
+        exp1_b4: 'Mendiagnosis insiden production (<span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, <span class="code-chip">CreateContainerConfigError</span>, <span class="code-chip">OOMKilled</span>) dan masalah konektivitas lintas VPC/internal menggunakan <span class="code-chip">kubectl debug</span> (netshoot, curl).',
+        exp1_b5: 'Berkolaborasi dengan tim Developer, QA, DBA, dan Infrastruktur dalam rolling update dan validasi rilis, sekaligus menyusun SOP internal DevOps untuk pipeline, AKV, dan operasional K8s.',
         exp2_b1: 'Membangun dan mengonfigurasi monitoring sistem serta analitik log menggunakan <strong>Prometheus, Grafana, Kibana, FortiWeb, dan FortiGate</strong> untuk visibilitas infrastruktur menyeluruh.',
         exp2_b2: 'Mengotomasi instalasi agen monitoring (<strong>Node Exporter, cAdvisor</strong>) di <strong>7 server Linux</strong> menggunakan playbook <strong>Ansible</strong>.',
         exp2_b3: 'Mengonfigurasi dan mengelola keamanan firewall <strong>FortiGate</strong>, aturan web filtering, security profile, pembaruan firmware, serta kebijakan Data Loss Prevention (DLP).',
@@ -121,7 +121,7 @@ const i18nID = {
         prj2_b1: 'Membangun pipeline <strong>Jenkins CI/CD</strong> end-to-end yang mengotomasi pemaketan kontainer dan deployment ke cluster <strong>Kubernetes (K3s)</strong>.',
         prj2_b2: 'Mengelola workload aplikasi di K3s lengkap dengan aturan routing Ingress dan isolasi resource berbasis namespace.',
         prj2_b3: 'Menyiapkan pemantauan cluster menggunakan <strong>Prometheus, Node Exporter, dan dashboard kustom Grafana</strong> untuk telemetri host secara real-time.',
-        play1_desc: 'Menjaga ketersediaan tinggi workload di <strong>GKE, EKS, dan TKE</strong>—mengelola Ingress, ConfigMaps, dan secret <strong>Azure Key Vault</strong> sekaligus menangani insiden <span class="code-chip">CrashLoopBackOff</span> &amp; <span class="code-chip">ImagePullBackOff</span> secara cepat.',
+        play1_desc: 'Menjaga ketersediaan tinggi workload di <strong>GKE, EKS, dan TKE</strong>—mengelola Ingress, ConfigMaps, dan secret <strong>Azure Key Vault</strong> sekaligus menangani insiden <span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, dan <span class="code-chip">OOMKilled</span> menggunakan <span class="code-chip">kubectl debug</span> dan sinkronisasi <span class="code-chip">ExternalSecret</span>.',
         play2_desc: 'Mengotomasi alur build-hingga-rilis di <strong>Azure DevOps &amp; Jenkins</strong> dengan pemeriksaan secret <strong>Gitleaks</strong>, quality gate SAST <strong>SonarQube</strong>, dan pemindaian image <strong>Trivy</strong> sebelum push ke registry.',
         play3_desc: 'Menyebarkan agen monitoring ke seluruh host Linux via <strong>Ansible</strong>, alerting kustom <strong>Prometheus &amp; Grafana</strong>, kebijakan DLP <strong>FortiGate / FortiWeb</strong>, serta backup NAS terjadwal dengan <strong>Bash + Cron</strong>.'
     }
@@ -749,14 +749,14 @@ const k8sArchLayers = {
     workloads: {
         kind: 'KIND: Deployment & ClusterIP Service',
         cmd: '$ kubectl rollout status deployment/core-api -n production',
-        en: 'Maintaining high-availability Pod replicas across GKE, EKS, and TKE—executing zero-downtime rolling updates and resolving CrashLoopBackOff, ImagePullBackOff, & CreateContainerConfigError incidents.',
-        id: 'Menjaga ketersediaan tinggi replika Pod di GKE, EKS, dan TKE—mengeksekusi rolling update zero-downtime serta menangani insiden CrashLoopBackOff, ImagePullBackOff, & CreateContainerConfigError.'
+        en: 'Maintaining high-availability Pod replicas across GKE, EKS, and TKE—executing zero-downtime rolling updates and resolving CrashLoopBackOff, ImagePullBackOff, and OOMKilled incidents using kubectl debug and ExternalSecret syncs.',
+        id: 'Menjaga ketersediaan tinggi replika Pod di GKE, EKS, dan TKE—mengeksekusi rolling update zero-downtime serta menangani insiden CrashLoopBackOff, ImagePullBackOff, dan OOMKilled menggunakan kubectl debug dan sinkronisasi ExternalSecret.'
     },
     secrets: {
-        kind: 'KIND: ConfigMap & Azure Key Vault Secret',
-        cmd: '$ kubectl describe secret core-api-kv-secret -n production',
-        en: 'Decoupling runtime environment configurations via ConfigMaps while injecting sensitive credentials securely from Azure Key Vault into production Kubernetes namespaces.',
-        id: 'Memisahkan konfigurasi environment aplikasi melalui ConfigMaps sekaligus menyuntikkan kredensial sensitif secara aman dari Azure Key Vault ke namespace Kubernetes production.'
+        kind: 'KIND: ConfigMap & ExternalSecret (Azure Key Vault)',
+        cmd: '$ kubectl get externalsecret core-api-kv-secret -n production',
+        en: 'Decoupling runtime environment configurations via ConfigMaps while syncing sensitive credentials securely from Azure Key Vault into Kubernetes via External Secrets Operator (ExternalSecret).',
+        id: 'Memisahkan konfigurasi environment aplikasi melalui ConfigMaps sekaligus menyinkronkan kredensial sensitif secara aman dari Azure Key Vault ke Kubernetes melalui External Secrets Operator (ExternalSecret).'
     },
     telemetry: {
         kind: 'STACK: Prometheus, Node Exporter, cAdvisor & Grafana',

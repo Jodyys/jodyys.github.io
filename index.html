@@ -180,7 +180,7 @@
                 <div class="card-tag" data-i18n="about_tag">PROFILE_SUMMARY</div>
                 <div class="about-copy">
                     <p data-i18n-html="about_p1">
-                        I’m a <strong>DevOps Engineer</strong> passionate about <strong>Cloud Engineering, Multi-Cloud Kubernetes, and DevSecOps</strong>. Currently supporting production Kubernetes clusters across <strong>GKE, EKS, and TKE</strong> at PT Link Net Tbk, I bridge development speed and production stability through automated CI/CD pipelines, secure secret management, and fast incident resolution.
+                        I’m a <strong>DevOps Engineer</strong> passionate about <strong>Cloud Engineering, Multi-Cloud Kubernetes, and DevSecOps</strong>. Currently supporting production Kubernetes clusters across <strong>GKE, EKS, and TKE</strong> at PT Link Net Tbk, I bridge development speed and production stability through automated CI/CD pipelines, secure secret management via <strong>External Secrets Operator (Azure Key Vault)</strong>, and fast incident resolution.
                     </p>
                     <p data-i18n-html="about_p2">
                         From automating monitoring agents across Linux servers with <strong>Ansible</strong> to enforcing shift-left security gates (<strong>SonarQube, Gitleaks, Trivy</strong>) inside CI workflows, I focus on building scalable, observable, and repeatable cloud-native infrastructure.
@@ -226,7 +226,7 @@
                         </div>
                         <div class="spec-row">
                             <span class="spec-k">SECRET_&_FIREWALL</span>
-                            <span class="spec-v">Azure Key Vault, FortiGate, FortiWeb</span>
+                            <span class="spec-v">Azure Key Vault (ESO), FortiGate, FortiWeb</span>
                         </div>
                         <div class="spec-row">
                             <span class="spec-k">BASE_ENVIRONMENT</span>
@@ -276,7 +276,7 @@
                 <div class="stack-module" data-cat="cloud">
                     <div class="matrix-icon"><i class="fa-brands fa-aws" style="color: #FF9900;"></i></div>
                     <div class="matrix-info">
-                        <div class="matrix-title">AWS (EKS, EC2, IAM, VPC)</div>
+                        <div class="matrix-title">AWS (EKS, ECR, EC2, IAM, VPC)</div>
                         <div class="matrix-desc">Cloud Infrastructure</div>
                     </div>
                 </div>
@@ -308,7 +308,7 @@
                 <div class="stack-module" data-cat="cloud">
                     <div class="matrix-icon"><i class="fa-solid fa-boxes-stacked" style="color: #2496ED;"></i></div>
                     <div class="matrix-info">
-                        <div class="matrix-title">Docker Hub</div>
+                        <div class="matrix-title">Docker Hub &amp; Amazon ECR</div>
                         <div class="matrix-desc">Container Image Registry</div>
                     </div>
                 </div>
@@ -341,7 +341,7 @@
                 <div class="stack-module" data-cat="cicd-sec">
                     <div class="matrix-icon"><i class="fa-solid fa-vault" style="color: #F59E0B;"></i></div>
                     <div class="matrix-info">
-                        <div class="matrix-title">Azure Key Vault</div>
+                        <div class="matrix-title">Azure Key Vault &amp; External Secrets</div>
                         <div class="matrix-desc">Secret Management</div>
                     </div>
                 </div>
@@ -528,7 +528,7 @@
                         <code class="k8s-inspector-cmd" id="k8sInspCmd">$ kubectl rollout status deployment/core-api -n production</code>
                     </div>
                     <p class="k8s-inspector-desc" id="k8sInspDesc">
-                        Managing high-availability Pod replicas across GKE, EKS, and TKE with readiness/liveness probes, rolling updates, and rapid incident triage for CrashLoopBackOff &amp; ImagePullBackOff.
+                        Managing high-availability Pod replicas across GKE, EKS, and TKE with readiness/liveness probes, rolling updates, and incident triage for CrashLoopBackOff, ImagePullBackOff, and OOMKilled using kubectl debug and ExternalSecret syncs.
                     </p>
                 </div>
             </div>
@@ -590,11 +590,11 @@
 
                 <div class="exp-body">
                     <ul class="exp-bullets">
-                        <li data-i18n-html="exp1_b1">Supported and maintained production Kubernetes clusters across <strong>GKE, EKS, and TKE</strong> environments for high-availability applications.</li>
-                        <li data-i18n-html="exp1_b2">Managed and maintained <strong>Azure DevOps CI/CD pipelines</strong> to automate application build, deployment, and release workflows.</li>
-                        <li data-i18n-html="exp1_b3">Administered Kubernetes resources—Deployments, Services, Ingress, ConfigMaps, and Secrets—integrated securely with <strong>Azure Key Vault</strong>.</li>
-                        <li data-i18n-html="exp1_b4">Diagnosed and resolved production Kubernetes incidents, including <span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, and <span class="code-chip">CreateContainerConfigError</span>.</li>
-                        <li data-i18n-html="exp1_b5">Collaborated with Developer, QA, DBA, and Infrastructure teams to execute rolling updates, pod restarts, release validations, and config rollouts.</li>
+                        <li data-i18n-html="exp1_b1">Maintained production Kubernetes clusters across <strong>GKE, TKE, and multi-account AWS EKS</strong> environments, managing container image lifecycles in <strong>Amazon ECR</strong>.</li>
+                        <li data-i18n-html="exp1_b2">Engineered and maintained <strong>Azure DevOps CI/CD and IaC pipelines</strong>, covering Service Connections, multi-environment release promotion (Dev &rarr; Staging &rarr; Prod), and PR approval gates.</li>
+                        <li data-i18n-html="exp1_b3">Administered Kubernetes resources (Deployments, Services, Ingress, TLS, ConfigMaps) and synced secrets securely via <strong>External Secrets Operator (ExternalSecret)</strong> with <strong>Azure Key Vault</strong>.</li>
+                        <li data-i18n-html="exp1_b4">Diagnosed production incidents (<span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, <span class="code-chip">CreateContainerConfigError</span>, <span class="code-chip">OOMKilled</span>) and cross-VPC/internal connectivity issues using <span class="code-chip">kubectl debug</span> (netshoot, curl).</li>
+                        <li data-i18n-html="exp1_b5">Collaborated with Developer, QA, DBA, and Infrastructure teams on rolling updates and release validations, while authoring internal DevOps SOPs for pipelines, AKV, and K8s operations.</li>
                     </ul>
 
                     <div class="exp-stack-row">
@@ -603,7 +603,9 @@
                         <span class="tech-pill">TKE</span>
                         <span class="tech-pill">Kubernetes</span>
                         <span class="tech-pill">Azure DevOps</span>
+                        <span class="tech-pill">External Secrets</span>
                         <span class="tech-pill">Azure Key Vault</span>
+                        <span class="tech-pill">Amazon ECR</span>
                     </div>
                 </div>
             </article>
@@ -845,7 +847,7 @@
                     <code>$ kubectl rollout status deploy/app -n prod</code>
                 </div>
                 <p class="playbook-desc" data-i18n-html="play1_desc">
-                    Maintaining high-availability workloads across <strong>GKE, EKS, and TKE</strong>—managing Ingress, ConfigMaps, and <strong>Azure Key Vault</strong> secrets while resolving <span class="code-chip">CrashLoopBackOff</span> &amp; <span class="code-chip">ImagePullBackOff</span> incidents fast.
+                    Maintaining high-availability workloads across <strong>GKE, EKS, and TKE</strong>—managing Ingress, ConfigMaps, and <strong>Azure Key Vault</strong> secrets while resolving <span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, and <span class="code-chip">OOMKilled</span> incidents using <span class="code-chip">kubectl debug</span> and <span class="code-chip">ExternalSecret</span> syncs.
                 </p>
             </article>
 
