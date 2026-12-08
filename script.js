@@ -94,8 +94,8 @@ const i18nID = {
     },
     html: {
         hero_desc: 'Halo, saya <strong>Devin Jodiyudanto</strong> — membangun infrastruktur cloud yang andal, mengotomasi deployment CI/CD, dan menjaga sistem production tetap stabil.',
-        about_p1: '<strong>DevOps Engineer</strong> dengan <strong>pengalaman hands-on 1+ tahun</strong> di bidang <strong>Kubernetes, CI/CD, kontainerisasi, otomasi deployment, dan monitoring</strong>. Berpengalaman mengelola deployment aplikasi serta mendukung proses rilis yang andal dan efisien.',
-        about_p2: 'Mulai dari otomasi agen monitoring di server Linux menggunakan <strong>Ansible</strong> hingga penerapan security gate (<strong>SonarQube, Gitleaks, Trivy</strong>) di dalam workflow CI, saya fokus membangun infrastruktur cloud-native yang terukur, terpantau, dan konsisten.',
+        about_p1: 'Saya seorang <strong>DevOps Engineer</strong> dengan <strong>pengalaman hands-on 1+ tahun</strong> mengelola cluster <strong>Kubernetes</strong> production (GKE, EKS, TKE), membangun <strong>pipeline CI/CD</strong>, dan mengotomasi infrastruktur cloud.',
+        about_p2: 'Saya fokus pada <strong>kontainerisasi, DevSecOps, dan observability</strong>—menggunakan Docker, Azure DevOps, Jenkins, Terraform, Ansible, Prometheus, dan Grafana agar proses deployment tetap cepat, aman, dan andal.',
         exp1_b1: 'Memelihara cluster Kubernetes production lintas environment <strong>GKE, TKE, dan multi-account AWS EKS</strong>, serta mengelola lifecycle container image di <strong>Amazon ECR</strong>.',
         exp1_b2: 'Merancang dan memelihara <strong>pipeline CI/CD dan IaC Azure DevOps</strong>, mencakup Service Connections, promosi rilis multi-environment (Dev &rarr; Staging &rarr; Prod), dan PR approval gates.',
         exp1_b3: 'Mengadministrasi resource Kubernetes (Deployments, Services, Ingress, TLS, ConfigMaps) serta menyinkronkan secret secara aman melalui <strong>External Secrets Operator (ExternalSecret)</strong> dengan <strong>Azure Key Vault</strong>.',
