@@ -70,15 +70,11 @@ const i18nID = {
         matrix_heading: 'Stack Lengkap Cloud & DevOps',
         tab_all: 'Semua Stack',
         sec_k8s_title: '003 // ARSITEKTUR_K8S',
-        sec_k8s_sub: '// BLUEPRINT MULTI-CLOUD & TOPOLOGI POD AKTIF',
-        k8s_badge: 'CONTROL_PLANE // ORKESTRASI MULTI-CLOUD',
-        k8s_btn_rollout: 'ROLLING UPDATE',
+        sec_k8s_sub: '// BLUEPRINT KUBERNETES MULTI-CLOUD (GKE • EKS • TKE)',
+        k8s_badge: 'BLUEPRINT_PRODUCTION // GKE • EKS • TKE',
         k8s_btn_yaml: 'MANIFEST K8S',
-        k8s_stat_1: 'CLUSTER_AKTIF',
-        k8s_arch_title: '01 // BLUEPRINT_TRAFIK_&_CICD_PRODUCTION',
+        k8s_arch_title: 'ALUR TRAFIK & CI/CD',
         k8s_arch_hint: 'KLIK NODE UNTUK DETAIL ARSITEKTUR',
-        k8s_topo_title: '02 // TOPOLOGI_NODE_&_POD_LANGSUNG',
-        k8s_topo_hint: 'KLIK POD UNTUK KUBECTL DESCRIBE',
         sec_exp_sub: '// OPERASIONAL & WORKLOAD PRODUCTION',
         exp1_date: 'JUL 2026 - SEKARANG',
         exp2_date: 'AGU 2025 - JUL 2026',
@@ -98,7 +94,7 @@ const i18nID = {
     },
     html: {
         hero_desc: 'Halo, saya <strong>Devin Jodiyudanto</strong> — membangun infrastruktur cloud yang andal, mengotomasi deployment CI/CD, dan menjaga sistem production tetap stabil.',
-        about_p1: 'Saya seorang <strong>DevOps Engineer</strong> dengan <strong>pengalaman 1+ tahun</strong> di bidang <strong>Cloud Engineering, Multi-Cloud Kubernetes, dan DevSecOps</strong>. Saat ini menangani cluster Kubernetes production di <strong>GKE, EKS, dan TKE</strong> pada PT Link Net Tbk untuk menjembatani kecepatan rilis developer dan stabilitas production melalui otomasi CI/CD, manajemen secret via <strong>External Secrets Operator (Azure Key Vault)</strong>, dan penanganan insiden.',
+        about_p1: '<strong>DevOps Engineer</strong> dengan <strong>pengalaman hands-on 1+ tahun</strong> di bidang <strong>Kubernetes, CI/CD, kontainerisasi, otomasi deployment, dan monitoring</strong>. Berpengalaman mengelola deployment aplikasi serta mendukung proses rilis yang andal dan efisien.',
         about_p2: 'Mulai dari otomasi agen monitoring di server Linux menggunakan <strong>Ansible</strong> hingga penerapan security gate (<strong>SonarQube, Gitleaks, Trivy</strong>) di dalam workflow CI, saya fokus membangun infrastruktur cloud-native yang terukur, terpantau, dan konsisten.',
         exp1_b1: 'Memelihara cluster Kubernetes production lintas environment <strong>GKE, TKE, dan multi-account AWS EKS</strong>, serta mengelola lifecycle container image di <strong>Amazon ECR</strong>.',
         exp1_b2: 'Merancang dan memelihara <strong>pipeline CI/CD dan IaC Azure DevOps</strong>, mencakup Service Connections, promosi rilis multi-environment (Dev &rarr; Staging &rarr; Prod), dan PR approval gates.',
@@ -758,177 +754,11 @@ const k8sArchLayers = {
     }
 };
 
-const k8sClusters = {
-    gke: {
-        provider: 'Google GKE (Prod)',
-        version: 'v1.30 • asia-southeast2',
-        nodesReady: '3 / 3 Ready',
-        podsRunning: '9 / 9 Running',
-        namespace: 'production',
-        nodes: [
-            {
-                name: 'gke-prod-pool-01',
-                cpu: 44,
-                mem: 61,
-                pods: [
-                    { base: 'core-api', hash: '7d9f8b', app: true },
-                    { base: 'web-portal', hash: '5c4a12', app: true },
-                    { base: 'node-exporter', hash: 'gke1', app: false }
-                ]
-            },
-            {
-                name: 'gke-prod-pool-02',
-                cpu: 38,
-                mem: 54,
-                pods: [
-                    { base: 'core-api', hash: '7d9f8c', app: true },
-                    { base: 'auth-service', hash: '9b2e41', app: true },
-                    { base: 'cadvisor-agent', hash: 'gk02', app: false }
-                ]
-            },
-            {
-                name: 'gke-infra-obs-03',
-                cpu: 31,
-                mem: 49,
-                pods: [
-                    { base: 'ingress-nginx', hash: '8f1a3', app: false },
-                    { base: 'prometheus-server', hash: '0', app: false },
-                    { base: 'azure-kv-csi', hash: 'p9x2', app: false }
-                ]
-            }
-        ]
-    },
-    eks: {
-        provider: 'AWS EKS (Prod)',
-        version: 'v1.29 • ap-southeast-1',
-        nodesReady: '3 / 3 Ready',
-        podsRunning: '9 / 9 Running',
-        namespace: 'production',
-        nodes: [
-            {
-                name: 'eks-ap-worker-01',
-                cpu: 48,
-                mem: 63,
-                pods: [
-                    { base: 'billing-api', hash: '6a3d1f', app: true },
-                    { base: 'gateway-svc', hash: '4e9b2c', app: true },
-                    { base: 'node-exporter', hash: 'eks1', app: false }
-                ]
-            },
-            {
-                name: 'eks-ap-worker-02',
-                cpu: 41,
-                mem: 57,
-                pods: [
-                    { base: 'billing-api', hash: '6a3d2a', app: true },
-                    { base: 'queue-worker', hash: '8c1f09', app: true },
-                    { base: 'cadvisor-agent', hash: 'ek02', app: false }
-                ]
-            },
-            {
-                name: 'eks-ap-infra-03',
-                cpu: 29,
-                mem: 46,
-                pods: [
-                    { base: 'aws-ingress-ctrl', hash: '7c4d', app: false },
-                    { base: 'grafana-telemetry', hash: '2a9b', app: false },
-                    { base: 'azure-kv-sync', hash: 'k2m8', app: false }
-                ]
-            }
-        ]
-    },
-    tke: {
-        provider: 'Tencent TKE (Prod)',
-        version: 'v1.28 • ap-jakarta',
-        nodesReady: '3 / 3 Ready',
-        podsRunning: '9 / 9 Running',
-        namespace: 'production',
-        nodes: [
-            {
-                name: 'tke-jkt-node-01',
-                cpu: 42,
-                mem: 58,
-                pods: [
-                    { base: 'customer-svc', hash: '3f8a1d', app: true },
-                    { base: 'order-engine', hash: '9d2c14', app: true },
-                    { base: 'node-exporter', hash: 'tke1', app: false }
-                ]
-            },
-            {
-                name: 'tke-jkt-node-02',
-                cpu: 36,
-                mem: 52,
-                pods: [
-                    { base: 'customer-svc', hash: '3f8b2e', app: true },
-                    { base: 'notify-worker', hash: '5a7e31', app: true },
-                    { base: 'cadvisor-agent', hash: 'tk02', app: false }
-                ]
-            },
-            {
-                name: 'tke-jkt-ops-03',
-                cpu: 27,
-                mem: 44,
-                pods: [
-                    { base: 'tke-ingress-ctl', hash: '6b3e', app: false },
-                    { base: 'prometheus-agent', hash: '0', app: false },
-                    { base: 'config-reloader', hash: '4x9a', app: false }
-                ]
-            }
-        ]
-    },
-    k3s: {
-        provider: 'K3s Lab (Track App)',
-        version: 'v1.29+k3s1 • ubuntu-node',
-        nodesReady: '3 / 3 Ready',
-        podsRunning: '6 / 6 Running',
-        namespace: 'track-prod',
-        nodes: [
-            {
-                name: 'k3s-ubuntu-master',
-                cpu: 34,
-                mem: 48,
-                pods: [
-                    { base: 'track-app', hash: '6f7b9a', app: true },
-                    { base: 'traefik-ingress', hash: '4d2e', app: false }
-                ]
-            },
-            {
-                name: 'k3s-ubuntu-worker-1',
-                cpu: 29,
-                mem: 43,
-                pods: [
-                    { base: 'track-app', hash: '6f7c2b', app: true },
-                    { base: 'node-exporter', hash: 'ds01', app: false }
-                ]
-            },
-            {
-                name: 'k3s-ubuntu-telemetry',
-                cpu: 25,
-                mem: 39,
-                pods: [
-                    { base: 'prometheus-k3s', hash: '0', app: false },
-                    { base: 'grafana-dash', hash: '8b1c', app: false }
-                ]
-            }
-        ]
-    }
-};
-
-let activeClusterKey = 'gke';
 let activeArchKey = 'workloads';
-let isRollingOut = false;
 
-const k8sStatProvider = document.getElementById('k8sStatProvider');
-const k8sStatVersion = document.getElementById('k8sStatVersion');
-const k8sStatNodes = document.getElementById('k8sStatNodes');
-const k8sStatPods = document.getElementById('k8sStatPods');
-const k8sApiStatus = document.getElementById('k8sApiStatus');
-const k8sNodesGrid = document.getElementById('k8sNodesGrid');
-const k8sEventStream = document.getElementById('k8sEventStream');
 const k8sInspKind = document.getElementById('k8sInspKind');
 const k8sInspCmd = document.getElementById('k8sInspCmd');
 const k8sInspDesc = document.getElementById('k8sInspDesc');
-const k8sRolloutBtn = document.getElementById('k8sRolloutBtn');
 const k8sYamlBtn = document.getElementById('k8sYamlBtn');
 
 function renderArchInspector(archKey) {
@@ -947,155 +777,17 @@ function renderArchInspector(archKey) {
     }
 }
 
-function renderClusterTopology(clusterKey) {
-    const cluster = k8sClusters[clusterKey];
-    if (!cluster || !k8sNodesGrid) return;
-    activeClusterKey = clusterKey;
-
-    document.querySelectorAll('.k8s-ctx-tab').forEach(tab => {
-        tab.classList.toggle('active', tab.dataset.cluster === clusterKey);
-    });
-
-    if (k8sStatProvider) k8sStatProvider.textContent = cluster.provider;
-    if (k8sStatVersion) k8sStatVersion.textContent = cluster.version;
-    if (k8sStatNodes) k8sStatNodes.textContent = cluster.nodesReady;
-    if (k8sStatPods) k8sStatPods.textContent = cluster.podsRunning;
-
-    k8sNodesGrid.innerHTML = '';
-
-    cluster.nodes.forEach(node => {
-        const card = document.createElement('div');
-        card.className = 'k8s-node-card';
-
-        const podsHtml = node.pods.map(pod => {
-            const fullPodName = `${pod.base}-${pod.hash}`;
-            return `
-                <button type="button" class="k8s-pod-chip" data-pod="${fullPodName}" data-node="${node.name}" data-app="${pod.app ? '1' : '0'}" data-base="${pod.base}">
-                    <span class="k8s-pod-left">
-                        <span class="k8s-pod-dot"></span>
-                        <span class="k8s-pod-name">${fullPodName}</span>
-                    </span>
-                    <span class="k8s-pod-state">1/1 Running</span>
-                </button>
-            `;
-        }).join('');
-
-        card.innerHTML = `
-            <div class="k8s-node-top">
-                <span class="k8s-node-hostname"><i class="devicon-kubernetes-plain"></i> ${node.name}</span>
-                <span class="k8s-node-ready">Ready</span>
-            </div>
-            <div class="k8s-node-meters">
-                <div>
-                    <div class="k8s-meter-label"><span>CPU</span><span>${node.cpu}%</span></div>
-                    <div class="k8s-meter-track"><div class="k8s-meter-fill" style="width: ${node.cpu}%"></div></div>
-                </div>
-                <div>
-                    <div class="k8s-meter-label"><span>MEM</span><span>${node.mem}%</span></div>
-                    <div class="k8s-meter-track"><div class="k8s-meter-fill mem" style="width: ${node.mem}%"></div></div>
-                </div>
-            </div>
-            <div class="k8s-pod-list">${podsHtml}</div>
-        `;
-
-        k8sNodesGrid.appendChild(card);
-    });
-
-    k8sNodesGrid.querySelectorAll('.k8s-pod-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-            k8sNodesGrid.querySelectorAll('.k8s-pod-chip').forEach(c => c.classList.remove('selected'));
-            chip.classList.add('selected');
-            const podName = chip.dataset.pod;
-            const nodeName = chip.dataset.node;
-            if (k8sEventStream) {
-                k8sEventStream.textContent = `describe pod/${podName} -n ${cluster.namespace} — Node: ${nodeName} | Ready: 1/1 | Restarts: 0 | Probes: Passing`;
-            }
-        });
-    });
-
-    const ctxName = clusterKey === 'k3s' ? 'k3s-lab' : `${clusterKey}-prod`;
-    if (k8sEventStream) {
-        k8sEventStream.textContent = currentLang === 'id'
-            ? `config use-context ${ctxName} — Semua pod Running di namespace ${cluster.namespace} (0 restart)`
-            : `config use-context ${ctxName} — All pods Running in namespace ${cluster.namespace} (0 restarts)`;
-    }
-}
-
-function randomPodHash() {
-    return Math.random().toString(16).substring(2, 8);
-}
-
-function simulateRollingUpdate() {
-    if (isRollingOut || !k8sNodesGrid) return;
-    isRollingOut = true;
-    k8sRolloutBtn?.classList.add('spinning');
-    if (k8sApiStatus) k8sApiStatus.textContent = 'ROLLOUT: IN_PROGRESS';
-
-    const cluster = k8sClusters[activeClusterKey];
-    const appPods = Array.from(k8sNodesGrid.querySelectorAll('.k8s-pod-chip[data-app="1"]'));
-
-    if (k8sEventStream && cluster) {
-        k8sEventStream.textContent = `rollout restart deploy -n ${cluster.namespace} — RollingUpdate (maxSurge: 1, maxUnavailable: 0)...`;
-    }
-
-    appPods.forEach((chip, idx) => {
-        setTimeout(() => {
-            chip.classList.add('updating');
-            const stateEl = chip.querySelector('.k8s-pod-state');
-            if (stateEl) stateEl.textContent = 'Creating...';
-        }, idx * 320);
-
-        setTimeout(() => {
-            const newHash = randomPodHash();
-            const base = chip.dataset.base || 'app';
-            const newName = `${base}-${newHash}`;
-            chip.dataset.pod = newName;
-            const nameEl = chip.querySelector('.k8s-pod-name');
-            const stateEl = chip.querySelector('.k8s-pod-state');
-            if (nameEl) nameEl.textContent = newName;
-            if (stateEl) stateEl.textContent = '1/1 Running';
-            chip.classList.remove('updating');
-
-            // Persist new hash in state so switching/inspecting reflects rollout
-            if (idx === appPods.length - 1) {
-                isRollingOut = false;
-                k8sRolloutBtn?.classList.remove('spinning');
-                if (k8sApiStatus) k8sApiStatus.textContent = 'API_SERVER: HEALTHY';
-                if (k8sEventStream && cluster) {
-                    k8sEventStream.textContent = currentLang === 'id'
-                        ? `rollout status -n ${cluster.namespace} — Berhasil diperbarui tanpa downtime (${appPods.length} replika baru aktif)`
-                        : `rollout status -n ${cluster.namespace} — Successfully rolled out with zero downtime (${appPods.length} new replicas Ready)`;
-                }
-            }
-        }, idx * 320 + 620);
-    });
-}
-
 document.querySelectorAll('.k8s-arch-node').forEach(btn => {
     btn.addEventListener('click', () => renderArchInspector(btn.dataset.arch));
 });
 
-document.querySelectorAll('.k8s-ctx-tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-        if (!isRollingOut) renderClusterTopology(tab.dataset.cluster);
-    });
-});
-
-k8sRolloutBtn?.addEventListener('click', simulateRollingUpdate);
 k8sYamlBtn?.addEventListener('click', () => openSpecModal('k8s_prod'));
 
 window.syncK8sLanguage = function () {
     renderArchInspector(activeArchKey);
-    if (!isRollingOut && k8sEventStream && k8sClusters[activeClusterKey]) {
-        const ns = k8sClusters[activeClusterKey].namespace;
-        k8sEventStream.textContent = currentLang === 'id'
-            ? `get pods -n ${ns} -o wide — Semua replika Running (0 restart)`
-            : `get pods -n ${ns} -o wide — All replicas Running (0 restarts)`;
-    }
 };
 
 renderArchInspector('workloads');
-renderClusterTopology('gke');
 
 // ==========================================================================
 // 7. COMMAND PALETTE (CTRL + K / CMD + K)
