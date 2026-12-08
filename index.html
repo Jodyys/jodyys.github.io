@@ -54,7 +54,6 @@
                     <a href="#experience" data-i18n="nav_exp">EXP</a>
                     <a href="#projects" data-i18n="nav_projects">PROJECTS</a>
                     <a href="#education" data-i18n="nav_edu">EDU</a>
-                    <a href="#playbook" data-i18n="nav_playbook">PLAYBOOK</a>
                     <a href="#connect" class="nav-connect-btn">
                         <span class="nav-status-blinker"></span> <span data-i18n="nav_connect">CONNECT</span>
                     </a>
@@ -180,7 +179,7 @@
                 <div class="card-tag" data-i18n="about_tag">PROFILE_SUMMARY</div>
                 <div class="about-copy">
                     <p data-i18n-html="about_p1">
-                        I’m a <strong>DevOps Engineer</strong> passionate about <strong>Cloud Engineering, Multi-Cloud Kubernetes, and DevSecOps</strong>. Currently supporting production Kubernetes clusters across <strong>GKE, EKS, and TKE</strong> at PT Link Net Tbk, I bridge development speed and production stability through automated CI/CD pipelines, secure secret management via <strong>External Secrets Operator (Azure Key Vault)</strong>, and fast incident resolution.
+                        I’m a <strong>DevOps Engineer</strong> with <strong>1+ years of experience</strong> in <strong>Cloud Engineering, Multi-Cloud Kubernetes, and DevSecOps</strong>. Currently supporting production Kubernetes clusters across <strong>GKE, EKS, and TKE</strong> at PT Link Net Tbk, I bridge development speed and production stability through automated CI/CD pipelines, secure secret management via <strong>External Secrets Operator (Azure Key Vault)</strong>, and fast incident resolution.
                     </p>
                     <p data-i18n-html="about_p2">
                         From automating monitoring agents across Linux servers with <strong>Ansible</strong> to enforcing shift-left security gates (<strong>SonarQube, Gitleaks, Trivy</strong>) inside CI workflows, I focus on building scalable, observable, and repeatable cloud-native infrastructure.
@@ -766,7 +765,7 @@
     </section>
 
     <!-- 006 // EDUCATION & CERTIFICATIONS -->
-    <section class="section-wrapper" id="education">
+    <section class="section-wrapper" id="education" style="margin-bottom: 84px;">
         <div class="section-head-row reveal">
             <h2 class="section-header">006 // EDU_CERTS</h2>
             <span class="section-sub-note" data-i18n="sec_edu_sub">// DEGREES, BOOTCAMPS &amp; VERIFIED CREDENTIALS</span>
@@ -825,61 +824,6 @@
                     </li>
                 </ul>
             </div>
-        </div>
-    </section>
-
-    <!-- 007 // OPERATIONAL PLAYBOOK SECTION -->
-    <section class="section-wrapper" id="playbook" style="margin-bottom: 84px;">
-        <div class="section-head-row reveal">
-            <h2 class="section-header">007 // OPS_PLAYBOOK</h2>
-            <span class="section-sub-note" data-i18n="sec_play_sub">// HOW I OPERATE &amp; AUTOMATE IN PRODUCTION</span>
-        </div>
-
-        <div class="grid-3">
-            <!-- Playbook 01 -->
-            <article class="card playbook-card reveal delay-100" style="border-top: 8px solid var(--accent-orange);">
-                <div class="playbook-top">
-                    <span class="playbook-id">RUNBOOK_01</span>
-                    <span class="playbook-tag orange">MULTI-CLOUD K8S</span>
-                </div>
-                <h3 class="playbook-title"><i class="devicon-kubernetes-plain" style="color: var(--accent-orange);"></i> <span data-i18n="play1_title">K8s Triage &amp; Zero-Downtime Ops</span></h3>
-                <div class="playbook-cmd">
-                    <code>$ kubectl rollout status deploy/app -n prod</code>
-                </div>
-                <p class="playbook-desc" data-i18n-html="play1_desc">
-                    Maintaining high-availability workloads across <strong>GKE, EKS, and TKE</strong>—managing Ingress, ConfigMaps, and <strong>Azure Key Vault</strong> secrets while resolving <span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, and <span class="code-chip">OOMKilled</span> incidents using <span class="code-chip">kubectl debug</span> and <span class="code-chip">ExternalSecret</span> syncs.
-                </p>
-            </article>
-
-            <!-- Playbook 02 -->
-            <article class="card playbook-card reveal delay-200" style="border-top: 8px solid var(--accent-cyan);">
-                <div class="playbook-top">
-                    <span class="playbook-id">RUNBOOK_02</span>
-                    <span class="playbook-tag cyan">DEVSECOPS GATE</span>
-                </div>
-                <h3 class="playbook-title"><i class="fa-solid fa-shield-virus" style="color: var(--accent-text-cyan);"></i> <span data-i18n="play2_title">Shift-Left CI/CD Pipelines</span></h3>
-                <div class="playbook-cmd">
-                    <code>$ trivy image --severity HIGH,CRITICAL app:sha</code>
-                </div>
-                <p class="playbook-desc" data-i18n-html="play2_desc">
-                    Automating build-to-release workflows in <strong>Azure DevOps &amp; Jenkins</strong> enforced with <strong>Gitleaks</strong> secret checks, <strong>SonarQube</strong> SAST quality gates, and <strong>Trivy</strong> container scanning before registry push.
-                </p>
-            </article>
-
-            <!-- Playbook 03 -->
-            <article class="card playbook-card reveal delay-300" style="border-top: 8px solid var(--accent-green);">
-                <div class="playbook-top">
-                    <span class="playbook-id">RUNBOOK_03</span>
-                    <span class="playbook-tag green">OBSERVABILITY &amp; DR</span>
-                </div>
-                <h3 class="playbook-title"><i class="fa-solid fa-chart-line" style="color: var(--accent-text-green);"></i> <span data-i18n="play3_title">Fleet Telemetry, WAF &amp; Backups</span></h3>
-                <div class="playbook-cmd">
-                    <code>$ ansible-playbook exporters.yml -i linux_hosts</code>
-                </div>
-                <p class="playbook-desc" data-i18n-html="play3_desc">
-                    Provisioning monitoring agents across Linux hosts via <strong>Ansible</strong>, custom <strong>Prometheus &amp; Grafana</strong> alerting, <strong>FortiGate / FortiWeb</strong> DLP policies, and scheduled <strong>Bash + Cron</strong> NAS disaster recovery.
-                </p>
-            </article>
         </div>
     </section>
 

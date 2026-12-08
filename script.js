@@ -54,7 +54,6 @@ const i18nID = {
         nav_exp: 'PENGALAMAN',
         nav_projects: 'PROYEK',
         nav_edu: 'EDUKASI',
-        nav_playbook: 'PLAYBOOK',
         nav_connect: 'KONTAK',
         hero_h1_1: 'MEMBANGUN &',
         hero_h1_2: 'MENGOTOMASI',
@@ -95,15 +94,11 @@ const i18nID = {
         edu_date2: 'Bekasi, Indonesia | AGU 2018 - NOV 2021',
         edu_boot_title: 'Pelatihan Intensif',
         edu_cert_title: 'Sertifikasi',
-        sec_play_sub: '// STANDAR OPERASIONAL & OTOMASI DI PRODUCTION',
-        play1_title: 'Triage K8s & Operasional Zero-Downtime',
-        play2_title: 'Pipeline CI/CD Shift-Left DevSecOps',
-        play3_title: 'Telemetri Server, WAF & Backup DR',
         footer_status: 'STATUS: TERBUKA UNTUK POSISI DEVOPS & CLOUD ENGINEER'
     },
     html: {
         hero_desc: 'Halo, saya <strong>Devin Jodiyudanto</strong> — membangun infrastruktur cloud yang andal, mengotomasi deployment CI/CD, dan menjaga sistem production tetap stabil.',
-        about_p1: 'Saya seorang <strong>DevOps Engineer</strong> yang berfokus pada <strong>Cloud Engineering, Multi-Cloud Kubernetes, dan DevSecOps</strong>. Saat ini menangani cluster Kubernetes production di <strong>GKE, EKS, dan TKE</strong> pada PT Link Net Tbk untuk menjembatani kecepatan rilis developer dan stabilitas production melalui otomasi CI/CD, manajemen secret via <strong>External Secrets Operator (Azure Key Vault)</strong>, dan penanganan insiden.',
+        about_p1: 'Saya seorang <strong>DevOps Engineer</strong> dengan <strong>pengalaman 1+ tahun</strong> di bidang <strong>Cloud Engineering, Multi-Cloud Kubernetes, dan DevSecOps</strong>. Saat ini menangani cluster Kubernetes production di <strong>GKE, EKS, dan TKE</strong> pada PT Link Net Tbk untuk menjembatani kecepatan rilis developer dan stabilitas production melalui otomasi CI/CD, manajemen secret via <strong>External Secrets Operator (Azure Key Vault)</strong>, dan penanganan insiden.',
         about_p2: 'Mulai dari otomasi agen monitoring di server Linux menggunakan <strong>Ansible</strong> hingga penerapan security gate (<strong>SonarQube, Gitleaks, Trivy</strong>) di dalam workflow CI, saya fokus membangun infrastruktur cloud-native yang terukur, terpantau, dan konsisten.',
         exp1_b1: 'Memelihara cluster Kubernetes production lintas environment <strong>GKE, TKE, dan multi-account AWS EKS</strong>, serta mengelola lifecycle container image di <strong>Amazon ECR</strong>.',
         exp1_b2: 'Merancang dan memelihara <strong>pipeline CI/CD dan IaC Azure DevOps</strong>, mencakup Service Connections, promosi rilis multi-environment (Dev &rarr; Staging &rarr; Prod), dan PR approval gates.',
@@ -120,10 +115,7 @@ const i18nID = {
         prj1_b3: 'Mengonfigurasi proses build dan push image otomatis ke <strong>Docker Hub</strong> hanya apabila seluruh pemeriksaan keamanan dinyatakan lolos.',
         prj2_b1: 'Membangun pipeline <strong>Jenkins CI/CD</strong> end-to-end yang mengotomasi pemaketan kontainer dan deployment ke cluster <strong>Kubernetes (K3s)</strong>.',
         prj2_b2: 'Mengelola workload aplikasi di K3s lengkap dengan aturan routing Ingress dan isolasi resource berbasis namespace.',
-        prj2_b3: 'Menyiapkan pemantauan cluster menggunakan <strong>Prometheus, Node Exporter, dan dashboard kustom Grafana</strong> untuk telemetri host secara real-time.',
-        play1_desc: 'Menjaga ketersediaan tinggi workload di <strong>GKE, EKS, dan TKE</strong>—mengelola Ingress, ConfigMaps, dan secret <strong>Azure Key Vault</strong> sekaligus menangani insiden <span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, dan <span class="code-chip">OOMKilled</span> menggunakan <span class="code-chip">kubectl debug</span> dan sinkronisasi <span class="code-chip">ExternalSecret</span>.',
-        play2_desc: 'Mengotomasi alur build-hingga-rilis di <strong>Azure DevOps &amp; Jenkins</strong> dengan pemeriksaan secret <strong>Gitleaks</strong>, quality gate SAST <strong>SonarQube</strong>, dan pemindaian image <strong>Trivy</strong> sebelum push ke registry.',
-        play3_desc: 'Menyebarkan agen monitoring ke seluruh host Linux via <strong>Ansible</strong>, alerting kustom <strong>Prometheus &amp; Grafana</strong>, kebijakan DLP <strong>FortiGate / FortiWeb</strong>, serta backup NAS terjadwal dengan <strong>Bash + Cron</strong>.'
+        prj2_b3: 'Menyiapkan pemantauan cluster menggunakan <strong>Prometheus, Node Exporter, dan dashboard kustom Grafana</strong> untuk telemetri host secara real-time.'
     }
 };
 
@@ -1191,13 +1183,6 @@ const paletteCommands = [
         hint: '#experience',
         keywords: 'experience work kerja link net buana',
         action: () => { window.location.hash = '#experience'; }
-    },
-    {
-        icon: 'fa-solid fa-terminal',
-        label: 'Jump to Operational Playbook',
-        hint: '#playbook',
-        keywords: 'playbook runbook ops production',
-        action: () => { window.location.hash = '#playbook'; }
     },
     {
         icon: 'fa-brands fa-github',
