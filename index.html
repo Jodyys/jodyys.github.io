@@ -34,7 +34,7 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261224-3">
 </head>
 
 <body>
@@ -76,7 +76,7 @@
                     </button>
                 </div>
 
-                <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
                     <div class="nav-toggle-icon">
                         <span></span>
                         <span></span>
@@ -112,7 +112,7 @@
                         <div class="mac-term-body" id="terminalLogs"></div>
                     </div>
 
-                    <div class="status-widget float-anim">
+                    <div class="status-widget">
                         <svg class="k8s-ornament-wheel status-k8s-watermark" viewBox="0 0 100 100" aria-hidden="true">
                             <polygon points="50,6 84.4,22.6 92.9,59.8 69.1,89.6 30.9,89.6 7.1,59.8 15.6,22.6" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" />
                             <circle cx="50" cy="50" r="23" fill="none" stroke="currentColor" stroke-width="4.5" />
@@ -139,9 +139,11 @@
                     </div>
 
                     <div class="typo-headline">
-                        <h1 data-i18n="hero_h1_1">ENGINEERING &amp;</h1>
-                        <h1><span class="highlight-box" data-i18n="hero_h1_2">AUTOMATING</span></h1>
-                        <h1 data-i18n="hero_h1_3">CLOUD INFRASTRUCTURE.</h1>
+                        <h1>
+                            <span class="headline-line" data-i18n="hero_h1_1">ENGINEERING &amp;</span>
+                            <span class="headline-line"><span class="highlight-box" data-i18n="hero_h1_2">AUTOMATING</span></span>
+                            <span class="headline-line" data-i18n="hero_h1_3">CLOUD INFRASTRUCTURE.</span>
+                        </h1>
                     </div>
 
                     <div class="typo-desc">
@@ -175,7 +177,7 @@
         </div>
 
         <div class="about-bento">
-            <div class="card reveal delay-100" style="border-top: 8px solid var(--accent-purple);">
+            <div class="card card-accent-purple reveal delay-100">
                 <div class="card-tag" data-i18n="about_tag">PROFILE_SUMMARY</div>
                 <div class="about-copy">
                     <p data-i18n-html="about_p1">
@@ -189,31 +191,31 @@
                 <div class="about-pillars">
                     <div class="pillar-item">
                         <div class="pillar-label">01 // ORCHESTRATION</div>
-                        <div class="pillar-val">GKE • EKS • TKE • K3s</div>
+                        <div class="pillar-val">GKE &bull; EKS &bull; TKE &bull; K3s</div>
                     </div>
                     <div class="pillar-item">
                         <div class="pillar-label">02 // CI/CD &amp; IAC</div>
-                        <div class="pillar-val">Azure DevOps • Jenkins • Terraform</div>
+                        <div class="pillar-val">Azure DevOps &bull; Jenkins &bull; Terraform</div>
                     </div>
                     <div class="pillar-item">
                         <div class="pillar-label">03 // DEVSECOPS</div>
-                        <div class="pillar-val">SonarQube • Trivy • FortiGate</div>
+                        <div class="pillar-val">SonarQube &bull; Trivy &bull; FortiGate</div>
                     </div>
                     <div class="pillar-item">
                         <div class="pillar-label">04 // OBSERVABILITY</div>
-                        <div class="pillar-val">Prometheus • Grafana • Kibana</div>
+                        <div class="pillar-val">Prometheus &bull; Grafana &bull; Kibana</div>
                     </div>
                 </div>
             </div>
 
             <!-- Brutalist Spec Sheet -->
-            <div class="card spec-card reveal delay-200" style="border-top: 8px solid var(--accent-cyan);">
+            <div class="card card-accent-cyan spec-card reveal delay-200">
                 <div>
                     <span class="spec-title">ENGINEER_SPEC.YAML</span>
                     <div class="spec-rows">
                         <div class="spec-row">
                             <span class="spec-k">CURRENT_ROLE</span>
-                            <span class="spec-v" style="color: var(--accent-orange);">DevOps Engineer @ PT Link Net Tbk</span>
+                            <span class="spec-v highlight">DevOps Engineer @ PT Link Net Tbk</span>
                         </div>
                         <div class="spec-row">
                             <span class="spec-k">ACTIVE_CLUSTERS</span>
@@ -224,7 +226,7 @@
                             <span class="spec-v">Azure DevOps Pipelines &amp; Jenkins</span>
                         </div>
                         <div class="spec-row">
-                            <span class="spec-k">SECRET_&_FIREWALL</span>
+                            <span class="spec-k">SECRET_&amp;_FIREWALL</span>
                             <span class="spec-v">Azure Key Vault (ESO), FortiGate, FortiWeb</span>
                         </div>
                         <div class="spec-row">
@@ -234,9 +236,9 @@
                     </div>
                 </div>
 
-                <div style="margin-top: 20px; padding-top: 14px; border-top: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.78rem;">
+                <div class="spec-footer-status">
                     <span style="color: var(--text-muted);">STATUS:</span>
-                    <span style="color: var(--accent-text-green); font-weight: 700;" data-i18n="about_status">● OPEN FOR OPPORTUNITIES</span>
+                    <span class="spec-footer-status-val" data-i18n="about_status">&bull; OPEN FOR OPPORTUNITIES</span>
                 </div>
             </div>
         </div>
@@ -521,7 +523,7 @@
                         <div class="exp-loc-badge"><i class="fa-solid fa-location-dot"></i> Tangerang, Indonesia</div>
                     </div>
 
-                    <div style="position: relative; z-index: 1; font-family: var(--font-mono); font-size: 0.75rem; border-top: 2px solid rgba(255,255,255,0.4); padding-top: 10px; display: flex; align-items: center; gap: 6px;">
+                    <div class="exp-sidebar-foot">
                         <i class="devicon-kubernetes-plain"></i> STATUS: ACTIVE_NODE // MULTI-CLOUD
                     </div>
                 </div>
@@ -552,15 +554,15 @@
             <article class="card exp-card reveal delay-200">
                 <div class="exp-sidebar">
                     <div>
-                        <div class="exp-status-pill" style="color: var(--accent-text-cyan);" data-i18n="exp2_date">
+                        <div class="exp-status-pill past" data-i18n="exp2_date">
                             AUG 2025 - JUL 2026
                         </div>
                         <h3 class="exp-role-title">DevOps Engineer</h3>
-                        <div class="exp-company-name" style="color: var(--accent-text-cyan);"><i class="fa-solid fa-building"></i> PT Buana Media Teknologi</div>
-                        <div class="exp-loc-badge" style="color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> Jakarta, Indonesia</div>
+                        <div class="exp-company-name past"><i class="fa-solid fa-building"></i> PT Buana Media Teknologi</div>
+                        <div class="exp-loc-badge past"><i class="fa-solid fa-location-dot"></i> Jakarta, Indonesia</div>
                     </div>
 
-                    <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); border-top: 2px dashed var(--divider-dashed); padding-top: 10px;">
+                    <div class="exp-sidebar-foot past">
                         OBSERVABILITY &amp; INFRA SECURITY
                     </div>
                 </div>
@@ -609,17 +611,12 @@
                     <div class="pipeline-box">
                         <div class="pipeline-title">// SHIFT-LEFT SECURITY GATE ARCHITECTURE</div>
                         <div class="pipeline-steps">
-                            <span class="pipe-step">Git</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step sec">Gitleaks</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step sec">SonarQube</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step">Docker</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step sec">Trivy</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step k8s">Docker Hub</span>
+                            <span class="pipe-item"><span class="pipe-step">Git</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Gitleaks</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">SonarQube</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step">Docker</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Trivy</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step k8s">Docker Hub</span></span>
                         </div>
                     </div>
 
@@ -657,21 +654,17 @@
                 </div>
 
                 <div class="prj-content">
-                    <h3 class="prj-title"><i class="fa-solid fa-route" style="color: var(--accent-purple);"></i> Track App</h3>
-                    <div class="project-subtitle" style="color: var(--accent-purple);" data-i18n="prj2_sub">End-to-End K3s CD &amp; Observability</div>
+                    <h3 class="prj-title"><i class="fa-solid fa-route" style="color: var(--accent-text-purple);"></i> Track App</h3>
+                    <div class="project-subtitle purple" data-i18n="prj2_sub">End-to-End K3s CD &amp; Observability</div>
 
                     <div class="pipeline-box">
                         <div class="pipeline-title">// CONTINUOUS DELIVERY &amp; CLUSTER TELEMETRY</div>
                         <div class="pipeline-steps">
-                            <span class="pipe-step">Git</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step">Jenkins CI/CD</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step">Docker</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step k8s">K3s</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step sec">Prometheus + Grafana</span>
+                            <span class="pipe-item"><span class="pipe-step">Git</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step">Jenkins CI/CD</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step">Docker</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step k8s">K3s</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Prometheus + Grafana</span></span>
                         </div>
                     </div>
 
@@ -711,43 +704,43 @@
         </div>
 
         <div class="grid-3">
-            <div class="card reveal delay-100" style="border-top: 8px solid var(--accent-orange);">
-                <div class="card-tag" style="background: var(--bg-card); color: var(--border);" data-i18n="edu_tag_deg">DEGREE</div>
+            <div class="card card-accent-orange reveal delay-100">
+                <div class="card-tag neutral" data-i18n="edu_tag_deg">DEGREE</div>
 
                 <div class="edu-item">
-                    <h3 style="font-size: 1.1rem; margin-bottom: 4px;"><i class="fa-solid fa-graduation-cap" style="color: var(--accent-orange);"></i> Universitas Terbuka</h3>
-                    <h4 style="font-family: var(--font-mono); font-weight: 700; font-size: 0.86rem; color: var(--accent-text-cyan);" data-i18n="edu_deg1">Bachelor's Degree, Information Systems</h4>
+                    <h3 class="edu-inst"><i class="fa-solid fa-graduation-cap" style="color: var(--accent-text-orange);"></i> Universitas Terbuka</h3>
+                    <h4 class="edu-deg" data-i18n="edu_deg1">Bachelor's Degree, Information Systems</h4>
                     <div class="meta-muted" data-i18n="edu_date1">Jakarta, Indonesia | AUG 2026 - PRESENT</div>
                 </div>
 
                 <div class="edu-item">
-                    <h3 style="font-size: 1.1rem; margin-bottom: 4px;"><i class="fa-solid fa-graduation-cap" style="color: var(--accent-orange);"></i> Universitas Bina Sarana Informatika</h3>
-                    <h4 style="font-family: var(--font-mono); font-weight: 700; font-size: 0.86rem; color: var(--accent-text-cyan);" data-i18n="edu_deg2">Associate Degree, Information Systems</h4>
+                    <h3 class="edu-inst"><i class="fa-solid fa-graduation-cap" style="color: var(--accent-text-orange);"></i> Universitas Bina Sarana Informatika</h3>
+                    <h4 class="edu-deg" data-i18n="edu_deg2">Associate Degree, Information Systems</h4>
                     <div class="meta-muted" data-i18n="edu_date2">Bekasi, Indonesia | AUG 2018 - NOV 2021</div>
-                    <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; margin-top: 6px; color: var(--accent-text-green);">GPA: 3.54 / 4.00</div>
+                    <div class="edu-gpa">GPA: 3.54 / 4.00</div>
                 </div>
             </div>
 
-            <div class="card reveal delay-200" style="border-top: 8px solid var(--accent-cyan);">
-                <div class="card-tag" style="background: var(--accent-orange); color: white;">BOOTCAMP</div>
-                <h3 style="font-size: 1.15rem; margin-bottom: 16px;"><i class="fa-solid fa-chalkboard-user" style="color: var(--accent-text-cyan);"></i> <span data-i18n="edu_boot_title">Intensive Training</span></h3>
+            <div class="card card-accent-cyan reveal delay-200">
+                <div class="card-tag orange">BOOTCAMP</div>
+                <h3 class="edu-card-title"><i class="fa-solid fa-chalkboard-user" style="color: var(--accent-text-cyan);"></i> <span data-i18n="edu_boot_title">Intensive Training</span></h3>
 
                 <div class="edu-item">
-                    <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem;">Orbit Future Academy</div>
-                    <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-text-cyan);">AWS re/Start Cloud Program</div>
+                    <div class="edu-inst" style="font-family: var(--font-mono); font-size: 0.92rem;">Orbit Future Academy</div>
+                    <div class="edu-deg">AWS re/Start Cloud Program</div>
                     <div class="meta-muted">Jakarta, ID | MAR 2026 - JUN 2026</div>
                 </div>
 
                 <div class="edu-item">
-                    <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem;">DigitalSkola</div>
-                    <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-text-cyan);">DevOps Engineer Intensive Bootcamp</div>
+                    <div class="edu-inst" style="font-family: var(--font-mono); font-size: 0.92rem;">DigitalSkola</div>
+                    <div class="edu-deg">DevOps Engineer Intensive Bootcamp</div>
                     <div class="meta-muted">Bekasi, ID | JUL 2025 - SEP 2025</div>
                 </div>
             </div>
 
-            <div class="card reveal delay-300" style="border-top: 8px solid var(--accent-green);">
-                <div class="card-tag" style="background: var(--accent-cyan); color: var(--ink-dark);">BADGES</div>
-                <h3 style="font-size: 1.15rem; margin-bottom: 16px;"><i class="fa-solid fa-award" style="color: var(--accent-text-green);"></i> <span data-i18n="edu_cert_title">Certifications</span></h3>
+            <div class="card card-accent-green reveal delay-300">
+                <div class="card-tag">BADGES</div>
+                <h3 class="edu-card-title"><i class="fa-solid fa-award" style="color: var(--accent-text-green);"></i> <span data-i18n="edu_cert_title">Certifications</span></h3>
                 <ul class="cert-list-brutal">
                     <li>
                         <div class="cert-name"><i class="fa-brands fa-aws" style="color: #FF9900;"></i> AWS re/Start Graduate Badge</div>
@@ -758,7 +751,7 @@
                         <div class="cert-issuer">Docker Inc.</div>
                     </li>
                     <li>
-                        <div class="cert-name"><i class="fa-solid fa-gears" style="color: var(--accent-purple);"></i> DevOps Engineer Certification</div>
+                        <div class="cert-name"><i class="fa-solid fa-gears" style="color: var(--accent-text-purple);"></i> DevOps Engineer Certification</div>
                         <div class="cert-issuer">DigitalSkola</div>
                     </li>
                 </ul>
@@ -829,7 +822,7 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=20261224-3"></script>
 </body>
 
 </html>

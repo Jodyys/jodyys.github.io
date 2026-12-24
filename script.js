@@ -169,17 +169,22 @@ const scrollProgress = document.getElementById('scrollProgress');
 const backToTop = document.getElementById('backToTop');
 
 navToggle?.addEventListener('click', () => {
-    navMenu.classList.toggle('open');
+    const isOpen = navMenu.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', String(isOpen));
 });
 
 document.addEventListener('click', (e) => {
     if (navToggle && navMenu && !navToggle.contains(e.target) && !navMenu.contains(e.target)) {
         navMenu.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
     }
 });
 
 document.querySelectorAll('.nav-menu a').forEach(link => {
-    link.addEventListener('click', () => navMenu.classList.remove('open'));
+    link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+        navToggle?.setAttribute('aria-expanded', 'false');
+    });
 });
 
 function handleScroll() {
@@ -223,6 +228,7 @@ backToTop?.addEventListener('click', () => {
 // 3. MAC TERMINAL LOG SIMULATION (jodyys.web.id STYLE)
 // ==========================================================================
 const terminalLogs = document.getElementById('terminalLogs');
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const logs = [
     '<span class="mac-prompt">$</span><span class="mac-cmd">cat /etc/profile</span>',
@@ -237,6 +243,24 @@ const logs = [
 ];
 
 let logIndex = 0;
+
+function renderStaticTerminal() {
+    if (!terminalLogs) return;
+    terminalLogs.innerHTML = '';
+    logs.forEach(entry => {
+        const logEl = document.createElement('div');
+        if (entry === '<br>') {
+            logEl.style.height = '10px';
+        } else {
+            logEl.innerHTML = entry;
+        }
+        terminalLogs.appendChild(logEl);
+    });
+    const roleEl = document.getElementById('role-text');
+    const cursorEl = document.getElementById('role-cursor');
+    if (roleEl) roleEl.textContent = 'DevOps Engineer';
+    if (cursorEl) cursorEl.style.display = 'none';
+}
 
 function appendLog() {
     if (!terminalLogs) return;
@@ -257,11 +281,11 @@ function appendLog() {
 
     logIndex++;
 
-    const delay = Math.random() * 260 + 180;
+    const delay = Math.random() * 80 + 80;
     setTimeout(appendLog, delay);
 }
 
-const roles = ['DevOps Engineer', 'Cloud Enthusiast'];
+const roles = ['DevOps Engineer', 'Cloud Engineer'];
 let roleIndex = 0;
 let charIndex = 0;
 let isDeleting = false;
@@ -273,7 +297,7 @@ function startRoleAnimation() {
 
     setInterval(() => {
         cursorEl.style.opacity = cursorEl.style.opacity === '0' ? '1' : '0';
-    }, 500);
+    }, 520);
 
     function type() {
         const currentRole = roles[roleIndex];
@@ -286,15 +310,15 @@ function startRoleAnimation() {
             charIndex++;
         }
 
-        let typeSpeed = isDeleting ? 50 : 100;
+        let typeSpeed = isDeleting ? 45 : 85;
 
         if (!isDeleting && charIndex === currentRole.length) {
-            typeSpeed = 2000;
+            typeSpeed = 2200;
             isDeleting = true;
         } else if (isDeleting && charIndex === 0) {
             isDeleting = false;
             roleIndex = (roleIndex + 1) % roles.length;
-            typeSpeed = 500;
+            typeSpeed = 420;
         }
 
         setTimeout(type, typeSpeed);
@@ -304,8 +328,12 @@ function startRoleAnimation() {
 }
 
 if (terminalLogs) {
-    terminalLogs.innerHTML = '';
-    setTimeout(appendLog, 600);
+    if (prefersReducedMotion) {
+        renderStaticTerminal();
+    } else {
+        terminalLogs.innerHTML = '';
+        setTimeout(appendLog, 220);
+    }
 }
 
 // ==========================================================================
@@ -628,7 +656,7 @@ spec:
                   number: 80`
             },
             {
-                name: 'config-keyvault.yaml',
+                name: 'external-secret.yaml',
                 code: `apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -639,22 +667,27 @@ data:
   LOG_LEVEL: "info"
   METRICS_PORT: "9090"
 ---
-# Synced securely from Azure Key Vault into Kubernetes Secret
-apiVersion: secrets-store.csi.x-k8s.io/v1
-kind: SecretProviderClass
+# Synced securely from Azure Key Vault via External Secrets Operator
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
 metadata:
-  name: azure-kv-core-api
+  name: core-api-kv-secret
   namespace: production
 spec:
-  provider: azure
-  secretObjects:
-    - secretName: core-api-kv-secret
-      type: Opaque
-      data:
-        - objectName: db-connection-string
-          key: DB_URI
-        - objectName: jwt-signing-key
-          key: JWT_SECRET`
+  refreshInterval: 1h
+  secretStoreRef:
+    name: azure-keyvault-store
+    kind: ClusterSecretStore
+  target:
+    name: core-api-kv-secret
+    creationPolicy: Owner
+  data:
+    - secretKey: DB_URI
+      remoteRef:
+        key: db-connection-string
+    - secretKey: JWT_SECRET
+      remoteRef:
+        key: jwt-signing-key`
             }
         ]
     }
@@ -1013,8 +1046,8 @@ const revealObserver = new IntersectionObserver((entries, observer) => {
         }
     });
 }, {
-    threshold: 0.1,
-    rootMargin: '0px 0px -40px 0px'
+    threshold: 0.02,
+    rootMargin: '0px 0px 100px 0px'
 });
 
 document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
