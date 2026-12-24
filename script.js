@@ -1,14 +1,16 @@
 // ==========================================================================
-// 1. THEME SWITCHER (LIGHT DEFAULT, PERSISTENT)
+// 1. THEME SWITCHER (DARK DEFAULT, PERSISTENT)
 // ==========================================================================
 const themeToggle = document.getElementById('themeToggle');
 const themeIconMoon = document.getElementById('themeIconMoon');
 const themeIconSun = document.getElementById('themeIconSun');
+const themeLabel = document.getElementById('themeLabel');
 
 function syncThemeUI() {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     if (themeIconMoon) themeIconMoon.style.display = isLight ? 'block' : 'none';
     if (themeIconSun) themeIconSun.style.display = isLight ? 'none' : 'block';
+    if (themeLabel) themeLabel.textContent = isLight ? 'DARK' : 'LIGHT';
     if (themeToggle) {
         themeToggle.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
     }
@@ -18,10 +20,10 @@ function toggleTheme() {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     if (isLight) {
         document.documentElement.removeAttribute('data-theme');
-        localStorage.setItem('portfolio-theme-default-light', 'dark');
+        localStorage.setItem('portfolio-theme-v2', 'dark');
     } else {
         document.documentElement.setAttribute('data-theme', 'light');
-        localStorage.setItem('portfolio-theme-default-light', 'light');
+        localStorage.setItem('portfolio-theme-v2', 'light');
     }
     syncThemeUI();
 }
@@ -48,46 +50,43 @@ document.querySelectorAll('[data-i18n-html]').forEach((el) => {
 const i18nID = {
     text: {
         nav_exp: 'Pengalaman',
-        nav_arch: 'Arsitektur',
+        nav_arch: 'Alur K8s',
         nav_projects: 'Proyek',
         nav_stack: 'Stack',
         nav_edu: 'Edukasi',
         nav_contact: 'Kontak',
-        hero_role: 'DevOps & Cloud Engineer',
+        hero_open: 'TERBUKA UNTUK PELUANG',
         btn_cv: 'Unduh CV',
         btn_cv_short: 'CV (PDF)',
         meta_current_label: 'Posisi Saat Ini',
-        meta_clusters_label: 'Cluster Production',
-        meta_clusters_sub: 'Kubernetes multi-cloud & Amazon ECR',
-        meta_focus_label: 'Fokus Utama',
         sec_exp_title: 'Pengalaman Kerja',
-        sec_exp_sub: 'Infrastruktur production, CI/CD, dan operasional keamanan',
-        exp1_date: 'Jul 2026 – Sekarang',
-        exp2_date: 'Agu 2025 – Jul 2026',
+        sec_exp_sub: 'Infrastruktur production & operasional',
+        exp1_date: 'JUL 2026 – SEKARANG',
+        exp2_date: 'AGU 2025 – JUL 2026',
         sec_arch_title: 'Alur Kubernetes Production',
-        sec_arch_sub: 'Pilih tahapan untuk melihat detail operasional lintas GKE, EKS, dan TKE',
-        arch_card_title: 'Pipeline Delivery & Runtime Multi-Cloud',
-        k8s_btn_yaml: 'Lihat Manifest',
+        sec_arch_sub: 'Klik tahapan untuk melihat detail operasional',
+        arch_card_title: 'BLUEPRINT DELIVERY & RUNTIME',
+        k8s_btn_yaml: 'Manifest K8s',
         sec_prj_title: 'Proyek Pilihan',
-        sec_prj_sub: 'Implementasi lab CI/CD, DevSecOps, dan Kubernetes',
-        prj1_sub: 'Pipeline CI DevSecOps otomatis berbasis Jenkins dengan security gates',
-        prj2_sub: 'Continuous delivery K3s end-to-end dan stack observability host',
-        btn_spec: 'Spec',
-        sec_stack_title: 'Stack Teknis',
-        sec_stack_sub: 'Tools dan platform yang digunakan di environment production maupun lab',
-        tab_all: 'Semua',
+        sec_prj_sub: 'Pipeline CI/CD, DevSecOps & lab K8s',
+        prj1_sub: 'Pipeline CI DevSecOps Otomatis Berbasis Jenkins',
+        prj2_sub: 'Continuous Delivery K3s & Observability End-to-End',
+        btn_spec: 'SPEC',
+        sec_stack_title: 'Tech Stack',
+        sec_stack_sub: 'Matriks cloud, CI/CD & observability yang bisa difilter',
+        tab_all: 'Semua Stack',
         sec_edu_title: 'Pendidikan & Sertifikasi',
-        sec_edu_sub: 'Latar belakang akademik, bootcamp cloud, dan sertifikasi',
+        sec_edu_sub: 'Pendidikan, bootcamp & sertifikasi',
         edu_tag_deg: 'Pendidikan',
         edu_deg1: 'Sarjana (S1), Sistem Informasi',
-        edu_date1: 'Jakarta · Agu 2026 – Sekarang',
+        edu_date1: 'Jakarta • AGU 2026 – SEKARANG',
         edu_deg2: 'Diploma (D3), Sistem Informasi',
-        edu_date2: 'Bekasi · Agu 2018 – Nov 2021',
+        edu_date2: 'Bekasi • AGU 2018 – NOV 2021',
         edu_boot_title: 'Pelatihan Intensif',
         edu_cert_title: 'Sertifikasi',
         footer_title: 'Hubungi Saya',
         footer_status: 'Terbuka untuk posisi DevOps & Cloud Engineer, diskusi infrastruktur, dan kolaborasi.',
-        footer_top: 'Atas ↑'
+        footer_top: 'ATAS ↑'
     },
     html: {
         hero_lead:
@@ -242,7 +241,7 @@ document.querySelectorAll('[data-copy-email]').forEach((btn) => {
 // 5. TECHNICAL STACK FILTER
 // ==========================================================================
 const filterTabs = document.querySelectorAll('.filter-tab');
-const stackItems = document.querySelectorAll('.stack-item');
+const stackItems = document.querySelectorAll('.stack-module');
 
 filterTabs.forEach((tab) => {
     tab.addEventListener('click', () => {

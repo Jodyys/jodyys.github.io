@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
@@ -10,29 +10,32 @@
     <link rel="canonical" href="https://jodyys.web.id/">
 
     <!-- Open Graph Meta Tags -->
-    <meta property="og:title" content="Devin Jodiyudanto — DevOps & Cloud Engineer">
+    <meta property="og:title" content="Devin Jodiyudanto | DevOps & Cloud Engineer">
     <meta property="og:description" content="Multi-Cloud Kubernetes (GKE, EKS, TKE), Automated CI/CD & DevSecOps Pipelines, and Full-Stack Infrastructure Observability.">
     <meta property="og:image" content="https://jodyys.web.id/preview.jpg">
     <meta property="og:url" content="https://jodyys.web.id/">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
 
-    <!-- Minimal Monogram Favicon -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23161614'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='system-ui, sans-serif' font-weight='700' font-size='28' letter-spacing='-1' fill='%23F9F9F7'%3EDJ%3C/text%3E%3C/svg%3E">
+    <!-- Industrial Brutalist Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230C0D0E' stroke='%23FF6B2B' stroke-width='6'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='monospace' font-weight='800' font-size='28' fill='%23F2F2EE'%3EDJ%3C/text%3E%3C/svg%3E">
 
-    <title>Devin Jodiyudanto — DevOps &amp; Cloud Engineer</title>
+    <title>Devin Jodiyudanto | DevOps &amp; Cloud Engineer</title>
+
+    <!-- Devicons for Tech Stack -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
 
     <script>
         (function () {
-            const saved = localStorage.getItem('portfolio-theme-default-light');
-            if (saved === 'dark') {
-                document.documentElement.removeAttribute('data-theme');
-            } else {
+            const saved = localStorage.getItem('portfolio-theme-v2');
+            if (saved === 'light') {
                 document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
             }
         })();
     </script>
-    <link rel="stylesheet" href="style.css?v=20261224">
+    <link rel="stylesheet" href="style.css?v=20261224-2">
 </head>
 
 <body>
@@ -40,14 +43,14 @@
     <header class="navbar" id="navbar">
         <div class="navbar-inner">
             <a href="#top" class="nav-brand">
-                <span>Devin Jodiyudanto</span>
-                <span class="nav-brand-mono">jodyys</span>
+                <span class="nav-brand-box">DJ</span>
+                <span class="nav-brand-name">Devin Jodiyudanto</span>
             </a>
 
             <div class="nav-right">
                 <nav class="nav-menu" id="navMenu" aria-label="Primary navigation">
                     <a href="#experience" data-i18n="nav_exp">Experience</a>
-                    <a href="#architecture" data-i18n="nav_arch">Architecture</a>
+                    <a href="#architecture" data-i18n="nav_arch">K8s Flow</a>
                     <a href="#projects" data-i18n="nav_projects">Projects</a>
                     <a href="#stack" data-i18n="nav_stack">Stack</a>
                     <a href="#education" data-i18n="nav_edu">Education</a>
@@ -55,27 +58,28 @@
                 </nav>
 
                 <div class="nav-utils">
-                    <button type="button" class="util-btn kbd-btn" id="cmdTrigger" aria-label="Open quick menu" title="Quick Actions (Ctrl+K)">
-                        <span>Ctrl K</span>
+                    <button type="button" class="util-btn kbd-btn" id="cmdTrigger" aria-label="Open command palette" title="Quick Actions (Ctrl + K)">
+                        <span>CTRL K</span>
                     </button>
 
-                    <button type="button" class="util-btn" id="langToggle" aria-label="Switch language between English and Indonesian" title="Switch Language (EN / ID)">
+                    <button type="button" class="util-btn" id="langToggle" aria-label="Switch language EN or ID" title="Switch Language (EN / ID)">
                         <span id="langLabel">EN</span>
                     </button>
 
-                    <button type="button" class="util-btn" id="themeToggle" aria-label="Toggle color theme" title="Switch Light / Dark Theme">
-                        <svg class="icon icon-sm" id="themeIconMoon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                        </svg>
-                        <svg class="icon icon-sm" id="themeIconSun" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true" style="display: none;">
+                    <button type="button" class="util-btn" id="themeToggle" aria-label="Toggle color theme" title="Switch Dark / Light Theme">
+                        <svg class="icon icon-sm" id="themeIconSun" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24" aria-hidden="true">
                             <circle cx="12" cy="12" r="4" />
                             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                         </svg>
+                        <svg class="icon icon-sm" id="themeIconMoon" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" viewBox="0 0 24 24" aria-hidden="true" style="display: none;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                        <span id="themeLabel">LIGHT</span>
                     </button>
                 </div>
 
                 <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
-                    <svg class="icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                    <svg class="icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                         <line x1="4" y1="7" x2="20" y2="7" />
                         <line x1="4" y1="12" x2="20" y2="12" />
                         <line x1="4" y1="17" x2="20" y2="17" />
@@ -86,80 +90,112 @@
     </header>
 
     <main id="top">
-        <!-- HERO -->
+        <!-- HERO POSTER FRAME -->
         <section class="hero">
             <div class="container">
-                <div class="hero-eyebrow">
-                    <span class="hero-eyebrow-accent" data-i18n="hero_role">DevOps &amp; Cloud Engineer</span>
-                    <span class="hero-eyebrow-sep" aria-hidden="true">&middot;</span>
-                    <span>Bekasi, Indonesia (UTC+7)</span>
-                </div>
-
-                <h1 class="hero-title">Devin Jodiyudanto</h1>
-
-                <p class="hero-lead" data-i18n-html="hero_lead">
-                    DevOps Engineer with <strong>1+ years of hands-on experience</strong> operating production <strong>Kubernetes</strong> clusters across GKE, AWS EKS, and Tencent TKE. Focused on reliable CI/CD automation, DevSecOps pipelines, secret management, and full-stack infrastructure observability.
-                </p>
-
-                <div class="hero-actions">
-                    <a href="CV_Devin_Jodiyudanto.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="heroCvBtn">
-                        <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                            <polyline points="14 2 14 8 20 8" />
-                            <line x1="12" y1="18" x2="12" y2="12" />
-                            <polyline points="9 15 12 18 15 15" />
-                        </svg>
-                        <span data-i18n="btn_cv">Download CV</span>
-                    </a>
-
-                    <button type="button" class="btn btn-secondary" id="heroCopyEmail" data-copy-email>
-                        <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-                        </svg>
-                        <span class="copy-email-label">devinjody@gmail.com</span>
-                    </button>
-
-                    <a href="https://github.com/jodyys" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
-                        GitHub
-                        <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                            <line x1="7" y1="17" x2="17" y2="7" />
-                            <polyline points="7 7 17 7 17 17" />
-                        </svg>
-                    </a>
-
-                    <a href="https://linkedin.com/in/devinjodiyudanto" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
-                        LinkedIn
-                        <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                            <line x1="7" y1="17" x2="17" y2="7" />
-                            <polyline points="7 7 17 7 17 17" />
-                        </svg>
-                    </a>
-
-                    <a href="https://wa.me/6283872502379" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
-                        WhatsApp
-                        <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                            <line x1="7" y1="17" x2="17" y2="7" />
-                            <polyline points="7 7 17 7 17 17" />
-                        </svg>
-                    </a>
-                </div>
-
-                <div class="hero-meta-grid">
-                    <div>
-                        <div class="meta-label" data-i18n="meta_current_label">Current Role</div>
-                        <div class="meta-value">DevOps Engineer</div>
-                        <div class="meta-sub">PT Link Net Tbk &middot; Tangerang</div>
+                <div class="hero-frame">
+                    <div class="hero-topbar">
+                        <span class="hero-topbar-left">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span data-i18n="hero_open">OPEN TO OPPORTUNITIES</span>
+                        </span>
+                        <span class="hero-topbar-right">BEKASI, ID // UTC+7</span>
                     </div>
-                    <div>
-                        <div class="meta-label" data-i18n="meta_clusters_label">Production Clusters</div>
-                        <div class="meta-value">Google GKE, AWS EKS &amp; Tencent TKE</div>
-                        <div class="meta-sub" data-i18n="meta_clusters_sub">Multi-cloud Kubernetes &amp; Amazon ECR</div>
+
+                    <div class="hero-grid">
+                        <!-- Left: Headline & Summary -->
+                        <div class="hero-main">
+                            <div class="hero-kicker">
+                                <span class="kicker-badge">DEVOPS ENGINEER</span>
+                                <span class="kicker-badge subtle">CLOUD INFRASTRUCTURE</span>
+                            </div>
+
+                            <h1 class="hero-title">
+                                Devin <span class="hero-title-accent">Jodiyudanto</span>
+                            </h1>
+
+                            <p class="hero-lead" data-i18n-html="hero_lead">
+                                DevOps Engineer with <strong>1+ years of hands-on experience</strong> operating production <strong>Kubernetes</strong> clusters across GKE, AWS EKS, and Tencent TKE — automating CI/CD pipelines, DevSecOps security gates, and full-stack observability.
+                            </p>
+                        </div>
+
+                        <!-- Right: Crisp Static Infrastructure Readout -->
+                        <div class="hero-side">
+                            <div class="infra-card">
+                                <div class="infra-card-head">
+                                    <span>INFRA_PROFILE</span>
+                                    <span>PRODUCTION</span>
+                                </div>
+                                <div class="infra-rows">
+                                    <div class="infra-row">
+                                        <span class="infra-k" data-i18n="meta_current_label">Current Role</span>
+                                        <span class="infra-v accent">DevOps Engineer @ PT Link Net Tbk</span>
+                                    </div>
+                                    <div class="infra-row">
+                                        <span class="infra-k">CI/CD &amp; IaC</span>
+                                        <span class="infra-v">Azure DevOps, Jenkins, Terraform, Ansible</span>
+                                    </div>
+                                    <div class="infra-row">
+                                        <span class="infra-k">Security &amp; Secrets</span>
+                                        <span class="infra-v">Azure Key Vault (ESO), Trivy, FortiGate</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="cluster-strip">
+                                <div>
+                                    <div class="cluster-strip-title">MULTI-CLOUD KUBERNETES</div>
+                                    <div class="cluster-strip-sub">GKE &bull; AWS EKS &bull; TENCENT TKE &bull; K3S</div>
+                                </div>
+                                <i class="devicon-kubernetes-plain" style="font-size: 1.85rem;" aria-hidden="true"></i>
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <div class="meta-label" data-i18n="meta_focus_label">Core Focus</div>
-                        <div class="meta-value">CI/CD, DevSecOps &amp; Observability</div>
-                        <div class="meta-sub">Azure DevOps, Jenkins, External Secrets, Prometheus</div>
+
+                    <div class="hero-actions-bar">
+                        <div class="hero-actions">
+                            <a href="CV_Devin_Jodiyudanto.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="heroCvBtn">
+                                <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <line x1="12" y1="18" x2="12" y2="12" />
+                                    <polyline points="9 15 12 18 15 15" />
+                                </svg>
+                                <span data-i18n="btn_cv">Download CV</span>
+                            </a>
+
+                            <button type="button" class="btn" id="heroCopyEmail" data-copy-email>
+                                <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="1" ry="1" />
+                                    <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+                                </svg>
+                                <span class="copy-email-label">devinjody@gmail.com</span>
+                            </button>
+                        </div>
+
+                        <div class="hero-social-links">
+                            <a href="https://github.com/jodyys" target="_blank" rel="noopener noreferrer" class="social-chip">
+                                GITHUB
+                                <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <line x1="7" y1="17" x2="17" y2="7" />
+                                    <polyline points="7 7 17 7 17 17" />
+                                </svg>
+                            </a>
+                            <a href="https://linkedin.com/in/devinjodiyudanto" target="_blank" rel="noopener noreferrer" class="social-chip">
+                                LINKEDIN
+                                <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <line x1="7" y1="17" x2="17" y2="7" />
+                                    <polyline points="7 7 17 7 17 17" />
+                                </svg>
+                            </a>
+                            <a href="https://wa.me/6283872502379" target="_blank" rel="noopener noreferrer" class="social-chip">
+                                WHATSAPP
+                                <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <line x1="7" y1="17" x2="17" y2="7" />
+                                    <polyline points="7 7 17 7 17 17" />
+                                </svg>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -168,26 +204,32 @@
         <!-- 01 // EXPERIENCE -->
         <section class="section" id="experience">
             <div class="container">
-                <div class="section-header">
-                    <div class="section-title-group">
-                        <span class="section-index">01</span>
+                <div class="section-head">
+                    <div class="section-title-wrap">
+                        <span class="section-num">01</span>
                         <h2 class="section-title" data-i18n="sec_exp_title">Experience</h2>
                     </div>
-                    <span class="section-desc" data-i18n="sec_exp_sub">Production infrastructure, CI/CD, and security operations</span>
+                    <span class="section-sub" data-i18n="sec_exp_sub">Production infrastructure &amp; operations</span>
                 </div>
 
                 <div class="exp-list">
                     <!-- PT Link Net Tbk -->
-                    <article class="exp-item">
-                        <div class="exp-meta">
-                            <span class="exp-date current" data-i18n="exp1_date">Jul 2026 &ndash; Present</span>
-                            <div class="exp-company">PT Link Net Tbk</div>
-                            <div class="exp-location">Tangerang, Indonesia</div>
+                    <article class="card exp-card is-current">
+                        <div class="exp-sidebar">
+                            <div>
+                                <div class="exp-date-badge">
+                                    <span class="status-dot" aria-hidden="true"></span>
+                                    <span data-i18n="exp1_date">JUL 2026 &ndash; PRESENT</span>
+                                </div>
+                                <h3 class="exp-role">DevOps Engineer</h3>
+                                <div class="exp-company">PT Link Net Tbk</div>
+                                <div class="exp-loc">Tangerang, Indonesia</div>
+                            </div>
+                            <div class="exp-scope">Multi-Cloud Kubernetes &amp; CI/CD</div>
                         </div>
 
-                        <div class="exp-content">
-                            <h3 class="exp-role">DevOps Engineer</h3>
-                            <ul class="clean-bullets">
+                        <div class="exp-body">
+                            <ul class="brutal-bullets">
                                 <li data-i18n-html="exp1_b1">Maintained production Kubernetes clusters across <strong>GKE, TKE, and multi-account AWS EKS</strong> environments, managing container image lifecycles in <strong>Amazon ECR</strong>.</li>
                                 <li data-i18n-html="exp1_b2">Engineered and maintained <strong>Azure DevOps CI/CD and IaC pipelines</strong>, covering Service Connections, multi-environment release promotion (Dev &rarr; Staging &rarr; Prod), and PR approval gates.</li>
                                 <li data-i18n-html="exp1_b3">Administered Kubernetes resources (Deployments, Services, Ingress, TLS, ConfigMaps) and synced secrets securely via <strong>External Secrets Operator (ExternalSecret)</strong> with <strong>Azure Key Vault</strong>.</li>
@@ -195,29 +237,32 @@
                                 <li data-i18n-html="exp1_b5">Collaborated with Developer, QA, DBA, and Infrastructure teams on rolling updates and release validations, while authoring internal DevOps SOPs for pipelines, AKV, and K8s operations.</li>
                             </ul>
 
-                            <div class="tag-row">
-                                <span class="tag">GKE</span>
-                                <span class="tag">AWS EKS</span>
-                                <span class="tag">Tencent TKE</span>
-                                <span class="tag">Azure DevOps</span>
-                                <span class="tag">External Secrets</span>
-                                <span class="tag">Azure Key Vault</span>
-                                <span class="tag">Amazon ECR</span>
+                            <div class="pill-row">
+                                <span class="tech-pill">GKE</span>
+                                <span class="tech-pill">AWS EKS</span>
+                                <span class="tech-pill">Tencent TKE</span>
+                                <span class="tech-pill">Azure DevOps</span>
+                                <span class="tech-pill">External Secrets</span>
+                                <span class="tech-pill">Azure Key Vault</span>
+                                <span class="tech-pill">Amazon ECR</span>
                             </div>
                         </div>
                     </article>
 
                     <!-- PT Buana Media Teknologi -->
-                    <article class="exp-item">
-                        <div class="exp-meta">
-                            <span class="exp-date" data-i18n="exp2_date">Aug 2025 &ndash; Jul 2026</span>
-                            <div class="exp-company">PT Buana Media Teknologi</div>
-                            <div class="exp-location">Jakarta, Indonesia</div>
+                    <article class="card exp-card">
+                        <div class="exp-sidebar">
+                            <div>
+                                <div class="exp-date-badge" data-i18n="exp2_date">AUG 2025 &ndash; JUL 2026</div>
+                                <h3 class="exp-role">DevOps Engineer</h3>
+                                <div class="exp-company">PT Buana Media Teknologi</div>
+                                <div class="exp-loc">Jakarta, Indonesia</div>
+                            </div>
+                            <div class="exp-scope">Observability &amp; Infra Security</div>
                         </div>
 
-                        <div class="exp-content">
-                            <h3 class="exp-role">DevOps Engineer</h3>
-                            <ul class="clean-bullets">
+                        <div class="exp-body">
+                            <ul class="brutal-bullets">
                                 <li data-i18n-html="exp2_b1">Set up and configured system monitoring and log analytics using <strong>Prometheus, Grafana, Kibana, FortiWeb, and FortiGate</strong> for full infrastructure observability.</li>
                                 <li data-i18n-html="exp2_b2">Automated deployment of monitoring agents (<strong>Node Exporter, cAdvisor</strong>) across <strong>7 Linux servers</strong> using <strong>Ansible</strong> playbooks.</li>
                                 <li data-i18n-html="exp2_b3">Configured and managed <strong>FortiGate</strong> firewall security, web filtering rules, security profiles, firmware updates, and Data Loss Prevention (DLP) policies.</li>
@@ -225,13 +270,13 @@
                                 <li data-i18n-html="exp2_b5">Wrote automated <strong>Bash</strong> scripts and scheduled cron jobs for NAS backups, supporting data integrity and disaster recovery readiness.</li>
                             </ul>
 
-                            <div class="tag-row">
-                                <span class="tag">Ansible</span>
-                                <span class="tag">Prometheus</span>
-                                <span class="tag">Grafana</span>
-                                <span class="tag">Kibana</span>
-                                <span class="tag">FortiGate / FortiWeb</span>
-                                <span class="tag">Bash &amp; Cron</span>
+                            <div class="pill-row">
+                                <span class="tech-pill">Ansible</span>
+                                <span class="tech-pill">Prometheus</span>
+                                <span class="tech-pill">Grafana</span>
+                                <span class="tech-pill">Kibana</span>
+                                <span class="tech-pill">FortiGate / FortiWeb</span>
+                                <span class="tech-pill">Bash &amp; Cron</span>
                             </div>
                         </div>
                     </article>
@@ -239,69 +284,69 @@
             </div>
         </section>
 
-        <!-- 02 // KUBERNETES ARCHITECTURE -->
+        <!-- 02 // KUBERNETES ARCHITECTURE FLOW -->
         <section class="section" id="architecture">
             <div class="container">
-                <div class="section-header">
-                    <div class="section-title-group">
-                        <span class="section-index">02</span>
+                <div class="section-head">
+                    <div class="section-title-wrap">
+                        <span class="section-num">02</span>
                         <h2 class="section-title" data-i18n="sec_arch_title">Kubernetes Production Flow</h2>
                     </div>
-                    <span class="section-desc" data-i18n="sec_arch_sub">Select any stage to inspect operational details across GKE, EKS, and TKE</span>
+                    <span class="section-sub" data-i18n="sec_arch_sub">Click any stage to inspect operational details</span>
                 </div>
 
-                <div class="arch-card">
-                    <div class="arch-topbar">
-                        <div class="arch-topbar-meta">
-                            <div class="arch-topbar-title" data-i18n="arch_card_title">Multi-Cloud Delivery &amp; Runtime Pipeline</div>
-                            <div class="arch-topbar-sub">GKE &middot; AWS EKS &middot; Tencent TKE</div>
+                <div class="arch-panel">
+                    <div class="arch-panel-head">
+                        <div class="arch-head-info">
+                            <span class="arch-head-title" data-i18n="arch_card_title">DELIVERY &amp; RUNTIME BLUEPRINT</span>
+                            <span class="arch-head-clusters">GKE &bull; EKS &bull; TKE</span>
                         </div>
-                        <button type="button" class="btn btn-secondary btn-sm" id="k8sYamlBtn">
-                            <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                        <button type="button" class="btn btn-sm" id="k8sYamlBtn">
+                            <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                 <polyline points="16 18 22 12 16 6" />
                                 <polyline points="8 6 2 12 8 18" />
                             </svg>
-                            <span data-i18n="k8s_btn_yaml">View Manifests</span>
+                            <span data-i18n="k8s_btn_yaml">K8s Manifests</span>
                         </button>
                     </div>
 
-                    <div class="arch-flow-wrap">
+                    <div class="arch-stages-wrap">
                         <div class="arch-flow" role="tablist" aria-label="Kubernetes architecture stages">
                             <button type="button" class="arch-node" role="tab" aria-selected="false" data-arch="cicd">
-                                <span class="arch-step-num">01</span>
-                                <span class="arch-node-title">CI/CD &amp; Sec Gate</span>
-                                <span class="arch-node-sub">Azure DevOps, Trivy</span>
+                                <span class="arch-step">01</span>
+                                <span class="arch-name">CI/CD &amp; Sec Gate</span>
+                                <span class="arch-sub">Azure DevOps, Trivy</span>
                             </button>
 
                             <button type="button" class="arch-node" role="tab" aria-selected="false" data-arch="ingress">
-                                <span class="arch-step-num">02</span>
-                                <span class="arch-node-title">WAF &amp; Ingress</span>
-                                <span class="arch-node-sub">FortiWeb, Ingress</span>
+                                <span class="arch-step">02</span>
+                                <span class="arch-name">WAF &amp; Ingress</span>
+                                <span class="arch-sub">FortiWeb, Ingress</span>
                             </button>
 
                             <button type="button" class="arch-node active" role="tab" aria-selected="true" data-arch="workloads">
-                                <span class="arch-step-num">03</span>
-                                <span class="arch-node-title">Service &amp; Pods</span>
-                                <span class="arch-node-sub">Deployments, HA</span>
+                                <span class="arch-step">03</span>
+                                <span class="arch-name">Service &amp; Pods</span>
+                                <span class="arch-sub">Deployments, HA</span>
                             </button>
 
                             <button type="button" class="arch-node" role="tab" aria-selected="false" data-arch="secrets">
-                                <span class="arch-step-num">04</span>
-                                <span class="arch-node-title">Config &amp; Secrets</span>
-                                <span class="arch-node-sub">ExternalSecret, AKV</span>
+                                <span class="arch-step">04</span>
+                                <span class="arch-name">Config &amp; Secrets</span>
+                                <span class="arch-sub">ExternalSecret, AKV</span>
                             </button>
 
                             <button type="button" class="arch-node" role="tab" aria-selected="false" data-arch="telemetry">
-                                <span class="arch-step-num">05</span>
-                                <span class="arch-node-title">Observability</span>
-                                <span class="arch-node-sub">Prometheus, Grafana</span>
+                                <span class="arch-step">05</span>
+                                <span class="arch-name">Observability</span>
+                                <span class="arch-sub">Prometheus, Grafana</span>
                             </button>
                         </div>
                     </div>
 
                     <div class="arch-inspector" id="k8sInspector" role="tabpanel">
-                        <div class="arch-inspector-head">
-                            <span class="arch-kind" id="k8sInspKind">Deployment &amp; ClusterIP Service</span>
+                        <div class="arch-inspector-top">
+                            <span class="arch-kind" id="k8sInspKind">STAGE 03 // Deployment &amp; ClusterIP Service</span>
                             <code class="arch-cmd" id="k8sInspCmd">$ kubectl rollout status deployment/core-api -n production</code>
                         </div>
                         <p class="arch-desc" id="k8sInspDesc">
@@ -312,63 +357,68 @@
             </div>
         </section>
 
-        <!-- 03 // PROJECTS -->
+        <!-- 03 // PERSONAL PROJECTS -->
         <section class="section" id="projects">
             <div class="container">
-                <div class="section-header">
-                    <div class="section-title-group">
-                        <span class="section-index">03</span>
+                <div class="section-head">
+                    <div class="section-title-wrap">
+                        <span class="section-num">03</span>
                         <h2 class="section-title" data-i18n="sec_prj_title">Selected Projects</h2>
                     </div>
-                    <span class="section-desc" data-i18n="sec_prj_sub">Hands-on CI/CD, DevSecOps, and Kubernetes lab implementations</span>
+                    <span class="section-sub" data-i18n="sec_prj_sub">CI/CD pipelines, DevSecOps &amp; K8s labs</span>
                 </div>
 
                 <div class="projects-grid">
                     <!-- Travel Destination Hub -->
-                    <article class="project-card">
-                        <div class="project-category">DevSecOps &middot; CI Pipeline</div>
-                        <div class="project-head">
-                            <h3 class="project-title">Travel Destination Hub</h3>
-                        </div>
-                        <p class="project-subtitle" data-i18n="prj1_sub">Automated Jenkins DevSecOps CI pipeline with shift-left security gates</p>
-
-                        <div class="pipeline-strip" aria-label="CI pipeline stages">
-                            <span class="pipe-item"><span class="pipe-node">Git</span><span class="pipe-sep" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-node gate">Gitleaks</span><span class="pipe-sep" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-node gate">SonarQube</span><span class="pipe-sep" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-node">Docker</span><span class="pipe-sep" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-node gate">Trivy</span><span class="pipe-sep" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-node">Docker Hub</span></span>
+                    <article class="card prj-card">
+                        <div class="prj-topbar">
+                            <span>PRJ_01</span>
+                            <span class="prj-tag">DEVSECOPS / CI</span>
                         </div>
 
-                        <div class="project-body">
-                            <ul class="clean-bullets">
+                        <div class="prj-body">
+                            <h3 class="prj-title">Travel Destination Hub</h3>
+                            <p class="prj-sub" data-i18n="prj1_sub">Automated Jenkins DevSecOps CI Pipeline</p>
+
+                            <div class="pipeline-box">
+                                <div class="pipeline-label">Shift-Left Security Pipeline</div>
+                                <div class="pipeline-steps">
+                                    <span class="pipe-item"><span class="pipe-node">Git</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                                    <span class="pipe-item"><span class="pipe-node gate">Gitleaks</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                                    <span class="pipe-item"><span class="pipe-node gate">SonarQube</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                                    <span class="pipe-item"><span class="pipe-node">Docker</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                                    <span class="pipe-item"><span class="pipe-node gate">Trivy</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                                    <span class="pipe-item"><span class="pipe-node target">Docker Hub</span></span>
+                                </div>
+                            </div>
+
+                            <ul class="brutal-bullets">
                                 <li data-i18n-html="prj1_b1">Built and containerized a multi-tier full-stack application (React, Node.js, PostgreSQL) using <strong>Docker &amp; Docker Compose</strong>.</li>
-                                <li data-i18n-html="prj1_b2">Engineered an automated <strong>Jenkins CI</strong> pipeline enforcing security gates: <strong>SonarQube</strong> SAST analysis, <strong>Gitleaks</strong> secret scanning, and <strong>Trivy</strong> container vulnerability checks.</li>
+                                <li data-i18n-html="prj1_b2">Engineered an automated <strong>Jenkins CI</strong> pipeline enforcing security gates: <strong>SonarQube</strong> SAST quality analysis, <strong>Gitleaks</strong> secret scanning, and <strong>Trivy</strong> container vulnerability checks.</li>
                                 <li data-i18n-html="prj1_b3">Configured automated image builds and pushes to <strong>Docker Hub</strong> exclusively upon passing all security checks.</li>
                             </ul>
                         </div>
 
-                        <div class="project-footer">
-                            <div class="tag-row" style="margin-top: 0;">
-                                <span class="tag">Docker</span>
-                                <span class="tag">Jenkins</span>
-                                <span class="tag">SonarQube</span>
-                                <span class="tag">Trivy</span>
-                                <span class="tag">Gitleaks</span>
+                        <div class="prj-footer">
+                            <div class="pill-row">
+                                <span class="tech-pill">Docker</span>
+                                <span class="tech-pill">Jenkins</span>
+                                <span class="tech-pill">SonarQube</span>
+                                <span class="tech-pill">Trivy</span>
+                                <span class="tech-pill">Gitleaks</span>
                             </div>
 
-                            <div class="project-links">
-                                <button type="button" class="btn btn-secondary btn-sm spec-btn" data-spec="travel">
-                                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                            <div class="prj-actions">
+                                <button type="button" class="btn btn-sm spec-btn" data-spec="travel">
+                                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                         <polyline points="16 18 22 12 16 6" />
                                         <polyline points="8 6 2 12 8 18" />
                                     </svg>
-                                    <span data-i18n="btn_spec">Spec</span>
+                                    <span data-i18n="btn_spec">SPEC</span>
                                 </button>
-                                <a href="https://github.com/jodyys/Travel-Destination-App" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-                                    GitHub
-                                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                                <a href="https://github.com/jodyys/Travel-Destination-App" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                                    REPO
+                                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                         <line x1="7" y1="17" x2="17" y2="7" />
                                         <polyline points="7 7 17 7 17 17" />
                                     </svg>
@@ -378,49 +428,54 @@
                     </article>
 
                     <!-- Track App -->
-                    <article class="project-card">
-                        <div class="project-category">Kubernetes &middot; CD &amp; Telemetry</div>
-                        <div class="project-head">
-                            <h3 class="project-title">Track App</h3>
-                        </div>
-                        <p class="project-subtitle" data-i18n="prj2_sub">End-to-end K3s continuous delivery and host observability stack</p>
-
-                        <div class="pipeline-strip" aria-label="CD pipeline stages">
-                            <span class="pipe-item"><span class="pipe-node">Git</span><span class="pipe-sep" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-node">Jenkins CI/CD</span><span class="pipe-sep" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-node">Docker</span><span class="pipe-sep" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-node gate">K3s</span><span class="pipe-sep" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-node gate">Prometheus + Grafana</span></span>
+                    <article class="card prj-card">
+                        <div class="prj-topbar">
+                            <span>PRJ_02</span>
+                            <span class="prj-tag">K8S / CD &amp; TELEMETRY</span>
                         </div>
 
-                        <div class="project-body">
-                            <ul class="clean-bullets">
+                        <div class="prj-body">
+                            <h3 class="prj-title">Track App</h3>
+                            <p class="prj-sub" data-i18n="prj2_sub">End-to-End K3s CD &amp; Observability</p>
+
+                            <div class="pipeline-box">
+                                <div class="pipeline-label">Continuous Delivery &amp; Cluster Telemetry</div>
+                                <div class="pipeline-steps">
+                                    <span class="pipe-item"><span class="pipe-node">Git</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                                    <span class="pipe-item"><span class="pipe-node">Jenkins CI/CD</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                                    <span class="pipe-item"><span class="pipe-node">Docker</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                                    <span class="pipe-item"><span class="pipe-node target">K3s</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                                    <span class="pipe-item"><span class="pipe-node gate">Prometheus + Grafana</span></span>
+                                </div>
+                            </div>
+
+                            <ul class="brutal-bullets">
                                 <li data-i18n-html="prj2_b1">Built end-to-end <strong>Jenkins CI/CD</strong> pipelines automating container packaging and deployment into lightweight <strong>Kubernetes (K3s)</strong>.</li>
                                 <li data-i18n-html="prj2_b2">Deployed and managed workloads in K3s, configuring Ingress routing rules and namespace resource isolation.</li>
                                 <li data-i18n-html="prj2_b3">Set up cluster monitoring using <strong>Prometheus, Node Exporter, and custom Grafana dashboards</strong> for real-time host telemetry.</li>
                             </ul>
                         </div>
 
-                        <div class="project-footer">
-                            <div class="tag-row" style="margin-top: 0;">
-                                <span class="tag">K3s</span>
-                                <span class="tag">Jenkins</span>
-                                <span class="tag">Prometheus</span>
-                                <span class="tag">Grafana</span>
-                                <span class="tag">Node Exporter</span>
+                        <div class="prj-footer">
+                            <div class="pill-row">
+                                <span class="tech-pill">K3s</span>
+                                <span class="tech-pill">Jenkins</span>
+                                <span class="tech-pill">Prometheus</span>
+                                <span class="tech-pill">Grafana</span>
+                                <span class="tech-pill">Node Exporter</span>
                             </div>
 
-                            <div class="project-links">
-                                <button type="button" class="btn btn-secondary btn-sm spec-btn" data-spec="track">
-                                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                            <div class="prj-actions">
+                                <button type="button" class="btn btn-sm spec-btn" data-spec="track">
+                                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                         <polyline points="16 18 22 12 16 6" />
                                         <polyline points="8 6 2 12 8 18" />
                                     </svg>
-                                    <span data-i18n="btn_spec">Spec</span>
+                                    <span data-i18n="btn_spec">SPEC</span>
                                 </button>
-                                <a href="https://github.com/jodyys/Track-App" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
-                                    GitHub
-                                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                                <a href="https://github.com/jodyys/Track-App" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                                    REPO
+                                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                         <line x1="7" y1="17" x2="17" y2="7" />
                                         <polyline points="7 7 17 7 17 17" />
                                     </svg>
@@ -435,214 +490,226 @@
         <!-- 04 // TECHNICAL STACK -->
         <section class="section" id="stack">
             <div class="container">
-                <div class="section-header">
-                    <div class="section-title-group">
-                        <span class="section-index">04</span>
-                        <h2 class="section-title" data-i18n="sec_stack_title">Technical Stack</h2>
+                <div class="section-head">
+                    <div class="section-title-wrap">
+                        <span class="section-num">04</span>
+                        <h2 class="section-title" data-i18n="sec_stack_title">Tech Stack</h2>
                     </div>
-                    <span class="section-desc" data-i18n="sec_stack_sub">Tools and platforms used in daily production and lab environments</span>
+                    <span class="section-sub" data-i18n="sec_stack_sub">Filterable cloud, CI/CD &amp; observability matrix</span>
                 </div>
 
-                <div class="filter-bar" role="tablist" aria-label="Filter technical stack">
-                    <button type="button" class="filter-tab active" data-filter="all" data-i18n="tab_all">All</button>
+                <div class="stack-filter-bar" role="tablist" aria-label="Filter technical stack">
+                    <button type="button" class="filter-tab active" data-filter="all" data-i18n="tab_all">All Stack</button>
                     <button type="button" class="filter-tab" data-filter="cloud">Cloud &amp; K8s</button>
-                    <button type="button" class="filter-tab" data-filter="cicd-sec">CI/CD &amp; Security</button>
-                    <button type="button" class="filter-tab" data-filter="ops">Observability &amp; OS</button>
+                    <button type="button" class="filter-tab" data-filter="cicd-sec">CI/CD &amp; Sec</button>
+                    <button type="button" class="filter-tab" data-filter="ops">OS &amp; Monitoring</button>
                 </div>
 
                 <div class="stack-grid">
                     <!-- Cloud & K8s -->
-                    <div class="stack-item" data-cat="cloud">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Google Cloud (GKE)</span>
-                            <span class="stack-cat-dot">Cloud</span>
+                    <div class="stack-module" data-cat="cloud">
+                        <div class="stack-icon"><i class="devicon-googlecloud-plain colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">Google Cloud (GKE)</div>
+                            <div class="stack-desc">Managed Kubernetes</div>
                         </div>
-                        <span class="stack-desc">Managed Kubernetes clusters</span>
                     </div>
 
-                    <div class="stack-item" data-cat="cloud">
-                        <div class="stack-item-head">
-                            <span class="stack-name">AWS</span>
-                            <span class="stack-cat-dot">Cloud</span>
+                    <div class="stack-module" data-cat="cloud">
+                        <div class="stack-icon"><i class="devicon-amazonwebservices-plain-wordmark colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">AWS (EKS, ECR, EC2, VPC)</div>
+                            <div class="stack-desc">Cloud Infrastructure &amp; IAM</div>
                         </div>
-                        <span class="stack-desc">EKS, ECR, EC2, IAM, VPC</span>
                     </div>
 
-                    <div class="stack-item" data-cat="cloud">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Tencent Cloud (TKE)</span>
-                            <span class="stack-cat-dot">Cloud</span>
+                    <div class="stack-module" data-cat="cloud">
+                        <div class="stack-icon">
+                            <svg width="22" height="22" fill="none" stroke="#38BDF8" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                            </svg>
                         </div>
-                        <span class="stack-desc">Production Kubernetes clusters</span>
+                        <div class="stack-info">
+                            <div class="stack-name">Tencent Cloud (TKE)</div>
+                            <div class="stack-desc">Production Clusters</div>
+                        </div>
                     </div>
 
-                    <div class="stack-item" data-cat="cloud">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Kubernetes</span>
-                            <span class="stack-cat-dot">Orchestration</span>
+                    <div class="stack-module" data-cat="cloud">
+                        <div class="stack-icon"><i class="devicon-kubernetes-plain colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">Kubernetes (GKE, EKS, TKE)</div>
+                            <div class="stack-desc">Deployments, Ingress, Services</div>
                         </div>
-                        <span class="stack-desc">Deployments, Ingress, Services, TLS, K3s</span>
                     </div>
 
-                    <div class="stack-item" data-cat="cloud">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Docker &amp; Compose</span>
-                            <span class="stack-cat-dot">Containers</span>
+                    <div class="stack-module" data-cat="cloud">
+                        <div class="stack-icon"><i class="devicon-docker-plain colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">Docker &amp; Compose</div>
+                            <div class="stack-desc">Containerization</div>
                         </div>
-                        <span class="stack-desc">Multi-stage builds &amp; containerization</span>
                     </div>
 
-                    <div class="stack-item" data-cat="cloud">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Amazon ECR &amp; Docker Hub</span>
-                            <span class="stack-cat-dot">Registry</span>
+                    <div class="stack-module" data-cat="cloud">
+                        <div class="stack-icon">
+                            <svg width="22" height="22" fill="none" stroke="#2496ED" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                                <line x1="12" y1="22.08" x2="12" y2="12" />
+                            </svg>
                         </div>
-                        <span class="stack-desc">Container image lifecycle management</span>
+                        <div class="stack-info">
+                            <div class="stack-name">Amazon ECR &amp; Docker Hub</div>
+                            <div class="stack-desc">Container Image Registry</div>
+                        </div>
                     </div>
 
-                    <!-- CI/CD & Security -->
-                    <div class="stack-item" data-cat="cicd-sec">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Azure DevOps Pipelines</span>
-                            <span class="stack-cat-dot">CI/CD</span>
+                    <!-- CI/CD & Sec -->
+                    <div class="stack-module" data-cat="cicd-sec">
+                        <div class="stack-icon"><i class="devicon-azuredevops-plain colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">Azure DevOps Pipeline</div>
+                            <div class="stack-desc">Automated Multi-Env Releases</div>
                         </div>
-                        <span class="stack-desc">Multi-environment releases &amp; PR gates</span>
                     </div>
 
-                    <div class="stack-item" data-cat="cicd-sec">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Jenkins &amp; Git</span>
-                            <span class="stack-cat-dot">CI/CD</span>
+                    <div class="stack-module" data-cat="cicd-sec">
+                        <div class="stack-icon"><i class="devicon-jenkins-line colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">Jenkins &amp; Git</div>
+                            <div class="stack-desc">CI/CD &amp; Version Control</div>
                         </div>
-                        <span class="stack-desc">Pipeline automation &amp; version control</span>
                     </div>
 
-                    <div class="stack-item" data-cat="cicd-sec">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Terraform &amp; Ansible</span>
-                            <span class="stack-cat-dot">IaC</span>
+                    <div class="stack-module" data-cat="cicd-sec">
+                        <div class="stack-icon"><i class="devicon-terraform-plain colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">Terraform &amp; Ansible</div>
+                            <div class="stack-desc">IaC &amp; Config Automation</div>
                         </div>
-                        <span class="stack-desc">Provisioning &amp; configuration automation</span>
                     </div>
 
-                    <div class="stack-item" data-cat="cicd-sec">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Azure Key Vault &amp; ESO</span>
-                            <span class="stack-cat-dot">Secrets</span>
+                    <div class="stack-module" data-cat="cicd-sec">
+                        <div class="stack-icon">
+                            <svg width="22" height="22" fill="none" stroke="#F59E0B" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
                         </div>
-                        <span class="stack-desc">External Secrets Operator sync to K8s</span>
+                        <div class="stack-info">
+                            <div class="stack-name">Azure Key Vault &amp; ESO</div>
+                            <div class="stack-desc">External Secrets Management</div>
+                        </div>
                     </div>
 
-                    <div class="stack-item" data-cat="cicd-sec">
-                        <div class="stack-item-head">
-                            <span class="stack-name">SonarQube, Trivy &amp; Gitleaks</span>
-                            <span class="stack-cat-dot">DevSecOps</span>
+                    <div class="stack-module" data-cat="cicd-sec">
+                        <div class="stack-icon"><i class="devicon-sonarqube-plain colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">SonarQube, Trivy &amp; Gitleaks</div>
+                            <div class="stack-desc">SAST, CVE &amp; Secret Scanning</div>
                         </div>
-                        <span class="stack-desc">SAST, CVE &amp; repository secret scanning</span>
                     </div>
 
-                    <div class="stack-item" data-cat="cicd-sec">
-                        <div class="stack-item-head">
-                            <span class="stack-name">FortiGate &amp; FortiWeb</span>
-                            <span class="stack-cat-dot">Security</span>
+                    <div class="stack-module" data-cat="cicd-sec">
+                        <div class="stack-icon">
+                            <svg width="22" height="22" fill="none" stroke="var(--accent)" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            </svg>
                         </div>
-                        <span class="stack-desc">Firewall rules, WAF &amp; DLP policies</span>
+                        <div class="stack-info">
+                            <div class="stack-name">FortiGate &amp; FortiWeb</div>
+                            <div class="stack-desc">Firewall, WAF &amp; DLP Security</div>
+                        </div>
                     </div>
 
-                    <!-- Observability & OS -->
-                    <div class="stack-item" data-cat="ops">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Prometheus</span>
-                            <span class="stack-cat-dot">Metrics</span>
+                    <!-- OS & Monitoring -->
+                    <div class="stack-module" data-cat="ops">
+                        <div class="stack-icon"><i class="devicon-prometheus-original colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">Prometheus</div>
+                            <div class="stack-desc">Metrics, Node Exporter &amp; cAdvisor</div>
                         </div>
-                        <span class="stack-desc">Alerting, Node Exporter &amp; cAdvisor</span>
                     </div>
 
-                    <div class="stack-item" data-cat="ops">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Grafana &amp; Kibana</span>
-                            <span class="stack-cat-dot">Dashboards</span>
+                    <div class="stack-module" data-cat="ops">
+                        <div class="stack-icon"><i class="devicon-grafana-plain colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">Grafana &amp; Kibana</div>
+                            <div class="stack-desc">Observability &amp; Log Dashboards</div>
                         </div>
-                        <span class="stack-desc">Infrastructure metrics &amp; log analytics</span>
                     </div>
 
-                    <div class="stack-item" data-cat="ops">
-                        <div class="stack-item-head">
-                            <span class="stack-name">Linux &amp; Ubuntu</span>
-                            <span class="stack-cat-dot">Systems</span>
+                    <div class="stack-module" data-cat="ops">
+                        <div class="stack-icon"><i class="devicon-ubuntu-plain colored" aria-hidden="true"></i></div>
+                        <div class="stack-info">
+                            <div class="stack-name">Linux &amp; Ubuntu</div>
+                            <div class="stack-desc">Server Admin, Bash &amp; NAS DR</div>
                         </div>
-                        <span class="stack-desc">Server administration, Bash &amp; NAS backup</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 05 // EDUCATION, TRAINING & CERTIFICATIONS -->
+        <!-- 05 // EDUCATION & CREDENTIALS -->
         <section class="section" id="education">
             <div class="container">
-                <div class="section-header">
-                    <div class="section-title-group">
-                        <span class="section-index">05</span>
+                <div class="section-head">
+                    <div class="section-title-wrap">
+                        <span class="section-num">05</span>
                         <h2 class="section-title" data-i18n="sec_edu_title">Education &amp; Credentials</h2>
                     </div>
-                    <span class="section-desc" data-i18n="sec_edu_sub">Academic background, cloud bootcamps, and certifications</span>
+                    <span class="section-sub" data-i18n="sec_edu_sub">Degrees, bootcamps &amp; certifications</span>
                 </div>
 
-                <div class="credentials-grid">
-                    <!-- Degrees -->
-                    <div class="cred-col">
-                        <h3 class="cred-col-title" data-i18n="edu_tag_deg">Education</h3>
-                        <div class="cred-list">
-                            <div class="cred-item">
-                                <div class="cred-name">Universitas Terbuka</div>
-                                <div class="cred-sub" data-i18n="edu_deg1">Bachelor's Degree, Information Systems</div>
-                                <div class="cred-meta" data-i18n="edu_date1">Jakarta &middot; Aug 2026 &ndash; Present</div>
+                <div class="edu-grid">
+                    <div class="card edu-card">
+                        <div class="edu-card-head" data-i18n="edu_tag_deg">Education</div>
+                        <div class="edu-card-body">
+                            <div class="edu-item">
+                                <div class="edu-name">Universitas Terbuka</div>
+                                <div class="edu-sub" data-i18n="edu_deg1">Bachelor's Degree, Information Systems</div>
+                                <div class="edu-meta" data-i18n="edu_date1">Jakarta &bull; AUG 2026 &ndash; PRESENT</div>
                             </div>
-
-                            <div class="cred-item">
-                                <div class="cred-name">Universitas Bina Sarana Informatika</div>
-                                <div class="cred-sub" data-i18n="edu_deg2">Associate Degree, Information Systems</div>
-                                <div class="cred-meta" data-i18n="edu_date2">Bekasi &middot; Aug 2018 &ndash; Nov 2021</div>
-                                <div class="cred-gpa">GPA 3.54 / 4.00</div>
+                            <div class="edu-item">
+                                <div class="edu-name">Universitas Bina Sarana Informatika</div>
+                                <div class="edu-sub" data-i18n="edu_deg2">Associate Degree, Information Systems</div>
+                                <div class="edu-meta" data-i18n="edu_date2">Bekasi &bull; AUG 2018 &ndash; NOV 2021</div>
+                                <div class="edu-gpa">GPA 3.54 / 4.00</div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Training -->
-                    <div class="cred-col">
-                        <h3 class="cred-col-title" data-i18n="edu_boot_title">Intensive Training</h3>
-                        <div class="cred-list">
-                            <div class="cred-item">
-                                <div class="cred-name">Orbit Future Academy</div>
-                                <div class="cred-sub">AWS re/Start Cloud Program</div>
-                                <div class="cred-meta">Jakarta &middot; Mar 2026 &ndash; Jun 2026</div>
+                    <div class="card edu-card">
+                        <div class="edu-card-head" data-i18n="edu_boot_title">Intensive Training</div>
+                        <div class="edu-card-body">
+                            <div class="edu-item">
+                                <div class="edu-name">Orbit Future Academy</div>
+                                <div class="edu-sub">AWS re/Start Cloud Program</div>
+                                <div class="edu-meta">Jakarta &bull; MAR 2026 &ndash; JUN 2026</div>
                             </div>
-
-                            <div class="cred-item">
-                                <div class="cred-name">DigitalSkola</div>
-                                <div class="cred-sub">DevOps Engineer Intensive Bootcamp</div>
-                                <div class="cred-meta">Bekasi &middot; Jul 2025 &ndash; Sep 2025</div>
+                            <div class="edu-item">
+                                <div class="edu-name">DigitalSkola</div>
+                                <div class="edu-sub">DevOps Engineer Intensive Bootcamp</div>
+                                <div class="edu-meta">Bekasi &bull; JUL 2025 &ndash; SEP 2025</div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Certifications -->
-                    <div class="cred-col">
-                        <h3 class="cred-col-title" data-i18n="edu_cert_title">Certifications</h3>
-                        <div class="cred-list">
-                            <div class="cred-item">
-                                <div class="cred-name">AWS re/Start Graduate Badge</div>
-                                <div class="cred-sub">Amazon Web Services</div>
+                    <div class="card edu-card">
+                        <div class="edu-card-head" data-i18n="edu_cert_title">Certifications</div>
+                        <div class="edu-card-body">
+                            <div class="edu-item">
+                                <div class="edu-name">AWS re/Start Graduate Badge</div>
+                                <div class="edu-meta">Amazon Web Services</div>
                             </div>
-
-                            <div class="cred-item">
-                                <div class="cred-name">Docker Foundations Professional</div>
-                                <div class="cred-sub">Docker Inc.</div>
+                            <div class="edu-item">
+                                <div class="edu-name">Docker Foundations Professional</div>
+                                <div class="edu-meta">Docker Inc.</div>
                             </div>
-
-                            <div class="cred-item">
-                                <div class="cred-name">DevOps Engineer Certification</div>
-                                <div class="cred-sub">DigitalSkola</div>
+                            <div class="edu-item">
+                                <div class="edu-name">DevOps Engineer Certification</div>
+                                <div class="edu-meta">DigitalSkola</div>
                             </div>
                         </div>
                     </div>
@@ -656,29 +723,29 @@
         <div class="container">
             <div class="footer-top">
                 <div>
-                    <h2 class="footer-heading" data-i18n="footer_title">Get in touch</h2>
-                    <p class="footer-sub" data-i18n="footer_status">Open to DevOps and Cloud Engineering roles, infrastructure discussions, and collaborations.</p>
+                    <h2 class="footer-heading" data-i18n="footer_title">Let's Connect</h2>
+                    <p class="footer-sub" data-i18n="footer_status">Available for DevOps &amp; Cloud Engineer roles, infrastructure discussions, and collaborations.</p>
                 </div>
 
                 <div class="footer-actions">
-                    <button type="button" class="btn btn-secondary btn-sm" id="footerCopyEmail" data-copy-email>
-                        <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    <button type="button" class="btn btn-sm" id="footerCopyEmail" data-copy-email>
+                        <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="9" y="9" width="13" height="13" rx="1" ry="1" />
+                            <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
                         </svg>
                         <span class="copy-email-label">devinjody@gmail.com</span>
                     </button>
-                    <a href="CV_Devin_Jodiyudanto.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" data-i18n="btn_cv_short">CV (PDF)</a>
-                    <a href="https://wa.me/6283872502379" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">WhatsApp</a>
+                    <a href="CV_Devin_Jodiyudanto.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" data-i18n="btn_cv_short">CV (PDF)</a>
+                    <a href="https://wa.me/6283872502379" target="_blank" rel="noopener noreferrer" class="btn btn-sm">WHATSAPP</a>
                 </div>
             </div>
 
             <div class="footer-bottom">
-                <span>&copy; 2026 Devin Jodiyudanto &middot; Bekasi, Indonesia</span>
-                <div class="footer-bottom-links">
-                    <a href="https://linkedin.com/in/devinjodiyudanto" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-                    <a href="https://github.com/jodyys" target="_blank" rel="noopener noreferrer">GitHub</a>
-                    <a href="#top" data-i18n="footer_top">Top &uarr;</a>
+                <span>&copy; 2026 DEVIN JODIYUDANTO // BEKASI, ID</span>
+                <div class="footer-links">
+                    <a href="https://linkedin.com/in/devinjodiyudanto" target="_blank" rel="noopener noreferrer">LINKEDIN</a>
+                    <a href="https://github.com/jodyys" target="_blank" rel="noopener noreferrer">GITHUB</a>
+                    <a href="#top" data-i18n="footer_top">TOP &uarr;</a>
                 </div>
             </div>
         </div>
@@ -688,18 +755,15 @@
     <div class="modal-backdrop" id="cmdModal" aria-hidden="true">
         <div class="modal-dialog cmd-dialog" role="dialog" aria-modal="true" aria-label="Quick actions">
             <div class="cmd-header">
-                <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" style="color: var(--text-muted);" viewBox="0 0 24 24" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-                <input type="text" class="cmd-input" id="cmdInput" placeholder="Jump to section or run an action (cv, email, theme, yaml)..." autocomplete="off">
+                <span style="font-family: var(--font-mono); color: var(--accent); font-weight: 700;">&gt;_</span>
+                <input type="text" class="cmd-input" id="cmdInput" placeholder="Search commands (cv, email, theme, k8s, stack)..." autocomplete="off">
                 <button type="button" class="kbd-chip" id="cmdClose">ESC</button>
             </div>
             <div class="cmd-list" id="cmdList"></div>
             <div class="cmd-footer">
-                <span>&uarr;&darr; Navigate</span>
-                <span>&crarr; Select</span>
-                <span>ESC Close</span>
+                <span>&uarr;&darr; NAVIGATE</span>
+                <span>&crarr; EXECUTE</span>
+                <span>ESC CLOSE</span>
             </div>
         </div>
     </div>
@@ -708,24 +772,24 @@
     <div class="modal-backdrop" id="specModal" aria-hidden="true">
         <div class="modal-dialog spec-dialog" role="dialog" aria-modal="true" aria-label="Configuration specification">
             <div class="spec-topbar">
-                <div class="spec-title" id="specModalTitle">Specification</div>
-                <button type="button" class="spec-close" id="specClose">ESC</button>
+                <div class="spec-title" id="specModalTitle">SPECIFICATION</div>
+                <button type="button" class="spec-close" id="specClose">ESC &times;</button>
             </div>
             <div class="spec-toolbar">
                 <div class="spec-tabs" id="specTabs"></div>
                 <button type="button" class="spec-copy-btn" id="specCopyBtn">
-                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
-                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                    <svg class="icon icon-sm" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="1" ry="1" />
+                        <path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
                     </svg>
-                    <span id="specCopyLabel">Copy</span>
+                    <span id="specCopyLabel">COPY</span>
                 </button>
             </div>
             <pre class="spec-code-view"><code id="specCodeContent"></code></pre>
         </div>
     </div>
 
-    <script src="script.js?v=20261224"></script>
+    <script src="script.js?v=20261224-2"></script>
 </body>
 
 </html>
