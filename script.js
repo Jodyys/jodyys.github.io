@@ -1,18 +1,17 @@
 // ==========================================================================
-// 1. THEME SWITCHER (DARK DEFAULT, PERSISTENT)
+// 0. DARK / LIGHT THEME SWITCHER (PERSISTENT)
 // ==========================================================================
 const themeToggle = document.getElementById('themeToggle');
-const themeIconMoon = document.getElementById('themeIconMoon');
-const themeIconSun = document.getElementById('themeIconSun');
+const themeIcon = document.getElementById('themeIcon');
 const themeLabel = document.getElementById('themeLabel');
 
 function syncThemeUI() {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    if (themeIconMoon) themeIconMoon.style.display = isLight ? 'block' : 'none';
-    if (themeIconSun) themeIconSun.style.display = isLight ? 'none' : 'block';
-    if (themeLabel) themeLabel.textContent = isLight ? 'DARK' : 'LIGHT';
-    if (themeToggle) {
-        themeToggle.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    if (themeIcon) {
+        themeIcon.className = isLight ? 'fa-solid fa-moon' : 'fa-solid fa-sun';
+    }
+    if (themeLabel) {
+        themeLabel.textContent = isLight ? 'DARK' : 'LIGHT';
     }
 }
 
@@ -20,10 +19,10 @@ function toggleTheme() {
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     if (isLight) {
         document.documentElement.removeAttribute('data-theme');
-        localStorage.setItem('portfolio-theme-v2', 'dark');
+        localStorage.setItem('portfolio-theme-default-light', 'dark');
     } else {
         document.documentElement.setAttribute('data-theme', 'light');
-        localStorage.setItem('portfolio-theme-v2', 'light');
+        localStorage.setItem('portfolio-theme-default-light', 'light');
     }
     syncThemeUI();
 }
@@ -32,7 +31,7 @@ syncThemeUI();
 themeToggle?.addEventListener('click', toggleTheme);
 
 // ==========================================================================
-// 2. BILINGUAL TOGGLE (EN / ID, PERSISTENT)
+// 1. BILINGUAL LANGUAGE TOGGLE (EN / ID — PERSISTENT)
 // ==========================================================================
 const langToggle = document.getElementById('langToggle');
 const langLabel = document.getElementById('langLabel');
@@ -40,89 +39,79 @@ const langLabel = document.getElementById('langLabel');
 const enTextCache = new Map();
 const enHtmlCache = new Map();
 
-document.querySelectorAll('[data-i18n]').forEach((el) => {
+document.querySelectorAll('[data-i18n]').forEach(el => {
     enTextCache.set(el, el.textContent);
 });
-document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+document.querySelectorAll('[data-i18n-html]').forEach(el => {
     enHtmlCache.set(el, el.innerHTML);
 });
 
 const i18nID = {
     text: {
-        nav_exp: 'Pengalaman',
-        nav_arch: 'Alur K8s',
-        nav_projects: 'Proyek',
-        nav_stack: 'Stack',
-        nav_edu: 'Edukasi',
-        nav_contact: 'Kontak',
-        hero_open: 'TERBUKA UNTUK PELUANG',
-        btn_cv: 'Unduh CV',
-        btn_cv_short: 'CV (PDF)',
-        meta_current_label: 'Posisi Saat Ini',
-        sec_exp_title: 'Pengalaman Kerja',
-        sec_exp_sub: 'Infrastruktur production & operasional',
-        exp1_date: 'JUL 2026 – SEKARANG',
-        exp2_date: 'AGU 2025 – JUL 2026',
-        sec_arch_title: 'Alur Kubernetes Production',
-        sec_arch_sub: 'Klik tahapan untuk melihat detail operasional',
-        arch_card_title: 'BLUEPRINT DELIVERY & RUNTIME',
-        k8s_btn_yaml: 'Manifest K8s',
-        sec_prj_title: 'Proyek Pilihan',
-        sec_prj_sub: 'Pipeline CI/CD, DevSecOps & lab K8s',
+        nav_about: 'TENTANG',
+        nav_stack: 'STACK',
+        nav_k8s: 'K8S',
+        nav_exp: 'PENGALAMAN',
+        nav_projects: 'PROYEK',
+        nav_edu: 'EDUKASI',
+        nav_connect: 'KONTAK',
+        hero_h1_1: 'MEMBANGUN &',
+        hero_h1_2: 'MENGOTOMASI',
+        hero_h1_3: 'INFRASTRUKTUR CLOUD.',
+        btn_projects: 'LIHAT PROYEK',
+        btn_cv: 'UNDUH CV',
+        hero_open: 'UTC+7 // SIAP BEKERJA',
+        sec_about_title: '001 // TENTANG_SAYA',
+        sec_about_sub: '// ARSITEKTUR, OTOMASI & KEANDALAN SISTEM',
+        about_tag: 'RINGKASAN_PROFIL',
+        about_status: '● TERBUKA UNTUK PELUANG KARIR',
+        sec_stack_sub: '// MATRIKS INFRASTRUKTUR CLOUD & DEVOPS',
+        matrix_badge: 'MATRIKS KEAHLIAN TEKNIS',
+        matrix_heading: 'Stack Lengkap Cloud & DevOps',
+        tab_all: 'Semua Stack',
+        sec_k8s_title: '003 // ARSITEKTUR_K8S',
+        sec_k8s_sub: '// BLUEPRINT KUBERNETES MULTI-CLOUD (GKE • EKS • TKE)',
+        k8s_badge: 'BLUEPRINT_PRODUCTION // GKE • EKS • TKE',
+        k8s_btn_yaml: 'MANIFEST K8S',
+        k8s_arch_title: 'ALUR TRAFIK & CI/CD',
+        k8s_arch_hint: 'KLIK NODE UNTUK DETAIL ARSITEKTUR',
+        sec_exp_sub: '// OPERASIONAL & WORKLOAD PRODUCTION',
+        exp1_date: 'JUL 2026 - SEKARANG',
+        exp2_date: 'AGU 2025 - JUL 2026',
+        sec_prj_title: '005 // PROYEK_PRIBADI',
+        sec_prj_sub: '// LAB PIPELINE CI/CD, DEVSECOPS & K8S',
         prj1_sub: 'Pipeline CI DevSecOps Otomatis Berbasis Jenkins',
         prj2_sub: 'Continuous Delivery K3s & Observability End-to-End',
-        btn_spec: 'SPEC',
-        sec_stack_title: 'Tech Stack',
-        sec_stack_sub: 'Matriks cloud, CI/CD & observability yang bisa difilter',
-        tab_all: 'Semua Stack',
-        sec_edu_title: 'Pendidikan & Sertifikasi',
-        sec_edu_sub: 'Pendidikan, bootcamp & sertifikasi',
-        edu_tag_deg: 'Pendidikan',
+        sec_edu_sub: '// PENDIDIKAN, BOOTCAMP & SERTIFIKASI RESMI',
+        edu_tag_deg: 'PENDIDIKAN',
         edu_deg1: 'Sarjana (S1), Sistem Informasi',
-        edu_date1: 'Jakarta • AGU 2026 – SEKARANG',
+        edu_date1: 'Jakarta, Indonesia | AGU 2026 - SEKARANG',
         edu_deg2: 'Diploma (D3), Sistem Informasi',
-        edu_date2: 'Bekasi • AGU 2018 – NOV 2021',
+        edu_date2: 'Bekasi, Indonesia | AGU 2018 - NOV 2021',
         edu_boot_title: 'Pelatihan Intensif',
         edu_cert_title: 'Sertifikasi',
-        footer_title: 'Hubungi Saya',
-        footer_status: 'Terbuka untuk posisi DevOps & Cloud Engineer, diskusi infrastruktur, dan kolaborasi.',
-        footer_top: 'ATAS ↑'
+        footer_status: 'STATUS: TERBUKA UNTUK POSISI DEVOPS & CLOUD ENGINEER'
     },
     html: {
-        hero_lead:
-            'DevOps Engineer dengan <strong>pengalaman hands-on 1+ tahun</strong> mengelola cluster <strong>Kubernetes</strong> production di GKE, AWS EKS, dan Tencent TKE. Berfokus pada otomasi CI/CD yang andal, pipeline DevSecOps, manajemen secret, dan observability infrastruktur secara menyeluruh.',
-        exp1_b1:
-            'Memelihara cluster Kubernetes production lintas environment <strong>GKE, TKE, dan multi-account AWS EKS</strong>, serta mengelola lifecycle container image di <strong>Amazon ECR</strong>.',
-        exp1_b2:
-            'Merancang dan memelihara <strong>pipeline CI/CD dan IaC Azure DevOps</strong>, mencakup Service Connections, promosi rilis multi-environment (Dev &rarr; Staging &rarr; Prod), dan PR approval gates.',
-        exp1_b3:
-            'Mengadministrasi resource Kubernetes (Deployments, Services, Ingress, TLS, ConfigMaps) serta menyinkronkan secret secara aman melalui <strong>External Secrets Operator (ExternalSecret)</strong> dengan <strong>Azure Key Vault</strong>.',
-        exp1_b4:
-            'Mendiagnosis insiden production (<span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, <span class="code-chip">CreateContainerConfigError</span>, <span class="code-chip">OOMKilled</span>) dan kendala konektivitas lintas VPC menggunakan <span class="code-chip">kubectl debug</span> (netshoot, curl).',
-        exp1_b5:
-            'Berkolaborasi dengan tim Developer, QA, DBA, dan Infrastruktur dalam rolling update dan validasi rilis, sekaligus menyusun SOP internal DevOps untuk pipeline, AKV, dan operasional K8s.',
-        exp2_b1:
-            'Membangun dan mengonfigurasi monitoring sistem serta analitik log menggunakan <strong>Prometheus, Grafana, Kibana, FortiWeb, dan FortiGate</strong> untuk visibilitas infrastruktur menyeluruh.',
-        exp2_b2:
-            'Mengotomasi instalasi agen monitoring (<strong>Node Exporter, cAdvisor</strong>) di <strong>7 server Linux</strong> menggunakan playbook <strong>Ansible</strong>.',
-        exp2_b3:
-            'Mengonfigurasi dan mengelola keamanan firewall <strong>FortiGate</strong>, aturan web filtering, security profile, pembaruan firmware, serta kebijakan Data Loss Prevention (DLP).',
-        exp2_b4:
-            'Menyusun aturan alerting <strong>Prometheus</strong> serta kustomisasi dashboard <strong>Grafana</strong> untuk pemantauan ambang batas infrastruktur secara real-time.',
-        exp2_b5:
-            'Membuat script <strong>Bash</strong> otomatis dan jadwal cron job untuk backup berkala ke NAS demi menjaga integritas data dan kesiapan disaster recovery.',
-        prj1_b1:
-            'Membangun dan melakukan kontainerisasi aplikasi full-stack multi-tier (React, Node.js, PostgreSQL) menggunakan <strong>Docker &amp; Docker Compose</strong>.',
-        prj1_b2:
-            'Merancang pipeline <strong>Jenkins CI</strong> otomatis dengan tahapan keamanan ketat: analisis SAST <strong>SonarQube</strong>, deteksi secret <strong>Gitleaks</strong>, dan pemindaian celah kontainer <strong>Trivy</strong>.',
-        prj1_b3:
-            'Mengonfigurasi proses build dan push image otomatis ke <strong>Docker Hub</strong> hanya apabila seluruh pemeriksaan keamanan dinyatakan lolos.',
-        prj2_b1:
-            'Membangun pipeline <strong>Jenkins CI/CD</strong> end-to-end yang mengotomasi pemaketan kontainer dan deployment ke cluster <strong>Kubernetes (K3s)</strong>.',
-        prj2_b2:
-            'Mengelola workload aplikasi di K3s lengkap dengan aturan routing Ingress dan isolasi resource berbasis namespace.',
-        prj2_b3:
-            'Menyiapkan pemantauan cluster menggunakan <strong>Prometheus, Node Exporter, dan dashboard kustom Grafana</strong> untuk telemetri host secara real-time.'
+        hero_desc: 'Halo, saya <strong>Devin Jodiyudanto</strong> — membangun infrastruktur cloud yang andal, mengotomasi deployment CI/CD, dan menjaga sistem production tetap stabil.',
+        about_p1: 'Saya seorang <strong>DevOps Engineer</strong> dengan <strong>pengalaman hands-on 1+ tahun</strong> mengelola cluster <strong>Kubernetes</strong> production (GKE, EKS, TKE), membangun <strong>pipeline CI/CD</strong>, dan mengotomasi infrastruktur cloud.',
+        about_p2: 'Saya fokus pada <strong>kontainerisasi, DevSecOps, dan observability</strong>—menggunakan Docker, Azure DevOps, Jenkins, Terraform, Ansible, Prometheus, dan Grafana agar proses deployment tetap cepat, aman, dan andal.',
+        exp1_b1: 'Memelihara cluster Kubernetes production lintas environment <strong>GKE, TKE, dan multi-account AWS EKS</strong>, serta mengelola lifecycle container image di <strong>Amazon ECR</strong>.',
+        exp1_b2: 'Merancang dan memelihara <strong>pipeline CI/CD dan IaC Azure DevOps</strong>, mencakup Service Connections, promosi rilis multi-environment (Dev &rarr; Staging &rarr; Prod), dan PR approval gates.',
+        exp1_b3: 'Mengadministrasi resource Kubernetes (Deployments, Services, Ingress, TLS, ConfigMaps) serta menyinkronkan secret secara aman melalui <strong>External Secrets Operator (ExternalSecret)</strong> dengan <strong>Azure Key Vault</strong>.',
+        exp1_b4: 'Mendiagnosis insiden production (<span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, <span class="code-chip">CreateContainerConfigError</span>, <span class="code-chip">OOMKilled</span>) dan masalah konektivitas lintas VPC/internal menggunakan <span class="code-chip">kubectl debug</span> (netshoot, curl).',
+        exp1_b5: 'Berkolaborasi dengan tim Developer, QA, DBA, dan Infrastruktur dalam rolling update dan validasi rilis, sekaligus menyusun SOP internal DevOps untuk pipeline, AKV, dan operasional K8s.',
+        exp2_b1: 'Membangun dan mengonfigurasi monitoring sistem serta analitik log menggunakan <strong>Prometheus, Grafana, Kibana, FortiWeb, dan FortiGate</strong> untuk visibilitas infrastruktur menyeluruh.',
+        exp2_b2: 'Mengotomasi instalasi agen monitoring (<strong>Node Exporter, cAdvisor</strong>) di <strong>7 server Linux</strong> menggunakan playbook <strong>Ansible</strong>.',
+        exp2_b3: 'Mengonfigurasi dan mengelola keamanan firewall <strong>FortiGate</strong>, aturan web filtering, security profile, pembaruan firmware, serta kebijakan Data Loss Prevention (DLP).',
+        exp2_b4: 'Menyusun aturan alerting <strong>Prometheus</strong> serta kustomisasi dashboard <strong>Grafana</strong> untuk pemantauan ambang batas infrastruktur secara real-time.',
+        exp2_b5: 'Membuat script <strong>Bash</strong> otomatis dan jadwal cron job untuk backup berkala ke NAS demi menjaga integritas data dan kesiapan disaster recovery.',
+        prj1_b1: 'Membangun dan melakukan kontainerisasi aplikasi full-stack multi-tier (React, Node.js, PostgreSQL) menggunakan <strong>Docker &amp; Docker Compose</strong>.',
+        prj1_b2: 'Merancang pipeline <strong>Jenkins CI</strong> otomatis dengan tahapan keamanan ketat: analisis SAST <strong>SonarQube</strong>, deteksi secret <strong>Gitleaks</strong>, dan pemindaian celah kontainer <strong>Trivy</strong>.',
+        prj1_b3: 'Mengonfigurasi proses build dan push image otomatis ke <strong>Docker Hub</strong> hanya apabila seluruh pemeriksaan keamanan dinyatakan lolos.',
+        prj2_b1: 'Membangun pipeline <strong>Jenkins CI/CD</strong> end-to-end yang mengotomasi pemaketan kontainer dan deployment ke cluster <strong>Kubernetes (K3s)</strong>.',
+        prj2_b2: 'Mengelola workload aplikasi di K3s lengkap dengan aturan routing Ingress dan isolasi resource berbasis namespace.',
+        prj2_b3: 'Menyiapkan pemantauan cluster menggunakan <strong>Prometheus, Node Exporter, dan dashboard kustom Grafana</strong> untuk telemetri host secara real-time.'
     }
 };
 
@@ -133,9 +122,11 @@ function applyLanguage(lang) {
     document.documentElement.lang = lang;
     localStorage.setItem('portfolio-lang', lang);
 
-    if (langLabel) langLabel.textContent = lang.toUpperCase();
+    if (langLabel) {
+        langLabel.textContent = lang.toUpperCase();
+    }
 
-    document.querySelectorAll('[data-i18n]').forEach((el) => {
+    document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (lang === 'id' && i18nID.text[key]) {
             el.textContent = i18nID.text[key];
@@ -144,7 +135,7 @@ function applyLanguage(lang) {
         }
     });
 
-    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
         const key = el.getAttribute('data-i18n-html');
         if (lang === 'id' && i18nID.html[key]) {
             el.innerHTML = i18nID.html[key];
@@ -153,174 +144,220 @@ function applyLanguage(lang) {
         }
     });
 
-    renderArchInspector(activeArchKey);
+    if (typeof window.syncK8sLanguage === 'function') {
+        window.syncK8sLanguage();
+    }
 }
 
 function toggleLanguage() {
     applyLanguage(currentLang === 'en' ? 'id' : 'en');
 }
 
+if (currentLang === 'id') {
+    applyLanguage('id');
+}
 langToggle?.addEventListener('click', toggleLanguage);
 
 // ==========================================================================
-// 3. MOBILE NAVIGATION & SCROLL SPY
+// 2. NAVBAR, SCROLL PROGRESS BAR, SECTION SPY & BACK TO TOP
 // ==========================================================================
 const navToggle = document.getElementById('navToggle');
 const navMenu = document.getElementById('navMenu');
-const navLinks = document.querySelectorAll('.nav-menu a[href^="#"]');
-const trackedSections = document.querySelectorAll('section[id], footer[id]');
-
-function setMenuOpen(open) {
-    if (!navMenu || !navToggle) return;
-    navMenu.classList.toggle('open', open);
-    navToggle.setAttribute('aria-expanded', String(open));
-}
+const sections = document.querySelectorAll('section[id]');
+const spyLinks = document.querySelectorAll('.nav-menu a:not(.nav-connect-btn)');
+const scrollProgress = document.getElementById('scrollProgress');
+const backToTop = document.getElementById('backToTop');
 
 navToggle?.addEventListener('click', () => {
-    setMenuOpen(!navMenu.classList.contains('open'));
+    navMenu.classList.toggle('open');
 });
 
 document.addEventListener('click', (e) => {
     if (navToggle && navMenu && !navToggle.contains(e.target) && !navMenu.contains(e.target)) {
-        setMenuOpen(false);
+        navMenu.classList.remove('open');
     }
 });
 
-navLinks.forEach((link) => {
-    link.addEventListener('click', () => setMenuOpen(false));
+document.querySelectorAll('.nav-menu a').forEach(link => {
+    link.addEventListener('click', () => navMenu.classList.remove('open'));
 });
 
-function updateActiveNav() {
-    const scrollPos = window.scrollY + 140;
-    let activeId = '';
+function handleScroll() {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
 
-    trackedSections.forEach((section) => {
+    // 1. Top deployment progress bar
+    if (scrollProgress) {
+        const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+        scrollProgress.style.width = `${pct}%`;
+    }
+
+    // 2. Floating Back-to-Top visibility
+    if (backToTop) {
+        backToTop.classList.toggle('visible', scrollTop > 420);
+    }
+
+    // 3. Active navbar link spy
+    const scrollPos = scrollTop + 180;
+    let currentId = '';
+
+    sections.forEach(section => {
         if (scrollPos >= section.offsetTop) {
-            activeId = section.id;
+            currentId = section.getAttribute('id');
         }
     });
 
-    navLinks.forEach((link) => {
-        link.classList.toggle('active-link', link.getAttribute('href') === `#${activeId}`);
+    spyLinks.forEach(link => {
+        link.classList.toggle('active-link', link.getAttribute('href') === `#${currentId}`);
     });
 }
 
-window.addEventListener('scroll', updateActiveNav, { passive: true });
-updateActiveNav();
+window.addEventListener('scroll', handleScroll, { passive: true });
+handleScroll();
+
+backToTop?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 // ==========================================================================
-// 4. COPY EMAIL TO CLIPBOARD
+// 3. MAC TERMINAL LOG SIMULATION (jodyys.web.id STYLE)
 // ==========================================================================
-const PORTFOLIO_EMAIL = 'devinjody@gmail.com';
+const terminalLogs = document.getElementById('terminalLogs');
 
-async function copyPortfolioEmail(triggerBtn) {
-    try {
-        await navigator.clipboard.writeText(PORTFOLIO_EMAIL);
-        const targets = triggerBtn ? [triggerBtn] : Array.from(document.querySelectorAll('[data-copy-email]'));
-        targets.forEach((btn) => {
-            const label = btn.querySelector('.copy-email-label');
-            btn.classList.add('btn-copied');
-            if (label) label.textContent = currentLang === 'id' ? 'Email disalin' : 'Copied!';
-            setTimeout(() => {
-                btn.classList.remove('btn-copied');
-                if (label) label.textContent = PORTFOLIO_EMAIL;
-            }, 1800);
+const logs = [
+    '<span class="mac-prompt">$</span><span class="mac-cmd">cat /etc/profile</span>',
+    '<br>',
+    '<span class="mac-key">name:</span><span class="mac-val">Devin Jodiyudanto</span>',
+    '<br>',
+    '<span class="mac-key">role:</span><span class="mac-val" id="role-text"></span><span id="role-cursor" style="color: #c9d1d9; opacity: 1;">|</span>',
+    '<br>',
+    '<span class="mac-key">location:</span><span class="mac-val">Bekasi, Indonesia</span>',
+    '<br>',
+    '<span class="mac-key">status:</span><span class="mac-status-pill">available</span>'
+];
+
+let logIndex = 0;
+
+function appendLog() {
+    if (!terminalLogs) return;
+    if (logIndex >= logs.length) {
+        startRoleAnimation();
+        return;
+    }
+
+    const logEl = document.createElement('div');
+    if (logs[logIndex] === '<br>') {
+        logEl.style.height = '10px';
+    } else {
+        logEl.innerHTML = logs[logIndex];
+    }
+
+    terminalLogs.appendChild(logEl);
+    terminalLogs.scrollTop = terminalLogs.scrollHeight;
+
+    logIndex++;
+
+    const delay = Math.random() * 260 + 180;
+    setTimeout(appendLog, delay);
+}
+
+const roles = ['DevOps Engineer', 'Cloud Enthusiast'];
+let roleIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+
+function startRoleAnimation() {
+    const roleEl = document.getElementById('role-text');
+    const cursorEl = document.getElementById('role-cursor');
+    if (!roleEl || !cursorEl) return;
+
+    setInterval(() => {
+        cursorEl.style.opacity = cursorEl.style.opacity === '0' ? '1' : '0';
+    }, 500);
+
+    function type() {
+        const currentRole = roles[roleIndex];
+
+        if (isDeleting) {
+            roleEl.textContent = currentRole.substring(0, charIndex - 1);
+            charIndex--;
+        } else {
+            roleEl.textContent = currentRole.substring(0, charIndex + 1);
+            charIndex++;
+        }
+
+        let typeSpeed = isDeleting ? 50 : 100;
+
+        if (!isDeleting && charIndex === currentRole.length) {
+            typeSpeed = 2000;
+            isDeleting = true;
+        } else if (isDeleting && charIndex === 0) {
+            isDeleting = false;
+            roleIndex = (roleIndex + 1) % roles.length;
+            typeSpeed = 500;
+        }
+
+        setTimeout(type, typeSpeed);
+    }
+
+    type();
+}
+
+if (terminalLogs) {
+    terminalLogs.innerHTML = '';
+    setTimeout(appendLog, 600);
+}
+
+// ==========================================================================
+// 4. INTERACTIVE TECH STACK FILTER
+// ==========================================================================
+const filterTabs = document.querySelectorAll('.filter-tab');
+const stackModules = document.querySelectorAll('.stack-module');
+
+filterTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+        const filter = tab.dataset.filter;
+        filterTabs.forEach(t => t.classList.toggle('active', t === tab));
+
+        stackModules.forEach(mod => {
+            const show = filter === 'all' || mod.dataset.cat === filter;
+            mod.classList.toggle('hidden', !show);
         });
+    });
+});
+
+// ==========================================================================
+// 5. ONE-CLICK COPY EMAIL HELPER & FOOTER BUTTON
+// ==========================================================================
+const copyEmailBtn = document.getElementById('copyEmailBtn');
+const copyEmailText = document.getElementById('copyEmailText');
+
+async function copyPortfolioEmail() {
+    const email = 'devinjody@gmail.com';
+    try {
+        await navigator.clipboard.writeText(email);
+        if (copyEmailBtn && copyEmailText) {
+            const defaultLabel = 'devinjody@gmail.com';
+            copyEmailText.textContent = 'COPIED!';
+            copyEmailBtn.style.background = 'var(--accent-cyan)';
+            copyEmailBtn.style.color = 'var(--ink-dark)';
+            setTimeout(() => {
+                copyEmailText.textContent = defaultLabel;
+                copyEmailBtn.style.background = '';
+                copyEmailBtn.style.color = '';
+            }, 2000);
+        }
         return true;
     } catch {
-        window.location.href = `mailto:${PORTFOLIO_EMAIL}`;
+        window.location.href = `mailto:${email}`;
         return false;
     }
 }
 
-document.querySelectorAll('[data-copy-email]').forEach((btn) => {
-    btn.addEventListener('click', () => copyPortfolioEmail(btn));
-});
+copyEmailBtn?.addEventListener('click', copyPortfolioEmail);
 
 // ==========================================================================
-// 5. TECHNICAL STACK FILTER
-// ==========================================================================
-const filterTabs = document.querySelectorAll('.filter-tab');
-const stackItems = document.querySelectorAll('.stack-module');
-
-filterTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-        const filter = tab.dataset.filter;
-        filterTabs.forEach((t) => t.classList.toggle('active', t === tab));
-
-        stackItems.forEach((item) => {
-            const visible = filter === 'all' || item.dataset.cat === filter;
-            item.classList.toggle('hidden', !visible);
-        });
-    });
-});
-
-// ==========================================================================
-// 6. KUBERNETES ARCHITECTURE LAYER INSPECTOR
-// ==========================================================================
-const k8sArchLayers = {
-    cicd: {
-        kind: 'Stage 01 · Azure DevOps & Jenkins CI/CD',
-        cmd: '$ trivy image --exit-code 1 --severity HIGH,CRITICAL core-api:sha',
-        en: 'Automating build-to-release pipelines in Azure DevOps and Jenkins enforced with Gitleaks secret checks, SonarQube SAST quality gates, and Trivy container image scanning before cluster rollout.',
-        id: 'Mengotomasi pipeline build-hingga-rilis di Azure DevOps dan Jenkins dengan pemeriksaan secret Gitleaks, quality gate SAST SonarQube, serta pemindaian image Trivy sebelum rollout ke cluster.'
-    },
-    ingress: {
-        kind: 'Stage 02 · Ingress + FortiWeb WAF',
-        cmd: '$ kubectl get ingress -n production -o wide',
-        en: 'Protecting inbound traffic at the perimeter with FortiGate and FortiWeb WAF & DLP policies, then routing TLS host and path rules through Kubernetes Ingress Controllers into internal Services.',
-        id: 'Melindungi trafik masuk di perimeter dengan kebijakan WAF & DLP FortiGate dan FortiWeb, lalu meneruskan routing host serta path TLS melalui Kubernetes Ingress Controller ke Service internal.'
-    },
-    workloads: {
-        kind: 'Stage 03 · Deployment & ClusterIP Service',
-        cmd: '$ kubectl rollout status deployment/core-api -n production',
-        en: 'Maintaining high-availability Pod replicas across GKE, EKS, and TKE—executing zero-downtime rolling updates and resolving CrashLoopBackOff, ImagePullBackOff, and OOMKilled incidents using kubectl debug and ExternalSecret syncs.',
-        id: 'Menjaga ketersediaan tinggi replika Pod di GKE, EKS, dan TKE—mengeksekusi rolling update zero-downtime serta menangani insiden CrashLoopBackOff, ImagePullBackOff, dan OOMKilled menggunakan kubectl debug dan sinkronisasi ExternalSecret.'
-    },
-    secrets: {
-        kind: 'Stage 04 · ConfigMap & ExternalSecret (Azure Key Vault)',
-        cmd: '$ kubectl get externalsecret core-api-kv-secret -n production',
-        en: 'Decoupling runtime environment configurations via ConfigMaps while syncing sensitive credentials securely from Azure Key Vault into Kubernetes via External Secrets Operator (ExternalSecret).',
-        id: 'Memisahkan konfigurasi environment aplikasi melalui ConfigMaps sekaligus menyinkronkan kredensial sensitif secara aman dari Azure Key Vault ke Kubernetes melalui External Secrets Operator (ExternalSecret).'
-    },
-    telemetry: {
-        kind: 'Stage 05 · Prometheus, Node Exporter, cAdvisor & Grafana',
-        cmd: '$ kubectl top nodes && kubectl top pods -n production',
-        en: 'Scraping node and container telemetry using Prometheus, Node Exporter, and cAdvisor—paired with custom Grafana threshold alerts and Kibana centralized log analytics.',
-        id: 'Mengumpulkan metrik node dan kontainer menggunakan Prometheus, Node Exporter, dan cAdvisor—dipadukan dengan alerting ambang batas kustom di Grafana serta analitik log Kibana.'
-    }
-};
-
-let activeArchKey = 'workloads';
-const k8sInspKind = document.getElementById('k8sInspKind');
-const k8sInspCmd = document.getElementById('k8sInspCmd');
-const k8sInspDesc = document.getElementById('k8sInspDesc');
-const k8sYamlBtn = document.getElementById('k8sYamlBtn');
-
-function renderArchInspector(archKey) {
-    const layer = k8sArchLayers[archKey];
-    if (!layer) return;
-    activeArchKey = archKey;
-
-    document.querySelectorAll('.arch-node').forEach((btn) => {
-        const isActive = btn.dataset.arch === archKey;
-        btn.classList.toggle('active', isActive);
-        btn.setAttribute('aria-selected', String(isActive));
-    });
-
-    if (k8sInspKind) k8sInspKind.textContent = layer.kind;
-    if (k8sInspCmd) k8sInspCmd.textContent = layer.cmd;
-    if (k8sInspDesc) {
-        k8sInspDesc.textContent = currentLang === 'id' ? layer.id : layer.en;
-    }
-}
-
-document.querySelectorAll('.arch-node').forEach((btn) => {
-    btn.addEventListener('click', () => renderArchInspector(btn.dataset.arch));
-});
-
-// ==========================================================================
-// 7. PIPELINE & YAML SPEC MODAL VIEWER
+// 6. PIPELINE & YAML SPEC MODAL VIEWER
 // ==========================================================================
 const specModal = document.getElementById('specModal');
 const specModalTitle = document.getElementById('specModalTitle');
@@ -332,7 +369,7 @@ const specCopyLabel = document.getElementById('specCopyLabel');
 
 const projectSpecs = {
     travel: {
-        title: 'Travel Destination Hub — Pipeline & Compose Spec',
+        title: 'PRJ_01 // TRAVEL DESTINATION HUB — PIPELINE SPEC',
         files: [
             {
                 name: 'Jenkinsfile',
@@ -343,12 +380,12 @@ const projectSpecs = {
         IMAGE_TAG  = "\${env.BUILD_NUMBER}"
     }
     stages {
-        stage('Secret Scan (Gitleaks)') {
+        stage('01 // Secret Scan (Gitleaks)') {
             steps {
                 sh 'gitleaks detect --source . --no-git --exit-code 1'
             }
         }
-        stage('SAST & Quality Gate (SonarQube)') {
+        stage('02 // SAST & Quality Gate (SonarQube)') {
             steps {
                 withSonarQubeEnv('SonarQube-Server') {
                     sh 'sonar-scanner -Dsonar.projectKey=travel-hub'
@@ -358,17 +395,17 @@ const projectSpecs = {
                 }
             }
         }
-        stage('Build Container Image') {
+        stage('03 // Build Container Image') {
             steps {
                 sh "docker build -t \${IMAGE_REPO}:\${IMAGE_TAG} ."
             }
         }
-        stage('Vulnerability Scan (Trivy)') {
+        stage('04 // Container Vulnerability Scan (Trivy)') {
             steps {
                 sh "trivy image --exit-code 1 --severity HIGH,CRITICAL \${IMAGE_REPO}:\${IMAGE_TAG}"
             }
         }
-        stage('Push Verified Image') {
+        stage('05 // Push Verified Image to Docker Hub') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
                     sh 'echo "$PASS" | docker login -u "$USER" --password-stdin'
@@ -381,7 +418,8 @@ const projectSpecs = {
             },
             {
                 name: 'docker-compose.yml',
-                code: `services:
+                code: `version: "3.9"
+services:
   frontend:
     build: ./client
     ports:
@@ -416,7 +454,7 @@ volumes:
         ]
     },
     track: {
-        title: 'Track App — K3s & Prometheus Spec',
+        title: 'PRJ_02 // TRACK APP — K3S & OBSERVABILITY SPEC',
         files: [
             {
                 name: 'k8s-deployment.yaml',
@@ -492,7 +530,7 @@ scrape_configs:
         ]
     },
     k8s_prod: {
-        title: 'Multi-Cloud Kubernetes Production Manifests (GKE / EKS / TKE)',
+        title: 'K8S_03 // MULTI-CLOUD PRODUCTION MANIFESTS (GKE • EKS • TKE)',
         files: [
             {
                 name: 'deployment.yaml',
@@ -570,9 +608,9 @@ metadata:
   name: core-api-ingress
   namespace: production
   annotations:
+    kubernetes.io/ingress.class: "nginx"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
-  ingressClassName: nginx
   tls:
     - hosts:
         - api.enterprise.internal
@@ -590,7 +628,7 @@ spec:
                   number: 80`
             },
             {
-                name: 'external-secret.yaml',
+                name: 'config-keyvault.yaml',
                 code: `apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -601,26 +639,22 @@ data:
   LOG_LEVEL: "info"
   METRICS_PORT: "9090"
 ---
-apiVersion: external-secrets.io/v1beta1
-kind: ExternalSecret
+# Synced securely from Azure Key Vault into Kubernetes Secret
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
 metadata:
-  name: core-api-kv-secret
+  name: azure-kv-core-api
   namespace: production
 spec:
-  refreshInterval: 1h
-  secretStoreRef:
-    name: azure-keyvault-store
-    kind: ClusterSecretStore
-  target:
-    name: core-api-kv-secret
-    creationPolicy: Owner
-  data:
-    - secretKey: DB_URI
-      remoteRef:
-        key: db-connection-string
-    - secretKey: JWT_SECRET
-      remoteRef:
-        key: jwt-signing-key`
+  provider: azure
+  secretObjects:
+    - secretName: core-api-kv-secret
+      type: Opaque
+      data:
+        - objectName: db-connection-string
+          key: DB_URI
+        - objectName: jwt-signing-key
+          key: JWT_SECRET`
             }
         ]
     }
@@ -632,7 +666,6 @@ function openSpecModal(specKey) {
     const spec = projectSpecs[specKey];
     if (!spec || !specModal || !specTabs || !specCodeContent) return;
 
-    closeCmdModal();
     if (specModalTitle) specModalTitle.textContent = spec.title;
     specTabs.innerHTML = '';
 
@@ -642,7 +675,7 @@ function openSpecModal(specKey) {
         btn.className = `spec-tab-btn${idx === 0 ? ' active' : ''}`;
         btn.textContent = file.name;
         btn.addEventListener('click', () => {
-            specTabs.querySelectorAll('.spec-tab-btn').forEach((b) => b.classList.remove('active'));
+            specTabs.querySelectorAll('.spec-tab-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             activeSpecCode = file.code;
             specCodeContent.textContent = file.code;
@@ -663,10 +696,9 @@ function closeSpecModal() {
     specModal.setAttribute('aria-hidden', 'true');
 }
 
-document.querySelectorAll('.spec-btn').forEach((btn) => {
+document.querySelectorAll('.spec-btn').forEach(btn => {
     btn.addEventListener('click', () => openSpecModal(btn.dataset.spec));
 });
-k8sYamlBtn?.addEventListener('click', () => openSpecModal('k8s_prod'));
 
 specClose?.addEventListener('click', closeSpecModal);
 specModal?.addEventListener('click', (e) => {
@@ -677,17 +709,88 @@ specCopyBtn?.addEventListener('click', async () => {
     if (!activeSpecCode) return;
     try {
         await navigator.clipboard.writeText(activeSpecCode);
-        if (specCopyLabel) specCopyLabel.textContent = 'Copied';
+        if (specCopyLabel) specCopyLabel.textContent = 'COPIED!';
         setTimeout(() => {
-            if (specCopyLabel) specCopyLabel.textContent = 'Copy';
-        }, 1600);
+            if (specCopyLabel) specCopyLabel.textContent = 'COPY';
+        }, 1800);
     } catch {
         // Ignore clipboard errors in restricted contexts
     }
 });
 
 // ==========================================================================
-// 8. QUICK COMMAND PALETTE (CTRL + K / CMD + K)
+// 6B. INTERACTIVE KUBERNETES ARCHITECTURE & LIVE POD TOPOLOGY
+// ==========================================================================
+const k8sArchLayers = {
+    cicd: {
+        kind: 'STAGE_01 // Azure DevOps & Jenkins CI/CD',
+        cmd: '$ trivy image --exit-code 1 --severity HIGH,CRITICAL core-api:sha',
+        en: 'Automating build-to-release pipelines in Azure DevOps and Jenkins enforced with Gitleaks secret checks, SonarQube SAST quality gates, and Trivy container image scanning before cluster rollout.',
+        id: 'Mengotomasi pipeline build-hingga-rilis di Azure DevOps dan Jenkins dengan pemeriksaan secret Gitleaks, quality gate SAST SonarQube, serta pemindaian image Trivy sebelum rollout ke cluster.'
+    },
+    ingress: {
+        kind: 'KIND: networking.k8s.io/v1 Ingress + FortiWeb WAF',
+        cmd: '$ kubectl get ingress -n production -o wide',
+        en: 'Protecting inbound traffic at the perimeter with FortiGate / FortiWeb WAF & DLP policies, then routing TLS host/path rules through Kubernetes Ingress Controllers into internal Services.',
+        id: 'Melindungi trafik masuk di perimeter dengan kebijakan WAF & DLP FortiGate / FortiWeb, lalu meneruskan routing host/path TLS melalui Kubernetes Ingress Controller ke Service internal.'
+    },
+    workloads: {
+        kind: 'KIND: Deployment & ClusterIP Service',
+        cmd: '$ kubectl rollout status deployment/core-api -n production',
+        en: 'Maintaining high-availability Pod replicas across GKE, EKS, and TKE—executing zero-downtime rolling updates and resolving CrashLoopBackOff, ImagePullBackOff, and OOMKilled incidents using kubectl debug and ExternalSecret syncs.',
+        id: 'Menjaga ketersediaan tinggi replika Pod di GKE, EKS, dan TKE—mengeksekusi rolling update zero-downtime serta menangani insiden CrashLoopBackOff, ImagePullBackOff, dan OOMKilled menggunakan kubectl debug dan sinkronisasi ExternalSecret.'
+    },
+    secrets: {
+        kind: 'KIND: ConfigMap & ExternalSecret (Azure Key Vault)',
+        cmd: '$ kubectl get externalsecret core-api-kv-secret -n production',
+        en: 'Decoupling runtime environment configurations via ConfigMaps while syncing sensitive credentials securely from Azure Key Vault into Kubernetes via External Secrets Operator (ExternalSecret).',
+        id: 'Memisahkan konfigurasi environment aplikasi melalui ConfigMaps sekaligus menyinkronkan kredensial sensitif secara aman dari Azure Key Vault ke Kubernetes melalui External Secrets Operator (ExternalSecret).'
+    },
+    telemetry: {
+        kind: 'STACK: Prometheus, Node Exporter, cAdvisor & Grafana',
+        cmd: '$ kubectl top nodes && kubectl top pods -n production',
+        en: 'Scraping node and container telemetry using Prometheus, Node Exporter, and cAdvisor—paired with custom Grafana threshold alerts and Kibana centralized log analytics.',
+        id: 'Mengumpulkan metrik node dan kontainer menggunakan Prometheus, Node Exporter, dan cAdvisor—dipadukan dengan alerting ambang batas kustom di Grafana serta analitik log Kibana.'
+    }
+};
+
+let activeArchKey = 'workloads';
+
+const k8sInspKind = document.getElementById('k8sInspKind');
+const k8sInspCmd = document.getElementById('k8sInspCmd');
+const k8sInspDesc = document.getElementById('k8sInspDesc');
+const k8sYamlBtn = document.getElementById('k8sYamlBtn');
+
+function renderArchInspector(archKey) {
+    const layer = k8sArchLayers[archKey];
+    if (!layer) return;
+    activeArchKey = archKey;
+
+    document.querySelectorAll('.k8s-arch-node').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.arch === archKey);
+    });
+
+    if (k8sInspKind) k8sInspKind.textContent = layer.kind;
+    if (k8sInspCmd) k8sInspCmd.textContent = layer.cmd;
+    if (k8sInspDesc) {
+        k8sInspDesc.textContent = currentLang === 'id' ? layer.id : layer.en;
+    }
+}
+
+document.querySelectorAll('.k8s-arch-node').forEach(btn => {
+    btn.addEventListener('click', () => renderArchInspector(btn.dataset.arch));
+});
+
+k8sYamlBtn?.addEventListener('click', () => openSpecModal('k8s_prod'));
+
+window.syncK8sLanguage = function () {
+    renderArchInspector(activeArchKey);
+};
+
+renderArchInspector('workloads');
+
+// ==========================================================================
+// 7. COMMAND PALETTE (CTRL + K / CMD + K)
 // ==========================================================================
 const cmdTrigger = document.getElementById('cmdTrigger');
 const cmdModal = document.getElementById('cmdModal');
@@ -697,86 +800,93 @@ const cmdClose = document.getElementById('cmdClose');
 
 const paletteCommands = [
     {
-        label: 'Download CV (PDF)',
-        hint: 'PDF',
+        icon: 'fa-solid fa-file-pdf',
+        label: 'Download Resume / CV (PDF)',
+        hint: 'OPEN PDF',
         keywords: 'cv resume pdf download unduh',
         action: () => window.open('CV_Devin_Jodiyudanto.pdf', '_blank', 'noopener')
     },
     {
-        label: 'Copy Email (devinjody@gmail.com)',
-        hint: 'Clipboard',
-        keywords: 'email mail copy salin kontak',
-        action: () => copyPortfolioEmail()
-    },
-    {
-        label: 'Chat on WhatsApp',
+        icon: 'fa-brands fa-whatsapp',
+        label: 'Chat via WhatsApp',
         hint: '+62 838-7250-2379',
         keywords: 'whatsapp wa chat contact kontak',
         action: () => window.open('https://wa.me/6283872502379', '_blank', 'noopener')
     },
     {
-        label: 'Toggle Light / Dark Theme',
-        hint: 'Theme',
+        icon: 'fa-regular fa-copy',
+        label: 'Copy Email (devinjody@gmail.com)',
+        hint: 'CLIPBOARD',
+        keywords: 'email mail copy salin kontak',
+        action: () => copyPortfolioEmail()
+    },
+    {
+        icon: 'fa-solid fa-circle-half-stroke',
+        label: 'Switch Theme (Dark / Light)',
+        hint: 'TOGGLE',
         keywords: 'theme dark light mode tema terang gelap',
         action: () => toggleTheme()
     },
     {
-        label: 'Switch Language (EN / ID)',
-        hint: 'Language',
+        icon: 'fa-solid fa-globe',
+        label: 'Switch Language (English / Indonesia)',
+        hint: 'EN / ID',
         keywords: 'language bahasa indonesia english id en',
         action: () => toggleLanguage()
     },
     {
-        label: 'View Production K8s Manifests (GKE / EKS / TKE)',
-        hint: 'YAML',
-        keywords: 'kubernetes k8s gke eks tke deployment ingress keyvault yaml manifest',
-        action: () => openSpecModal('k8s_prod')
-    },
-    {
-        label: 'View Travel Destination Hub Spec (Jenkinsfile)',
-        hint: 'CI / YAML',
-        keywords: 'spec jenkinsfile sonarqube trivy gitleaks docker travel',
+        icon: 'fa-solid fa-file-code',
+        label: 'Inspect Spec: Travel Destination Hub (Jenkinsfile)',
+        hint: 'YAML / CI',
+        keywords: 'spec jenkinsfile sonarqube trivy gitleaks docker',
         action: () => openSpecModal('travel')
     },
     {
-        label: 'View Track App Spec (K3s & Prometheus)',
-        hint: 'K3s / YAML',
-        keywords: 'spec k3s kubernetes yaml prometheus grafana track',
+        icon: 'fa-solid fa-cubes',
+        label: 'Inspect Spec: Track App (K3s & Prometheus YAML)',
+        hint: 'K8S SPEC',
+        keywords: 'spec k3s kubernetes yaml prometheus grafana',
         action: () => openSpecModal('track')
     },
     {
-        label: 'Jump to Experience',
+        icon: 'fa-solid fa-cubes',
+        label: 'Inspect Spec: Production K8s Manifests (GKE/EKS/TKE)',
+        hint: 'K8S YAML',
+        keywords: 'kubernetes k8s gke eks tke deployment ingress keyvault yaml',
+        action: () => openSpecModal('k8s_prod')
+    },
+    {
+        icon: 'fa-solid fa-diagram-project',
+        label: 'Jump to K8s Architecture & Live Pod Topology',
+        hint: '#k8s',
+        keywords: 'kubernetes k8s topology pods nodes cluster gke eks tke',
+        action: () => { window.location.hash = '#k8s'; }
+    },
+    {
+        icon: 'fa-solid fa-microchip',
+        label: 'Jump to Tech Stack Matrix',
+        hint: '#skills',
+        keywords: 'stack skills tools cloud k8s',
+        action: () => { window.location.hash = '#skills'; }
+    },
+    {
+        icon: 'fa-solid fa-briefcase',
+        label: 'Jump to Work Experience',
         hint: '#experience',
         keywords: 'experience work kerja link net buana',
         action: () => { window.location.hash = '#experience'; }
     },
     {
-        label: 'Jump to Kubernetes Production Flow',
-        hint: '#architecture',
-        keywords: 'kubernetes k8s architecture flow gke eks tke',
-        action: () => { window.location.hash = '#architecture'; }
-    },
-    {
-        label: 'Jump to Selected Projects',
-        hint: '#projects',
-        keywords: 'projects proyek lab',
-        action: () => { window.location.hash = '#projects'; }
-    },
-    {
-        label: 'Jump to Technical Stack',
-        hint: '#stack',
-        keywords: 'stack skills tools cloud k8s',
-        action: () => { window.location.hash = '#stack'; }
-    },
-    {
+        icon: 'fa-brands fa-github',
         label: 'Open GitHub (@jodyys)',
-        hint: 'External',
+        hint: 'EXTERNAL',
         keywords: 'github repo git code',
         action: () => window.open('https://github.com/jodyys', '_blank', 'noopener')
     },
     {
+        icon: 'fa-brands fa-linkedin',
         label: 'Open LinkedIn Profile',
-        hint: 'External',
+        hint: 'EXTERNAL',
         keywords: 'linkedin profile social',
         action: () => window.open('https://linkedin.com/in/devinjodiyudanto', '_blank', 'noopener')
     }
@@ -792,7 +902,7 @@ function renderCommandList() {
     if (filteredCommands.length === 0) {
         const empty = document.createElement('div');
         empty.className = 'cmd-empty';
-        empty.textContent = currentLang === 'id' ? 'Tidak ada hasil yang cocok.' : 'No matching commands.';
+        empty.textContent = 'No matching command found.';
         cmdList.appendChild(empty);
         return;
     }
@@ -801,7 +911,10 @@ function renderCommandList() {
         const item = document.createElement('button');
         item.type = 'button';
         item.className = `cmd-item${idx === activeCmdIdx ? ' active' : ''}`;
-        item.innerHTML = `<span>${cmd.label}</span><span class="cmd-item-hint">${cmd.hint}</span>`;
+        item.innerHTML = `
+            <span class="cmd-item-left"><i class="${cmd.icon}"></i> <span>${cmd.label}</span></span>
+            <span class="cmd-item-hint">${cmd.hint}</span>
+        `;
         item.addEventListener('mouseenter', () => {
             activeCmdIdx = idx;
             cmdList.querySelectorAll('.cmd-item').forEach((el, i) => {
@@ -826,7 +939,7 @@ function openCmdModal() {
         filteredCommands = [...paletteCommands];
         activeCmdIdx = 0;
         renderCommandList();
-        setTimeout(() => cmdInput.focus(), 30);
+        setTimeout(() => cmdInput.focus(), 40);
     }
 }
 
@@ -844,14 +957,15 @@ cmdModal?.addEventListener('click', (e) => {
 
 cmdInput?.addEventListener('input', () => {
     const q = cmdInput.value.trim().toLowerCase();
-    filteredCommands = paletteCommands.filter(
-        (cmd) => cmd.label.toLowerCase().includes(q) || cmd.keywords.includes(q)
+    filteredCommands = paletteCommands.filter(cmd =>
+        cmd.label.toLowerCase().includes(q) || cmd.keywords.includes(q)
     );
     activeCmdIdx = 0;
     renderCommandList();
 });
 
 document.addEventListener('keydown', (e) => {
+    // Ctrl+K or Cmd+K toggles Command Palette
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         if (cmdModal?.classList.contains('open')) {
@@ -889,10 +1003,18 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ==========================================================================
-// 9. INITIALIZE STATE
+// 8. SCROLL REVEAL OBSERVER
 // ==========================================================================
-if (currentLang === 'id') {
-    applyLanguage('id');
-} else {
-    renderArchInspector('workloads');
-}
+const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('active');
+            observer.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -40px 0px'
+});
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
