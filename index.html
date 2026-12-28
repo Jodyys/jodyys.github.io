@@ -34,7 +34,7 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="style.css?v=20261228-20">
+    <link rel="stylesheet" href="style.css?v=20261228-21">
 </head>
 
 <body>
@@ -60,11 +60,6 @@
                 </div>
 
                 <div class="nav-utils">
-                    <button type="button" class="theme-toggle-btn" id="cmdTrigger" aria-label="Open Command Palette" title="Command Palette (Ctrl + K)">
-                        <i class="fa-solid fa-terminal"></i>
-                        <span class="cmd-toggle-label">Ctrl K</span>
-                    </button>
-
                     <button type="button" class="theme-toggle-btn" id="langToggle" aria-label="Toggle Language EN/ID" title="Switch Language (EN / ID)">
                         <i class="fa-solid fa-globe"></i>
                         <span id="langLabel">EN</span>
@@ -90,20 +85,14 @@
     <!-- POSTER HERO -->
     <section class="hero-wrapper" id="hero">
         <div class="poster-frame">
-            <!-- HEADER BAR -->
-            <div class="poster-header">
-                <span class="poster-badge-left">SYSTEM_OVERVIEW</span>
-                <span class="poster-badge-right">LOC: BEKASI, ID</span>
-            </div>
-
             <!-- CLEAN HERO BODY WITH UPRIGHT HANGING LANYARD ID CARD -->
             <div class="poster-body poster-body-with-lanyard">
-                <!-- LEFT: EXISTING TYPOGRAPHY + MAC TERMINAL -->
+                <!-- LEFT: CLEAN TYPOGRAPHY -->
                 <div class="typo-column">
                     <div>
                         <div class="typo-tags">
                             <span class="typo-tag">DEVOPS ENGINEER</span>
-                            <span class="typo-tag alt">CLOUD ENGINEER</span>
+                            <span class="typo-tag alt">PT LINKNET TBK</span>
                         </div>
 
                         <div class="typo-headline">
@@ -117,18 +106,6 @@
                         <div class="typo-desc">
                             <p data-i18n-html="hero_desc">Hi, I'm <strong>Devin Jodiyudanto</strong> — building reliable cloud infrastructure, automating CI/CD deployments, and keeping production running smoothly.</p>
                         </div>
-                    </div>
-
-                    <div class="mac-terminal mac-terminal-compact">
-                        <div class="mac-term-header">
-                            <div class="mac-term-dots">
-                                <span class="mac-term-dot mac-dot-r"></span>
-                                <span class="mac-term-dot mac-dot-y"></span>
-                                <span class="mac-term-dot mac-dot-g"></span>
-                            </div>
-                            <span class="mac-term-title">jodyys@portfolio:~</span>
-                        </div>
-                        <div class="mac-term-body" id="terminalLogs"></div>
                     </div>
                 </div>
 
@@ -774,23 +751,6 @@
         <i class="fa-solid fa-arrow-up"></i>
     </button>
 
-    <!-- COMMAND PALETTE MODAL (CTRL + K) -->
-    <div class="brutal-modal-backdrop" id="cmdModal" aria-hidden="true">
-        <div class="brutal-modal cmd-palette" role="dialog" aria-modal="true" aria-label="Command Palette">
-            <div class="cmd-header">
-                <span class="cmd-prompt">&gt;_</span>
-                <input type="text" class="cmd-input" id="cmdInput" placeholder="Type a command or search (e.g. cv, theme, wa, stack)..." autocomplete="off">
-                <button type="button" class="modal-close-kbd" id="cmdClose">ESC</button>
-            </div>
-            <div class="cmd-list" id="cmdList"></div>
-            <div class="cmd-footer">
-                <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Navigate</span>
-                <span><kbd>&crarr;</kbd> Execute</span>
-                <span><kbd>ESC</kbd> Close</span>
-            </div>
-        </div>
-    </div>
-
     <!-- PIPELINE / YAML SPEC MODAL -->
     <div class="brutal-modal-backdrop" id="specModal" aria-hidden="true">
         <div class="brutal-modal spec-modal" role="dialog" aria-modal="true" aria-label="Pipeline &amp; YAML Specification">
@@ -808,8 +768,8 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261224-3"></script>
-    <script type="module" src="lanyard.js?v=20261228-20"></script>
+    <script src="script.js?v=20261228-21"></script>
+    <script type="module" src="lanyard.js?v=20261228-21"></script>
 </body>
 
 </html>

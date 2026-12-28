@@ -123,17 +123,17 @@ import * as THREE from './vendor/three.module.min.js';
             ctx.fillRect(0, 0, w, h);
 
             // Subtle studio rim-light orange glow behind portrait
-            const glow = ctx.createRadialGradient(w * 0.5, h * 0.42, 50, w * 0.5, h * 0.42, 460);
-            glow.addColorStop(0, 'rgba(249, 115, 22, 0.30)');
-            glow.addColorStop(0.5, 'rgba(234, 88, 12, 0.09)');
+            const glow = ctx.createRadialGradient(w * 0.5, h * 0.44, 50, w * 0.5, h * 0.44, 480);
+            glow.addColorStop(0, 'rgba(249, 115, 22, 0.28)');
+            glow.addColorStop(0.55, 'rgba(234, 88, 12, 0.08)');
             glow.addColorStop(1, 'rgba(234, 88, 12, 0)');
             ctx.fillStyle = glow;
             ctx.fillRect(0, 0, w, h);
 
             // Subtle technical dot matrix
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
             for (let gx = 52; gx < w - 44; gx += 40) {
-                for (let gy = 140; gy < h - 180; gy += 40) {
+                for (let gy = 140; gy < h - 220; gy += 40) {
                     ctx.fillRect(gx, gy, 3, 3);
                 }
             }
@@ -145,17 +145,17 @@ import * as THREE from './vendor/three.module.min.js';
             ctx.stroke();
 
             // Top metadata row (below 3D punch-hole slot)
-            ctx.fillStyle = 'rgba(234, 88, 12, 0.18)';
-            roundRectPath(ctx, 64, 146, 252, 50, 25);
+            ctx.fillStyle = 'rgba(234, 88, 12, 0.16)';
+            roundRectPath(ctx, 64, 146, 236, 48, 24);
             ctx.fill();
             ctx.strokeStyle = '#EA580C';
             ctx.lineWidth = 2.5;
             ctx.stroke();
 
             ctx.fillStyle = '#FB923C';
-            ctx.font = '700 24px monospace';
+            ctx.font = '700 23px monospace';
             ctx.textAlign = 'center';
-            ctx.fillText('DEVOPS // SRE', 190, 179);
+            ctx.fillText('DEVOPS // SRE', 182, 178);
 
             ctx.textAlign = 'right';
             ctx.fillStyle = '#F1F5F9';
@@ -166,31 +166,31 @@ import * as THREE from './vendor/three.module.min.js';
             ctx.fillText('● ACTIVE // JODYYS-01', w - 64, 198);
             ctx.textAlign = 'left';
 
-            // User's transparent portrait cutout (clean, generous breathing room, no text behind)
+            // User's transparent portrait cutout (generous, clean, no text behind)
             if (portraitImg) {
-                const targetW = 790;
+                const targetW = 830;
                 const targetH = Math.round(targetW * (portraitImg.height / portraitImg.width));
                 const px = Math.round((w - targetW) / 2);
-                const py = 228;
+                const py = 232;
                 ctx.drawImage(portraitImg, px, py, targetW, targetH);
 
                 // Smooth dark gradient blend at bottom of suit into nameplate block
-                const fadeGrad = ctx.createLinearGradient(0, 810, 0, 1055);
+                const fadeGrad = ctx.createLinearGradient(0, 845, 0, 1085);
                 fadeGrad.addColorStop(0, 'rgba(11, 13, 20, 0)');
-                fadeGrad.addColorStop(0.65, 'rgba(11, 13, 20, 0.9)');
+                fadeGrad.addColorStop(0.62, 'rgba(11, 13, 20, 0.92)');
                 fadeGrad.addColorStop(1, 'rgba(11, 13, 20, 1)');
                 ctx.fillStyle = fadeGrad;
-                ctx.fillRect(36, 810, w - 72, 255);
+                ctx.fillRect(36, 845, w - 72, 260);
             }
 
             // Crisp single-line nameplate bar
-            const plateW = 840;
-            const plateH = 92;
+            const plateW = 856;
+            const plateH = 98;
             const plateX = (w - plateW) / 2;
-            const plateY = 988;
+            const plateY = 1030;
 
             ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
-            roundRectPath(ctx, plateX, plateY, plateW, plateH, 16);
+            roundRectPath(ctx, plateX, plateY, plateW, plateH, 18);
             ctx.fill();
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
             ctx.lineWidth = 2;
@@ -202,57 +202,35 @@ import * as THREE from './vendor/three.module.min.js';
 
             ctx.textAlign = 'center';
             ctx.fillStyle = '#F8FAFC';
-            ctx.font = '800 50px system-ui, -apple-system, sans-serif';
-            ctx.fillText('DEVIN JODIYUDANTO', w / 2 + 8, plateY + 63);
+            ctx.font = '800 52px system-ui, -apple-system, sans-serif';
+            ctx.fillText('DEVIN JODIYUDANTO', w / 2 + 8, plateY + 66);
 
-            // Clean, well-placed role title right below nameplate
+            // Clean, balanced role subtitle right below nameplate
             ctx.fillStyle = '#FB923C';
-            ctx.font = '700 34px system-ui, -apple-system, sans-serif';
-            ctx.fillText('DevOps Engineer', w / 2, 1138);
+            ctx.font = '700 36px system-ui, -apple-system, sans-serif';
+            ctx.fillText('DevOps Engineer', w / 2, 1196);
 
-            // Minimalist cluster stack pills
-            const pills = ['GKE', 'AWS EKS', 'TKE', 'CI/CD'];
-            const pillW = 190;
-            const pillGap = 22;
-            const totalPillsW = pills.length * pillW + (pills.length - 1) * pillGap;
-            let pillX = (w - totalPillsW) / 2;
-            const pillY = 1192;
-            pills.forEach((label) => {
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-                roundRectPath(ctx, pillX, pillY, pillW, 50, 14);
-                ctx.fill();
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-                ctx.lineWidth = 2;
-                ctx.stroke();
-
-                ctx.fillStyle = '#CBD5E1';
-                ctx.font = '700 23px monospace';
-                ctx.textAlign = 'center';
-                ctx.fillText(label, pillX + pillW / 2, pillY + 33);
-                pillX += pillW + pillGap;
-            });
-
-            // Sleek dark footer bar
-            const footY = h - 210;
+            // Sleek dark footer bar with PORTFOLIO
+            const footY = h - 220;
             ctx.fillStyle = '#07090E';
-            ctx.fillRect(0, footY, w, 210);
+            ctx.fillRect(0, footY, w, 220);
             ctx.fillStyle = '#EA580C';
             ctx.fillRect(0, footY, w, 6);
 
             ctx.textAlign = 'left';
             ctx.fillStyle = '#F8FAFC';
-            ctx.font = '700 32px monospace';
-            ctx.fillText('jodyys.web.id', 68, footY + 92);
+            ctx.font = '900 56px system-ui, -apple-system, sans-serif';
+            ctx.fillText('PORTFOLIO', 68, footY + 108);
             ctx.fillStyle = '#64748B';
             ctx.font = '600 23px monospace';
-            ctx.fillText('BEKASI, INDONESIA // UTC+7', 68, footY + 138);
+            ctx.fillText('BEKASI, INDONESIA // UTC+7', 68, footY + 156);
 
             // Minimalist vector barcode on right
             ctx.fillStyle = '#E2E8F0';
             const bars = [6, 3, 10, 4, 8, 3, 12, 4, 6, 3, 9, 5, 7, 3, 10];
             let bx = w - 258;
             bars.forEach((bw, idx) => {
-                if (idx % 2 === 0) ctx.fillRect(bx, footY + 50, bw, 104);
+                if (idx % 2 === 0) ctx.fillRect(bx, footY + 56, bw, 106);
                 bx += bw + 6;
             });
         };
@@ -291,9 +269,9 @@ import * as THREE from './vendor/three.module.min.js';
             ctx.fillRect(0, 0, w, h);
 
             // Subtle WhatsApp emerald ambient glow
-            const glow = ctx.createRadialGradient(w * 0.5, h * 0.48, 40, w * 0.5, h * 0.48, 440);
-            glow.addColorStop(0, 'rgba(37, 211, 102, 0.2)');
-            glow.addColorStop(0.6, 'rgba(37, 211, 102, 0.05)');
+            const glow = ctx.createRadialGradient(w * 0.5, h * 0.47, 50, w * 0.5, h * 0.47, 460);
+            glow.addColorStop(0, 'rgba(37, 211, 102, 0.22)');
+            glow.addColorStop(0.55, 'rgba(37, 211, 102, 0.06)');
             glow.addColorStop(1, 'rgba(37, 211, 102, 0)');
             ctx.fillStyle = glow;
             ctx.fillRect(0, 0, w, h);
@@ -304,39 +282,44 @@ import * as THREE from './vendor/three.module.min.js';
             roundRectPath(ctx, 34, 34, w - 68, h - 68, 42);
             ctx.stroke();
 
-            // WhatsApp Header Badge
+            // Clean WhatsApp emerald pill
             ctx.fillStyle = 'rgba(37, 211, 102, 0.16)';
-            roundRectPath(ctx, w / 2 - 220, 152, 440, 58, 29);
+            roundRectPath(ctx, w / 2 - 190, 152, 380, 56, 28);
             ctx.fill();
             ctx.strokeStyle = '#25D366';
             ctx.lineWidth = 3;
             ctx.stroke();
 
             ctx.fillStyle = '#4ADE80';
-            ctx.font = '800 28px monospace';
+            ctx.font = '800 26px monospace';
             ctx.textAlign = 'center';
-            ctx.fillText('WHATSAPP // DIRECT CHAT', w / 2, 190);
+            ctx.fillText('● WHATSAPP DIRECT', w / 2, 189);
 
             ctx.fillStyle = '#F8FAFC';
-            ctx.font = '800 54px system-ui, -apple-system, sans-serif';
-            ctx.fillText('SCAN TO CONNECT', w / 2, 290);
+            ctx.font = '800 56px system-ui, -apple-system, sans-serif';
+            ctx.fillText('Scan to Chat', w / 2, 294);
 
             ctx.fillStyle = '#94A3B8';
             ctx.font = '600 26px monospace';
-            ctx.fillText('+62 838-7250-2379', w / 2, 340);
+            ctx.fillText('+62 838-7250-2379', w / 2, 344);
 
-            // Crisp white QR frame for instant phone camera scanning
+            // Crisp elevated white QR card with generous quiet zone
             const qrSize = 540;
             const qx = (w - qrSize) / 2;
-            const qy = 398;
+            const qy = 406;
 
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+            ctx.shadowBlur = 32;
+            ctx.shadowOffsetY = 14;
             ctx.fillStyle = '#FFFFFF';
-            roundRectPath(ctx, qx - 30, qy - 30, qrSize + 60, qrSize + 60, 32);
+            roundRectPath(ctx, qx - 36, qy - 36, qrSize + 72, qrSize + 72, 36);
             ctx.fill();
+            ctx.restore();
 
             ctx.strokeStyle = '#25D366';
-            ctx.lineWidth = 6;
-            roundRectPath(ctx, qx - 30, qy - 30, qrSize + 60, qrSize + 60, 32);
+            ctx.lineWidth = 5;
+            roundRectPath(ctx, qx - 36, qy - 36, qrSize + 72, qrSize + 72, 36);
             ctx.stroke();
 
             if (qrImg) {
@@ -346,30 +329,28 @@ import * as THREE from './vendor/three.module.min.js';
                 ctx.restore();
             }
 
+            // Clean contact pill below QR
             ctx.fillStyle = '#25D366';
             ctx.font = '800 30px monospace';
-            ctx.fillText('wa.me/6283872502379', w / 2, qy + qrSize + 90);
+            ctx.fillText('wa.me/6283872502379', w / 2, qy + qrSize + 102);
 
-            ctx.fillStyle = '#E2E8F0';
-            ctx.font = '700 27px monospace';
-            ctx.fillText('devinjody@gmail.com', w / 2, qy + qrSize + 162);
-            ctx.fillStyle = '#38BDF8';
-            ctx.font = '600 25px monospace';
-            ctx.fillText('github.com/jodyys  •  jodyys.web.id', w / 2, qy + qrSize + 206);
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = '600 26px monospace';
+            ctx.fillText('devinjody@gmail.com  •  github.com/jodyys', w / 2, qy + qrSize + 164);
 
-            // Bottom footer
-            const footY = h - 205;
+            // Sleek dark footer bar
+            const footY = h - 220;
             ctx.fillStyle = '#07090E';
-            ctx.fillRect(0, footY, w, 205);
+            ctx.fillRect(0, footY, w, 220);
             ctx.fillStyle = '#25D366';
             ctx.fillRect(0, footY, w, 6);
 
             ctx.fillStyle = '#F8FAFC';
-            ctx.font = '800 42px system-ui, -apple-system, sans-serif';
-            ctx.fillText('DEVIN JODIYUDANTO', w / 2, footY + 92);
+            ctx.font = '800 44px system-ui, -apple-system, sans-serif';
+            ctx.fillText('DEVIN JODIYUDANTO', w / 2, footY + 98);
             ctx.fillStyle = '#94A3B8';
-            ctx.font = '600 24px monospace';
-            ctx.fillText('DevOps Engineer  •  PT LinkNet Tbk', w / 2, footY + 144);
+            ctx.font = '600 25px monospace';
+            ctx.fillText('DevOps Engineer  •  PT LinkNet Tbk', w / 2, footY + 150);
             ctx.textAlign = 'left';
         };
 
@@ -1141,10 +1122,13 @@ import * as THREE from './vendor/three.module.min.js';
         const h = mount.clientHeight;
         if (!w || !h) return;
         const aspect = w / h;
+        const isDesktop = window.innerWidth > 992;
 
-        // Exact Nelson sizing: card takes 62% of viewport height (and max 72% width)
-        let frustumH = cardH / 0.62;
-        const minW = cardW / 0.72;
+        // Larger, commanding card on desktop (70% height), balanced 62% on mobile
+        const sizeRatio = isDesktop ? 0.70 : 0.62;
+        const maxWidthRatio = isDesktop ? 0.84 : 0.72;
+        let frustumH = cardH / sizeRatio;
+        const minW = cardW / maxWidthRatio;
         if (frustumH * aspect < minW) frustumH = minW / aspect;
 
         camera.aspect = aspect;
@@ -1153,9 +1137,9 @@ import * as THREE from './vendor/three.module.min.js';
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
 
-        // Exact Nelson anchor & strap rest length
-        const topY = frustumH / 2 + 0.05;
-        const restY = frustumH / 2 - frustumH * lerp(0.12, 0.42, 0.59) + (HANG_Y - cardH / 2);
+        // Anchor well above top viewport edge (+0.95) so pulling the card upward never exposes/breaks the strap top
+        const topY = frustumH / 2 + 0.95;
+        const restY = frustumH / 2 - frustumH * lerp(0.12, 0.42, 0.56) + (HANG_Y - cardH / 2);
         sim.anchor.set(0, topY, 0);
         sim.rest = Math.max(0.25, (topY - restY) / NODES);
         sim.nodes[0].copy(sim.anchor);
