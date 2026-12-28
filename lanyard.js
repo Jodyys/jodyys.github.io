@@ -30,10 +30,10 @@ import * as THREE from './vendor/three.module.min.js';
 
     const scene = new THREE.Scene();
     const FOV = 24;
-    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 1.0, 120);
     camera.position.set(0, 0, 16);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
@@ -525,10 +525,13 @@ import * as THREE from './vendor/three.module.min.js';
         roughness: 0.24,
         metalness: 0.02,
         clearcoat: 0.9,
-        clearcoatRoughness: 0.12
+        clearcoatRoughness: 0.12,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2
     });
     const frontFace = new THREE.Mesh(faceGeo, frontMat);
-    frontFace.position.z = 0.0166 * SCALE;
+    frontFace.position.z = 0.022 * SCALE;
     cardGroup.add(frontFace);
 
     const backMat = new THREE.MeshPhysicalMaterial({
@@ -536,10 +539,13 @@ import * as THREE from './vendor/three.module.min.js';
         roughness: 0.24,
         metalness: 0.02,
         clearcoat: 0.9,
-        clearcoatRoughness: 0.12
+        clearcoatRoughness: 0.12,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2
     });
     const backFace = new THREE.Mesh(faceGeo.clone(), backMat);
-    backFace.position.z = -0.0166 * SCALE;
+    backFace.position.z = -0.022 * SCALE;
     backFace.rotation.y = Math.PI;
     cardGroup.add(backFace);
 
