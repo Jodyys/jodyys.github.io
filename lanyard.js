@@ -1045,8 +1045,17 @@ import * as THREE from './vendor/three.module.min.js';
         body.angular.addScaledVector(upAxis, impulseStrength * dir);
     };
 
-    renderer.domElement.addEventListener('pointerdown', (e) => {
+    window.addEventListener('pointerdown', (e) => {
         if (e.button > 0) return;
+        const rect = renderer.domElement.getBoundingClientRect();
+        if (
+            e.clientX < rect.left ||
+            e.clientX > rect.right ||
+            e.clientY < rect.top ||
+            e.clientY > rect.bottom
+        ) {
+            return;
+        }
         updateRay(e);
         const hit = hitTestCard();
         if (hit) {
@@ -1066,15 +1075,14 @@ import * as THREE from './vendor/three.module.min.js';
                 time: performance.now(),
                 point: hit.point.clone()
             };
-            renderer.domElement.setPointerCapture?.(e.pointerId);
-            renderer.domElement.classList.add('grabbing');
+            document.body.style.cursor = 'grabbing';
             e.preventDefault();
         }
     });
 
-    renderer.domElement.addEventListener('pointermove', (e) => {
-        updateRay(e);
+    window.addEventListener('pointermove', (e) => {
         if (sim.grab) {
+            updateRay(e);
             if (
                 clickDownInfo &&
                 Math.hypot(e.clientX - clickDownInfo.x, e.clientY - clickDownInfo.y) > 6
@@ -1083,8 +1091,19 @@ import * as THREE from './vendor/three.module.min.js';
             }
             raycaster.ray.at(sim.grab.reach, sim.grab.target);
         } else if (e.pointerType !== 'touch') {
-            isHoveringCard = !!hitTestCard();
-            renderer.domElement.classList.toggle('can-grab', isHoveringCard);
+            const rect = renderer.domElement.getBoundingClientRect();
+            const inside =
+                e.clientX >= rect.left &&
+                e.clientX <= rect.right &&
+                e.clientY >= rect.top &&
+                e.clientY <= rect.bottom;
+            if (inside) {
+                updateRay(e);
+                isHoveringCard = !!hitTestCard();
+            } else {
+                isHoveringCard = false;
+            }
+            document.body.style.cursor = isHoveringCard ? 'grab' : '';
         }
     });
 
@@ -1099,18 +1118,12 @@ import * as THREE from './vendor/three.module.min.js';
                 flipCard(clickDownInfo.point);
             }
             clickDownInfo = null;
-            renderer.domElement.releasePointerCapture?.(e.pointerId);
-            renderer.domElement.classList.remove('grabbing');
-            renderer.domElement.classList.toggle(
-                'can-grab',
-                isHoveringCard && e.pointerType !== 'touch'
-            );
+            document.body.style.cursor = isHoveringCard && e.pointerType !== 'touch' ? 'grab' : '';
         }
     };
 
-    renderer.domElement.addEventListener('pointerup', releaseGrab);
-    renderer.domElement.addEventListener('pointercancel', releaseGrab);
-    renderer.domElement.addEventListener('lostpointercapture', releaseGrab);
+    window.addEventListener('pointerup', releaseGrab);
+    window.addEventListener('pointercancel', releaseGrab);
 
     // ------------------------------------------------------------------
     // 7. RESPONSIVE RESIZE (EXACT NELSON FRUSTUM & CARD/STRAP PROPORTIONS)
@@ -1130,6 +1143,7 @@ import * as THREE from './vendor/three.module.min.js';
         let frustumH = cardH / sizeRatio;
         const minW = cardW / maxWidthRatio;
         if (frustumH * aspect < minW) frustumH = minW / aspect;
+        const frustumW = frustumH * aspect;
 
         camera.aspect = aspect;
         camera.position.set(0, 0, frustumH / 2 / Math.tan((FOV * Math.PI) / 360));
@@ -1137,10 +1151,12 @@ import * as THREE from './vendor/three.module.min.js';
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
 
-        // Anchor well above top viewport edge (+0.95) so pulling the card upward never exposes/breaks the strap top
+        // On desktop full-hero overlay, anchor on the right (0.78); on mobile, centered (0.5)
+        const anchorX = isDesktop ? (0.78 - 0.5) * frustumW : 0;
+        // Anchor well above top viewport edge (+0.95) so strap is flush with top border and never breaks when pulled up
         const topY = frustumH / 2 + 0.95;
         const restY = frustumH / 2 - frustumH * lerp(0.12, 0.42, 0.56) + (HANG_Y - cardH / 2);
-        sim.anchor.set(0, topY, 0);
+        sim.anchor.set(anchorX, topY, 0);
         sim.rest = Math.max(0.25, (topY - restY) / NODES);
         sim.nodes[0].copy(sim.anchor);
         sim.previous[0].copy(sim.anchor);
