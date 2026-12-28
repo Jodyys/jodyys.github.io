@@ -502,15 +502,14 @@ import * as THREE from './vendor/three.module.min.js';
 
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
         tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(1, 3.2);
-        tex.anisotropy = 8;
+        tex.anisotropy = maxAnisotropy;
         return tex;
     }
 
     // ------------------------------------------------------------------
-    // 3. 3D BEVELED EXTRUDED ID CARD + 3D METAL HARDWARE
+    // 3. 3D BEVELED EXTRUDED ID CARD (WITH REAL 3D PUNCH-HOLE SLOT) + HARDWARE
     // ------------------------------------------------------------------
     const cardGroup = new THREE.Group();
     scene.add(cardGroup);
@@ -518,67 +517,105 @@ import * as THREE from './vendor/three.module.min.js';
     const cardW = 2.55;
     const cardH = 3.82;
     const cardR = 0.16;
-    const cardDepth = 0.085;
+    const cardDepth = 0.032;
+    const SCALE = cardW / 1.6; // Proportional scale relative to Nelson's 1.6x2.4 card
+
+    const drawRoundedRectShape = (path, x, y, w, h, r) => {
+        const cr = Math.max(0, Math.min(r, w / 2, h / 2));
+        const c = cr * 0.4477;
+        path.moveTo(x + cr, y);
+        path.lineTo(x + w - cr, y);
+        path.bezierCurveTo(x + w - c, y, x + w, y + c, x + w, y + cr);
+        path.lineTo(x + w, y + h - cr);
+        path.bezierCurveTo(x + w, y + h - c, x + w - c, y + h, x + w - cr, y + h);
+        path.lineTo(x + cr, y + h);
+        path.bezierCurveTo(x + c, y + h, x, y + h - c, x, y + h - cr);
+        path.lineTo(x, y + cr);
+        path.bezierCurveTo(x, y + c, x + c, y, x + cr, y);
+    };
+
+    const slotW = 0.34 * SCALE;
+    const slotH = 0.07 * SCALE;
+    const slotY = cardH / 2 - 0.13 * SCALE;
+    const bevel = 0.007 * SCALE;
 
     const cardShape = new THREE.Shape();
-    const x0 = -cardW / 2;
-    const y0 = -cardH / 2;
-    cardShape.moveTo(x0 + cardR, y0);
-    cardShape.lineTo(x0 + cardW - cardR, y0);
-    cardShape.quadraticCurveTo(x0 + cardW, y0, x0 + cardW, y0 + cardR);
-    cardShape.lineTo(x0 + cardW, y0 + cardH - cardR);
-    cardShape.quadraticCurveTo(x0 + cardW, y0 + cardH, x0 + cardW - cardR, y0 + cardH);
-    cardShape.lineTo(x0 + cardR, y0 + cardH);
-    cardShape.quadraticCurveTo(x0, y0 + cardH, x0, y0 + cardH - cardR);
-    cardShape.lineTo(x0, y0 + cardR);
-    cardShape.quadraticCurveTo(x0, y0, x0 + cardR, y0);
+    drawRoundedRectShape(
+        cardShape,
+        -cardW / 2 + bevel,
+        -cardH / 2 + bevel,
+        cardW - bevel * 2,
+        cardH - bevel * 2,
+        Math.max(cardR - bevel, 0.008)
+    );
+    const slotHole = new THREE.Path();
+    drawRoundedRectShape(
+        slotHole,
+        -slotW / 2 - bevel,
+        slotY - slotH / 2 - bevel,
+        slotW + bevel * 2,
+        slotH + bevel * 2,
+        slotH / 2 + bevel
+    );
+    cardShape.holes.push(slotHole);
 
     const coreGeo = new THREE.ExtrudeGeometry(cardShape, {
-        depth: cardDepth,
+        depth: 0.018 * SCALE,
         bevelEnabled: true,
-        bevelThickness: 0.018,
-        bevelSize: 0.018,
-        bevelSegments: 4
+        bevelThickness: bevel,
+        bevelSize: bevel,
+        bevelSegments: 5,
+        curveSegments: 24
     });
-    coreGeo.center();
+    coreGeo.translate(0, 0, -0.009 * SCALE);
 
-    const coreMat = new THREE.MeshStandardMaterial({
-        color: 0x1b1e23,
+    const coreMat = new THREE.MeshPhysicalMaterial({
+        color: new THREE.Color(0.05, 0.05, 0.07),
         roughness: 0.32,
-        metalness: 0.25
+        metalness: 0,
+        clearcoat: 1,
+        clearcoatRoughness: 0.08
     });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     cardGroup.add(coreMesh);
 
-    // Glossy laminated front & back faces
-    const faceGeo = new THREE.PlaneGeometry(cardW - 0.03, cardH - 0.03);
+    // Glossy laminated front & back faces with real punch-hole cutout
+    const faceGeo = new THREE.ShapeGeometry(cardShape, 24);
+    const facePos = faceGeo.getAttribute('position');
+    const faceUV = faceGeo.getAttribute('uv');
+    for (let i = 0; i < facePos.count; i++) {
+        faceUV.setXY(
+            i,
+            (facePos.getX(i) + cardW / 2) / cardW,
+            (facePos.getY(i) + cardH / 2) / cardH
+        );
+    }
+    faceUV.needsUpdate = true;
+
     const frontMat = new THREE.MeshPhysicalMaterial({
         map: createFrontTexture(),
-        roughness: 0.22,
-        metalness: 0.04,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.16,
-        reflectivity: 0.9
+        roughness: 0.24,
+        metalness: 0.02,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.12
     });
     const frontFace = new THREE.Mesh(faceGeo, frontMat);
-    frontFace.position.z = cardDepth / 2 + 0.02;
+    frontFace.position.z = 0.0166 * SCALE;
     cardGroup.add(frontFace);
 
     const backMat = new THREE.MeshPhysicalMaterial({
         map: createBackTexture(),
-        roughness: 0.22,
-        metalness: 0.04,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.16,
-        reflectivity: 0.9
+        roughness: 0.24,
+        metalness: 0.02,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.12
     });
-    const backFace = new THREE.Mesh(faceGeo, backMat);
-    backFace.position.z = -(cardDepth / 2 + 0.02);
+    const backFace = new THREE.Mesh(faceGeo.clone(), backMat);
+    backFace.position.z = -0.0166 * SCALE;
     backFace.rotation.y = Math.PI;
     cardGroup.add(backFace);
 
-    // 3D Metal Hardware (Nelson-style tilted chrome ring + separate clipGroup with rounded clasp & hook)
-    const SCALE = cardW / 1.6; // Proportional scale relative to Nelson's 1.6x2.4 card
+    // 3D Metal Hardware (Nelson-style tilted chrome ring looping through slot + rounded clasp & hook)
     const RING_R = 0.095 * SCALE;
     const RING_TUBE = 0.0135 * SCALE;
     const CLIP_R = 0.036 * SCALE;
@@ -598,20 +635,6 @@ import * as THREE from './vendor/three.module.min.js';
     ringMesh.rotation.y = Math.PI / 2 - 0.7;
     ringMesh.position.set(0, RING_Y, 0);
     cardGroup.add(ringMesh);
-
-    const drawRoundedRectShape = (path, x, y, w, h, r) => {
-        const cr = Math.max(0, Math.min(r, w / 2, h / 2));
-        const c = cr * 0.4477;
-        path.moveTo(x + cr, y);
-        path.lineTo(x + w - cr, y);
-        path.bezierCurveTo(x + w - c, y, x + w, y + c, x + w, y + cr);
-        path.lineTo(x + w, y + h - cr);
-        path.bezierCurveTo(x + w, y + h - c, x + w - c, y + h, x + w - cr, y + h);
-        path.lineTo(x + cr, y + h);
-        path.bezierCurveTo(x + c, y + h, x, y + h - c, x, y + h - cr);
-        path.lineTo(x, y + cr);
-        path.bezierCurveTo(x, y + c, x + c, y, x + cr, y);
-    };
 
     const buildClampGeo = (sw) => {
         const shape = new THREE.Shape();
@@ -665,8 +688,52 @@ import * as THREE from './vendor/three.module.min.js';
     scene.add(shadowPlane);
 
     // ------------------------------------------------------------------
-    // 4. NELSON-STYLE 72-SEGMENT CURVED-EDGE WOVEN STRAP GEOMETRY
+    // 4. NELSON-STYLE 72-SEGMENT 3D WOVEN STRAP (WITH PROCEDURAL NORMAL MAP)
     // ------------------------------------------------------------------
+    const createStrapNormalMap = () => {
+        let seed = 19;
+        const rng = () => {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+        };
+        const noise = Float32Array.from({ length: 16384 }, () => rng());
+        const arch = (v) => Math.sqrt(Math.max(0, 1 - 4 * v * v));
+        const weave = (x, y) => {
+            const ix = ((x % 128) + 128) % 128;
+            const iy = ((y % 128) + 128) % 128;
+            const gx = (ix / 128) * 8;
+            const gy = (iy / 128) * 8;
+            const cx = Math.floor(gx);
+            const cy = Math.floor(gy);
+            const ux = gx - cx - 0.5;
+            const uy = gy - cy - 0.5;
+            const even = (cx + cy) % 2 === 0;
+            const px = arch(ux) * (0.55 + 0.45 * Math.cos(uy * Math.PI * (even ? 1 : 0.6)));
+            const py = arch(uy) * (0.55 + 0.45 * Math.cos(ux * Math.PI * (even ? 0.6 : 1)));
+            return (even ? Math.max(px, py * 0.7) : Math.max(py, px * 0.7)) + noise[iy * 128 + ix] * 0.08;
+        };
+        const data = new Uint8Array(65536);
+        for (let y = 0; y < 128; y++) {
+            for (let x = 0; x < 128; x++) {
+                const nx = (weave(x - 1, y) - weave(x + 1, y)) * 1.6;
+                const ny = (weave(x, y - 1) - weave(x, y + 1)) * 1.6;
+                const len = Math.hypot(nx, ny, 1);
+                const idx = (y * 128 + x) * 4;
+                data[idx] = ((nx / len) * 0.5 + 0.5) * 255;
+                data[idx + 1] = ((ny / len) * 0.5 + 0.5) * 255;
+                data[idx + 2] = ((1 / len) * 0.5 + 0.5) * 255;
+                data[idx + 3] = 255;
+            }
+        }
+        const tex = new THREE.DataTexture(data, 128, 128);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 4.4);
+        tex.generateMipmaps = true;
+        tex.needsUpdate = true;
+        return tex;
+    };
+
     const buildStrapGeo = (segs) => {
         const cols = STRAP_U.length;
         const geo = new THREE.BufferGeometry();
@@ -687,6 +754,8 @@ import * as THREE from './vendor/three.module.min.js';
     const strapGeo = buildStrapGeo(STRAP_SEGS);
     const strapMat = new THREE.MeshPhysicalMaterial({
         map: createStrapTexture(),
+        normalMap: createStrapNormalMap(),
+        normalScale: new THREE.Vector2(0.7, 0.7),
         roughness: 0.68,
         sheen: 1,
         sheenRoughness: 0.42,
