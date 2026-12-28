@@ -647,43 +647,46 @@ import * as THREE from './vendor/three.module.min.js';
     scene.add(strapMesh);
 
     // ------------------------------------------------------------------
-    // 5. VERLET ROPE PHYSICS (~2.5x LONGER STRAP, HIGH STABILITY)
+    // 5. VERLET ROPE PHYSICS (NELSON-STYLE WEIGHTED PENDULUM & DROP-IN)
     // ------------------------------------------------------------------
     const NUM_NODES = 12;
-    const CONSTRAINT_ITERS = 24; // High iteration count prevents stretching or visual breaks
+    const CONSTRAINT_ITERS = 24;
     const ANCHOR = new THREE.Vector3(0, 4.65, 0);
     const ROPE_LENGTH = 3.65;
     const SEG_LEN = ROPE_LENGTH / (NUM_NODES - 1);
-    const GRAVITY = -22.0;
-    const DAMPING = 0.968; // Balanced damping so card swings gently and settles
+    const GRAVITY = -28.0;
+    const DAMPING = 0.984; // Silky, weighted pendulum decay like nelkuadjo.vercel.app
 
     const nodes = [];
     for (let i = 0; i < NUM_NODES; i++) {
-        const y = ANCHOR.y - i * SEG_LEN;
+        const t = i / (NUM_NODES - 1);
+        // Natural drop-in swing on load (starts slightly offset right & raised)
+        const initX = prefersReducedMotion ? ANCHOR.x : ANCHOR.x + t * 0.72;
+        const initY = prefersReducedMotion ? ANCHOR.y - i * SEG_LEN : ANCHOR.y - i * SEG_LEN * 0.92;
         nodes.push({
-            x: ANCHOR.x,
-            y,
+            x: initX,
+            y: initY,
             z: 0,
-            oldX: ANCHOR.x,
-            oldY: y,
+            oldX: initX,
+            oldY: initY,
             oldZ: 0,
             pinned: i === 0
         });
     }
 
-    // Bounded 3D Rotational State (card always faces user, returns smoothly to 0deg)
-    const MAX_ROT_X = 0.22; // ~12.5 deg
-    const MAX_ROT_Y = 0.38; // ~22 deg
-    const MAX_ROT_Z = 0.35; // ~20 deg
+    // Smooth 3D Rotational State (weighted inertia, always settles upright facing user)
+    const MAX_ROT_X = 0.28;
+    const MAX_ROT_Y = 0.65; // Natural 3D yaw twist when dragged/flicked, without wild 360° spin
+    const MAX_ROT_Z = 0.42;
 
     let rotX = 0;
-    let rotY = 0;
+    let rotY = prefersReducedMotion ? 0 : -0.28;
     let velRotY = 0;
-    let rotZ = 0;
+    let rotZ = prefersReducedMotion ? 0 : 0.14;
     let velRotZ = 0;
 
     // ------------------------------------------------------------------
-    // 6. POINTER INTERACTION (CONTROLLED DRAG WITH NATURAL LAG)
+    // 6. POINTER INTERACTION (RESPONSIVE WEIGHTED DRAG + RELEASE MOMENTUM)
     // ------------------------------------------------------------------
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
@@ -739,23 +742,23 @@ import * as THREE from './vendor/three.module.min.js';
                 let tx = dragHit.x + grabOffset.x;
                 let ty = dragHit.y + grabOffset.y;
 
-                // Keep target strictly within natural rope length (prevents sudden length jumps)
+                // Keep strap within realistic physical arc
                 const rx = tx - ANCHOR.x;
                 const ry = ty - ANCHOR.y;
-                const maxRadius = ROPE_LENGTH * 1.02;
+                const maxRadius = ROPE_LENGTH * 1.03;
                 const dist = Math.hypot(rx, ry);
                 if (dist > maxRadius) {
                     const s = maxRadius / dist;
                     tx = ANCHOR.x + rx * s;
                     ty = ANCHOR.y + ry * s;
                 }
-                ty = Math.min(ANCHOR.y - 1.2, ty);
+                ty = Math.min(ANCHOR.y - 1.1, ty);
 
                 dragTarget.set(tx, ty, 0);
             }
 
-            // Gentle, bounded Y-tilt in response to horizontal drag
-            velRotY += THREE.MathUtils.clamp(stepX * 0.00055, -0.025, 0.025);
+            // Smooth 3D yaw response to horizontal drag velocity
+            velRotY += THREE.MathUtils.clamp(stepX * 0.0011, -0.04, 0.04);
             return;
         }
 
@@ -773,10 +776,10 @@ import * as THREE from './vendor/three.module.min.js';
         }
         activePointerId = null;
 
-        // Controlled, capped release momentum
+        // Weighted pendulum release momentum
         const tip = nodes[NUM_NODES - 1];
-        const cvx = THREE.MathUtils.clamp(releaseVel.x * 0.65, -0.18, 0.18);
-        const cvy = THREE.MathUtils.clamp(releaseVel.y * 0.65, -0.16, 0.16);
+        const cvx = THREE.MathUtils.clamp(releaseVel.x * 0.92, -0.26, 0.26);
+        const cvy = THREE.MathUtils.clamp(releaseVel.y * 0.85, -0.22, 0.22);
         tip.oldX = tip.x - cvx;
         tip.oldY = tip.y - cvy;
     }
@@ -816,40 +819,41 @@ import * as THREE from './vendor/three.module.min.js';
     function stepVerlet(dt, elapsed) {
         const dtSq = dt * dt;
 
-        // Smooth natural follow lag when dragging
+        // Weighted follow lag when dragging
         if (isDragging) {
             const tip = nodes[NUM_NODES - 1];
             const prevX = tip.x;
             const prevY = tip.y;
-            const follow = Math.min(1, 16 * dt);
+            const follow = Math.min(1, 20 * dt);
             tip.x += (dragTarget.x - tip.x) * follow;
             tip.y += (dragTarget.y - tip.y) * follow;
             tip.oldX = prevX;
             tip.oldY = prevY;
-            releaseVel.x = releaseVel.x * 0.5 + (tip.x - prevX) * 0.5;
-            releaseVel.y = releaseVel.y * 0.5 + (tip.y - prevY) * 0.5;
+            releaseVel.x = releaseVel.x * 0.45 + (tip.x - prevX) * 0.55;
+            releaseVel.y = releaseVel.y * 0.45 + (tip.y - prevY) * 0.55;
         }
 
         for (let i = 1; i < NUM_NODES; i++) {
             const n = nodes[i];
             if (isDragging && i === NUM_NODES - 1) continue;
 
-            const vx = THREE.MathUtils.clamp((n.x - n.oldX) * DAMPING, -0.22, 0.22);
-            const vy = THREE.MathUtils.clamp((n.y - n.oldY) * DAMPING, -0.22, 0.22);
+            const vx = THREE.MathUtils.clamp((n.x - n.oldX) * DAMPING, -0.28, 0.28);
+            const vy = THREE.MathUtils.clamp((n.y - n.oldY) * DAMPING, -0.28, 0.28);
 
             n.oldX = n.x;
             n.oldY = n.y;
 
+            // Subtle organic air-current sway at equilibrium
             let idleAx = 0;
             if (!prefersReducedMotion && !isDragging && i === NUM_NODES - 1) {
-                idleAx = Math.sin(elapsed * 1.05) * 0.22;
+                idleAx = Math.sin(elapsed * 0.95) * 0.36;
             }
 
             n.x += vx + idleAx * dtSq;
             n.y += vy + GRAVITY * dtSq;
         }
 
-        // Strict constant-length constraint relaxation (zero sudden stretch)
+        // Strict constant-length constraint relaxation
         for (let iter = 0; iter < CONSTRAINT_ITERS; iter++) {
             nodes[0].x = ANCHOR.x;
             nodes[0].y = ANCHOR.y;
@@ -884,13 +888,11 @@ import * as THREE from './vendor/three.module.min.js';
     }
 
     function updateStrapMesh() {
-        // Compute exact world position inside the top of the 3D metal clamp
         clampAttachWorld.copy(clampAttachLocal).applyEuler(cardGroup.rotation).add(cardGroup.position);
 
         for (let i = 0; i < NUM_NODES - 1; i++) {
             curvePts[i].set(nodes[i].x, nodes[i].y, nodes[i].z);
         }
-        // Lock the final spline control point directly into the metal clamp (zero visual gap)
         curvePts[NUM_NODES - 1].copy(clampAttachWorld);
 
         const curve = new THREE.CatmullRomCurve3(curvePts);
@@ -904,8 +906,7 @@ import * as THREE from './vendor/three.module.min.js';
             side.crossVectors(tangent, forward).normalize();
             normal.crossVectors(side, tangent).normalize();
 
-            // Subtle, controlled 3D twist matching the bounded card Y rotation
-            const twist = rotY * t * 0.75;
+            const twist = rotY * t * 0.8;
             const cosT = Math.cos(twist);
             const sinT = Math.sin(twist);
 
@@ -929,7 +930,7 @@ import * as THREE from './vendor/three.module.min.js';
     }
 
     // ------------------------------------------------------------------
-    // 9. ANIMATION LOOP (STABLE BOUNDED 3D MOTION + TAB PAUSE)
+    // 9. ANIMATION LOOP (NELSON-STYLE WEIGHTED SWING + TAB PAUSE)
     // ------------------------------------------------------------------
     let rafId = null;
     let lastTime = performance.now();
@@ -950,32 +951,31 @@ import * as THREE from './vendor/three.module.min.js';
         const tip = nodes[NUM_NODES - 1];
         const prev = nodes[NUM_NODES - 2];
 
-        // Smooth bounded Z roll following the strap pull direction
         const segAngle = Math.atan2(tip.x - prev.x, Math.max(0.08, prev.y - tip.y));
-        const targetRotZ = THREE.MathUtils.clamp(segAngle * 0.65, -MAX_ROT_Z, MAX_ROT_Z);
+        const targetRotZ = THREE.MathUtils.clamp(segAngle * 0.72, -MAX_ROT_Z, MAX_ROT_Z);
+        const tipVx = tip.x - tip.oldX;
+        const tipVy = tip.y - tip.oldY;
 
         if (!isDragging) {
-            velRotZ += (targetRotZ - rotZ) * 18 * dt;
-            velRotZ *= Math.pow(0.03, dt);
-            rotZ += velRotZ * dt * 1.8;
+            velRotZ += (targetRotZ - rotZ) * 20 * dt;
+            velRotZ *= Math.pow(0.04, dt);
+            rotZ += velRotZ * dt * 1.9;
 
-            // Spring Y rotation smoothly back to 0 (facing user)
-            velRotY += (0 - rotY) * 14 * dt;
-            velRotY *= Math.pow(0.04, dt);
+            // Gentle organic idle yaw breathing + spring return toward 0
+            const idleYaw = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.85) * 0.055;
+            velRotY += (idleYaw - rotY) * 10 * dt + tipVx * 0.06;
+            velRotY *= Math.pow(0.05, dt);
         } else {
-            rotZ = THREE.MathUtils.lerp(rotZ, targetRotZ, Math.min(1, 10 * dt));
-            velRotY *= Math.pow(0.12, dt);
+            rotZ = THREE.MathUtils.lerp(rotZ, targetRotZ, Math.min(1, 12 * dt));
+            velRotY *= Math.pow(0.14, dt);
         }
 
         rotZ = THREE.MathUtils.clamp(rotZ, -MAX_ROT_Z, MAX_ROT_Z);
         rotY = THREE.MathUtils.clamp(rotY + velRotY, -MAX_ROT_Y, MAX_ROT_Y);
 
-        // Subtle bounded X pitch from vertical motion
-        const tipVy = tip.y - tip.oldY;
-        const targetRotX = THREE.MathUtils.clamp(tipVy * 1.4, -MAX_ROT_X, MAX_ROT_X);
-        rotX = THREE.MathUtils.lerp(rotX, targetRotX, Math.min(1, 8 * dt));
+        const targetRotX = THREE.MathUtils.clamp(tipVy * 1.8, -MAX_ROT_X, MAX_ROT_X);
+        rotX = THREE.MathUtils.lerp(rotX, targetRotX, Math.min(1, 9 * dt));
 
-        // Position card so its metal clamp top sits directly at the tip Verlet node
         const clampOffsetY = cardH / 2 + 0.42;
         const cardCenterX = tip.x + Math.sin(rotZ) * clampOffsetY;
         const cardCenterY = tip.y - Math.cos(rotZ) * clampOffsetY;
@@ -983,7 +983,6 @@ import * as THREE from './vendor/three.module.min.js';
         cardGroup.position.set(cardCenterX, cardCenterY, 0);
         cardGroup.rotation.set(rotX, rotY, rotZ);
 
-        // Soft contact shadow following card
         shadowPlane.position.set(cardCenterX + 0.18, cardCenterY - 0.14, -0.55);
         shadowPlane.rotation.z = rotZ;
 
