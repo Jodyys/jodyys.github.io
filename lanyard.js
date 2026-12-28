@@ -1124,9 +1124,9 @@ import * as THREE from './vendor/three.module.min.js';
         const aspect = w / h;
         const isDesktop = window.innerWidth > 992;
 
-        // Larger, commanding card on desktop (70% height), balanced 62% on mobile
-        const sizeRatio = isDesktop ? 0.70 : 0.62;
-        const maxWidthRatio = isDesktop ? 0.84 : 0.72;
+        // Clean, balanced HR-friendly proportion on both desktop and mobile
+        const sizeRatio = 0.62;
+        const maxWidthRatio = isDesktop ? 0.74 : 0.72;
         let frustumH = cardH / sizeRatio;
         const minW = cardW / maxWidthRatio;
         if (frustumH * aspect < minW) frustumH = minW / aspect;
