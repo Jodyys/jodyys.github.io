@@ -452,53 +452,61 @@ import * as THREE from './vendor/three.module.min.js';
 
     function createStrapTexture() {
         const w = 256;
-        const h = 1024;
+        const h = 512;
         const canvas = document.createElement('canvas');
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext('2d');
 
-        // Woven charcoal fabric base
-        ctx.fillStyle = '#181A1E';
+        // Rich charcoal woven base
+        ctx.fillStyle = '#14171f';
         ctx.fillRect(0, 0, w, h);
 
-        // Subtle diagonal cloth weave texture
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+        // Diagonal twill weave pattern for tactile fabric look
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
         for (let y = 0; y < h; y += 6) {
             ctx.fillRect(0, y, w, 2);
         }
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
-        for (let x = 20; x < w - 20; x += 10) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+        for (let x = 16; x < w - 16; x += 8) {
             ctx.fillRect(x, 0, 2, h);
         }
 
         // Orange side accent piping
         ctx.fillStyle = '#EA580C';
-        ctx.fillRect(0, 0, 18, h);
-        ctx.fillRect(w - 18, 0, 18, h);
+        ctx.fillRect(0, 0, 16, h);
+        ctx.fillRect(w - 16, 0, 16, h);
 
-        // Repeating DJ orange badge + Devin Jodiyudanto print
-        for (let y = 140; y < h; y += 340) {
-            ctx.save();
-            ctx.translate(w / 2, y);
-            ctx.rotate(Math.PI / 2);
+        // 3D cylindrical edge shading (gives natural rounded fabric volume)
+        const edgeGrad = ctx.createLinearGradient(0, 0, w, 0);
+        edgeGrad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+        edgeGrad.addColorStop(0.12, 'rgba(0, 0, 0, 0.08)');
+        edgeGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.06)');
+        edgeGrad.addColorStop(0.88, 'rgba(0, 0, 0, 0.08)');
+        edgeGrad.addColorStop(1, 'rgba(0, 0, 0, 0.55)');
+        ctx.fillStyle = edgeGrad;
+        ctx.fillRect(0, 0, w, h);
 
-            ctx.fillStyle = '#EA580C';
-            ctx.beginPath();
-            ctx.arc(-96, 0, 28, 0, Math.PI * 2);
-            ctx.fill();
+        // Bold DJ orange badge + DEVIN JODIYUDANTO print
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(Math.PI / 2);
 
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '700 22px monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText('DJ', -96, 8);
+        ctx.fillStyle = '#EA580C';
+        ctx.beginPath();
+        ctx.arc(-136, 0, 30, 0, Math.PI * 2);
+        ctx.fill();
 
-            ctx.fillStyle = '#F3F3EF';
-            ctx.font = '700 26px system-ui, -apple-system, sans-serif';
-            ctx.textAlign = 'left';
-            ctx.fillText('DEVIN JODIYUDANTO', -54, 9);
-            ctx.restore();
-        }
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 24px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('DJ', -136, 8);
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '800 28px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('DEVIN JODIYUDANTO', -92, 10);
+        ctx.restore();
 
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
@@ -755,11 +763,12 @@ import * as THREE from './vendor/three.module.min.js';
     const strapMat = new THREE.MeshPhysicalMaterial({
         map: createStrapTexture(),
         normalMap: createStrapNormalMap(),
-        normalScale: new THREE.Vector2(0.7, 0.7),
-        roughness: 0.68,
+        normalScale: new THREE.Vector2(1.35, 1.35),
+        roughness: 0.62,
+        metalness: 0.08,
         sheen: 1,
-        sheenRoughness: 0.42,
-        sheenColor: new THREE.Color(0.32, 0.32, 0.34),
+        sheenRoughness: 0.35,
+        sheenColor: new THREE.Color(0.45, 0.45, 0.5),
         side: THREE.DoubleSide
     });
     const strapMesh = new THREE.Mesh(strapGeo, strapMat);
@@ -1274,12 +1283,13 @@ import * as THREE from './vendor/three.module.min.js';
             for (let c = 0; c < cols; c++) {
                 const vIdx = i * cols + c;
                 const off = (STRAP_U[c] - 0.5) * widthPinch;
+                const crown = (c === 1 || c === 2) ? 0.014 * SCALE : 0;
                 const [cs, sn] = profileTrig[c];
                 posAttr.setXYZ(
                     vIdx,
-                    pt.x + across.x * off,
-                    pt.y + across.y * off,
-                    pt.z + across.z * off
+                    pt.x + across.x * off + facing.x * crown,
+                    pt.y + across.y * off + facing.y * crown,
+                    pt.z + across.z * off + facing.z * crown
                 );
                 normAttr.setXYZ(
                     vIdx,
