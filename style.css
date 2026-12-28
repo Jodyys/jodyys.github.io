@@ -2508,8 +2508,8 @@ input:focus-visible {
    UPRIGHT HANGING LANYARD & 3D ID CARD COMPONENT (ONLY)
    ========================================================================== */
 .poster-body-with-lanyard {
-    grid-template-columns: minmax(0, 1.3fr) minmax(300px, 0.85fr);
-    gap: 24px;
+    grid-template-columns: minmax(0, 1.05fr) minmax(380px, 0.95fr);
+    gap: 20px;
     padding: 0 34px 32px;
     align-items: stretch;
 }
@@ -2534,12 +2534,12 @@ input:focus-visible {
     justify-content: center;
     align-items: flex-start;
     position: relative;
-    min-height: 660px;
+    min-height: 700px;
 }
 
 .lanyard-mount {
     width: 100%;
-    height: 660px;
+    height: 700px;
     position: relative;
     overflow: hidden;
 }
