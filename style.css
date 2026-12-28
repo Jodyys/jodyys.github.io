@@ -2534,10 +2534,13 @@ input:focus-visible {
     justify-content: center;
     align-items: flex-start;
     position: relative;
+    min-height: 472px;
 }
 
 .lanyard-mount {
     width: 100%;
+    height: 472px;
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: flex-start;
@@ -2545,52 +2548,38 @@ input:focus-visible {
     overflow: visible;
 }
 
-/* Single connected swinging object: strap + metal clip + circular hook + upright card */
-.lanyard-pendulum {
+.lanyard-rope-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+    overflow: visible;
+}
+
+/* Rigidly connected hardware + upright 3D ID card anchored to tip Verlet node */
+.lanyard-assembly {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 238px;
+    margin-left: -119px;
     display: flex;
     flex-direction: column;
     align-items: center;
     transform-origin: top center;
-    transform: rotate(0deg);
-    animation: lanyard-gentle-swing 5.5s ease-in-out infinite;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    z-index: 3;
     will-change: transform;
 }
 
-.lanyard-pendulum:hover {
-    animation-play-state: paused;
-}
-
-@keyframes lanyard-gentle-swing {
-    0%, 100% { transform: rotate(0deg); }
-    25% { transform: rotate(1.6deg); }
-    75% { transform: rotate(-1.6deg); }
-}
-
-/* Vertical Black Lanyard Strap with Orange Accent */
-.lanyard-strap {
-    width: 28px;
-    height: 78px;
-    background: #181A1E;
-    border-left: 3px solid #EA580C;
-    border-right: 3px solid #EA580C;
-    box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.28);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    position: relative;
-    z-index: 2;
-}
-
-.lanyard-strap-text {
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    font-family: var(--font-mono);
-    font-size: 0.46rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: #F3F3EF;
-    white-space: nowrap;
+.lanyard-assembly.is-dragging {
+    cursor: grabbing;
+    z-index: 25;
 }
 
 /* Physically Connected Metal Badge Clip & Circular Hook */
@@ -2598,7 +2587,7 @@ input:focus-visible {
     display: flex;
     flex-direction: column;
     align-items: center;
-    margin-top: -2px;
+    margin-top: -6px;
     margin-bottom: -14px;
     position: relative;
     z-index: 4;
@@ -2640,20 +2629,14 @@ input:focus-visible {
     margin-top: -3px;
 }
 
-/* Perfectly Upright 3D Extruded ID Card (rotate 0deg) */
+/* Perfectly Upright 3D Extruded ID Card (rotation 0deg at equilibrium) */
 .lanyard-card-3d {
     position: relative;
     width: 238px;
     height: 356px;
     transform-style: preserve-3d;
-    transform: rotate(0deg);
-    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-    cursor: pointer;
+    will-change: transform;
     z-index: 3;
-}
-
-.lanyard-card-3d.is-flipped {
-    transform: rotateY(180deg);
 }
 
 .lanyard-thickness {
@@ -2873,15 +2856,21 @@ input:focus-visible {
 
     .lanyard-column {
         order: -1;
+        min-height: 420px;
         padding-bottom: 8px;
+    }
+
+    .lanyard-mount {
+        height: 420px;
     }
 
     .poster-body-with-lanyard .typo-column {
         padding-top: 8px;
     }
 
-    .lanyard-strap {
-        height: 54px;
+    .lanyard-assembly {
+        width: 218px;
+        margin-left: -109px;
     }
 
     .lanyard-card-3d {
