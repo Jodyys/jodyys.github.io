@@ -1,207 +1,677 @@
+import * as THREE from './vendor/three.module.min.js';
+
 /**
- * Nelson-Style Interactive 3D Lanyard & Double-Sided DevOps ID Card
- * Real-time Verlet Rope Integration + Spring Constraints + Angular Momentum
- * Pointer Events (Mouse & Android Touch) with zero external CDN/WebGL dependency.
+ * Realistic 3D Interactive Lanyard & Double-Sided DevOps ID Card (Three.js r170)
+ * - True 3D thick woven lanyard strap (~2.5x longer) driven by Verlet rope integration
+ * - 3D metallic badge clip, swivel, and circular ring physically attached to card
+ * - 3D beveled extruded ID card with glossy clearcoat front & back textures
+ * - Full Mouse & Android Touchscreen Pointer Events with release momentum & tap-to-flip
+ * - Optimized for Android (capped DPR, tab-visibility pause, prefers-reduced-motion)
  */
-(function initVerletLanyard() {
+(function initRealistic3DLanyard() {
     const mount = document.getElementById('lanyardMount');
     if (!mount) return;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function buildQrSvg() {
-        const cells = 17;
-        const size = 96;
-        const cell = size / cells;
-        let rects = '';
+    // ------------------------------------------------------------------
+    // 1. WEBGL RENDERER, SCENE & STUDIO LIGHTING
+    // ------------------------------------------------------------------
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance'
+        });
+    } catch {
+        return; // Gracefully handle devices without WebGL
+    }
 
-        function finder(fx, fy) {
-            rects += `<rect x="${fx * cell}" y="${fy * cell}" width="${5 * cell}" height="${5 * cell}" fill="#141413"/>`;
-            rects += `<rect x="${(fx + 1) * cell}" y="${(fy + 1) * cell}" width="${3 * cell}" height="${3 * cell}" fill="#FFFFFF"/>`;
-            rects += `<rect x="${(fx + 2) * cell}" y="${(fy + 2) * cell}" width="${cell}" height="${cell}" fill="#141413"/>`;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera.position.set(0, -0.35, 13.8);
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.domElement.className = 'lanyard-canvas';
+    renderer.domElement.setAttribute('role', 'img');
+    renderer.domElement.setAttribute('aria-label', 'Interactive 3D Developer ID Card — drag to swing or tap to flip');
+    mount.innerHTML = '';
+    mount.appendChild(renderer.domElement);
+
+    // Multi-point studio lighting for realistic metal & clearcoat reflections
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1a1d24, 1.35);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
+    keyLight.position.set(4.5, 8, 9);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
+    rimLight.position.set(-6, 4, -5);
+    scene.add(rimLight);
+
+    const warmFill = new THREE.DirectionalLight(0xff6b2b, 0.55);
+    warmFill.position.set(4, -5, 5);
+    scene.add(warmFill);
+
+    // ------------------------------------------------------------------
+    // 2. HIGH-RES PROCEDURAL TEXTURES (CARD FRONT, CARD BACK, WOVEN STRAP)
+    // ------------------------------------------------------------------
+    function roundRectPath(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+    }
+
+    function createFrontTexture() {
+        const w = 1024;
+        const h = 1536;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#F6F5F0';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle technical dot grid
+        ctx.fillStyle = 'rgba(20, 20, 19, 0.045)';
+        for (let gx = 48; gx < w - 40; gx += 36) {
+            for (let gy = 140; gy < h - 220; gy += 36) {
+                ctx.fillRect(gx, gy, 3, 3);
+            }
         }
-        finder(0, 0);
-        finder(cells - 5, 0);
-        finder(0, cells - 5);
 
+        // Top punch-hole slot
+        ctx.fillStyle = '#141413';
+        roundRectPath(ctx, w / 2 - 78, 44, 156, 36, 18);
+        ctx.fill();
+
+        // Top-left orange tag
+        ctx.fillStyle = '#EA580C';
+        ctx.fillRect(66, 118, 260, 52);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 28px monospace';
+        ctx.fillText('DEVOPS // SRE', 84, 154);
+
+        // Top-right org meta
+        ctx.fillStyle = '#141413';
+        ctx.font = '700 24px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('PT LINK NET TBK', w - 66, 140);
+        ctx.fillStyle = '#15803D';
+        ctx.font = '700 22px monospace';
+        ctx.fillText('GKE • EKS • TKE', w - 66, 170);
+        ctx.textAlign = 'left';
+
+        // Bold display title
+        ctx.fillStyle = '#141413';
+        ctx.font = '800 134px system-ui, -apple-system, sans-serif';
+        ctx.fillText('ENGINEER', 60, 314);
+
+        // Tilted VERIFIED stamp
+        ctx.save();
+        ctx.translate(296, 232);
+        ctx.rotate(-0.14);
+        ctx.fillStyle = '#F6F5F0';
+        ctx.fillRect(-76, -24, 152, 48);
+        ctx.strokeStyle = '#EA580C';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(-76, -24, 152, 48);
+        ctx.fillStyle = '#EA580C';
+        ctx.font = '700 24px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('VERIFIED', 0, 8);
+        ctx.restore();
+        ctx.textAlign = 'left';
+
+        // Schematic frame
+        const boxX = 66;
+        const boxY = 360;
+        const boxW = 736;
+        const boxH = 820;
+
+        ctx.strokeStyle = '#EA580C';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        [
+            [boxX, boxY],
+            [boxX + boxW, boxY],
+            [boxX, boxY + boxH],
+            [boxX + boxW, boxY + boxH]
+        ].forEach(([nx, ny]) => {
+            ctx.beginPath();
+            ctx.arc(nx, ny, 10, 0, Math.PI * 2);
+            ctx.fillStyle = '#EA580C';
+            ctx.fill();
+        });
+
+        const pad = 22;
+        const ix = boxX + pad;
+        const iy = boxY + pad;
+        const iw = boxW - pad * 2;
+        const ih = boxH - pad * 2;
+
+        ctx.fillStyle = '#0D1117';
+        ctx.fillRect(ix, iy, iw, ih);
+
+        ctx.fillStyle = 'rgba(234, 88, 12, 0.16)';
+        ctx.font = '500 20px monospace';
+        const codeLines = [
+            'apiVersion: apps/v1 // production',
+            'kind: Deployment    // replicas: 3',
+            'clusters: [gke, eks, tke, k3s]',
+            'pipeline: azure-devops + jenkins',
+            'security: trivy + sonarqube + akv',
+            'observe: prometheus + grafana',
+            'kubectl rollout status deploy/api',
+            'status: READY // zero-downtime'
+        ];
+        for (let r = 0; r < 24; r++) {
+            ctx.fillText(codeLines[r % codeLines.length], ix + 24, iy + 44 + r * 32);
+        }
+
+        // Kubernetes heptagon + >_DJ centerpiece
+        const cx = ix + iw / 2;
+        const cy = iy + ih / 2 - 42;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.beginPath();
+        for (let i = 0; i < 7; i++) {
+            const angle = (i * Math.PI * 2) / 7 - Math.PI / 2;
+            const rx = Math.cos(angle) * 204;
+            const ry = Math.sin(angle) * 204;
+            if (i === 0) ctx.moveTo(rx, ry);
+            else ctx.lineTo(rx, ry);
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(20, 22, 26, 0.94)';
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#22D3EE';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 144, 0, Math.PI * 2);
+        ctx.fillStyle = '#15171A';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#22C55E';
+        ctx.stroke();
+
+        ctx.fillStyle = '#22C55E';
+        ctx.font = '700 84px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('>_DJ', 0, 26);
+
+        ctx.fillStyle = '#9499A3';
+        ctx.font = '600 22px monospace';
+        ctx.fillText('ID: JODYYS-01', 0, 74);
+        ctx.restore();
+        ctx.textAlign = 'left';
+
+        // Nameplate strip
+        const plateY = iy + ih - 122;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(ix + 24, plateY, iw - 48, 86);
+        ctx.fillStyle = '#EA580C';
+        ctx.fillRect(ix + 24, plateY, 18, 86);
+
+        ctx.fillStyle = '#141413';
+        ctx.font = '800 42px system-ui, -apple-system, sans-serif';
+        ctx.fillText('DEVIN JODIYUDANTO', ix + 62, plateY + 57);
+
+        // Right vertical label
+        ctx.save();
+        ctx.translate(w - 110, boxY + boxH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#141413';
+        ctx.font = '700 28px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('K8S • CI/CD • DEVSECOPS • CLOUD', 0, 10);
+        ctx.restore();
+        ctx.textAlign = 'left';
+
+        // Bottom charcoal footer
+        const footY = h - 270;
+        ctx.fillStyle = '#181A1E';
+        ctx.fillRect(0, footY, w, 270);
+        ctx.fillStyle = '#EA580C';
+        ctx.fillRect(0, footY, w, 10);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 72px system-ui, -apple-system, sans-serif';
+        ctx.fillText('PORTFOLIO', 66, footY + 112);
+
+        ctx.fillStyle = '#22C55E';
+        ctx.font = '700 24px monospace';
+        ctx.fillText('● AVAILABLE FOR OPPORTUNITIES', 66, footY + 168);
+
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '500 22px monospace';
+        ctx.fillText('jodyys.web.id  //  Bekasi, Indonesia', 66, footY + 216);
+
+        ctx.fillStyle = '#F6F5F0';
+        const bars = [6, 3, 10, 4, 8, 3, 12, 4, 6, 3, 9, 5, 7, 3, 10];
+        let bx = w - 250;
+        bars.forEach((bw, idx) => {
+            if (idx % 2 === 0) ctx.fillRect(bx, footY + 62, bw, 130);
+            bx += bw + 6;
+        });
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        return tex;
+    }
+
+    function createBackTexture() {
+        const w = 1024;
+        const h = 1536;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#F6F5F0';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.fillStyle = '#141413';
+        roundRectPath(ctx, w / 2 - 78, 44, 156, 36, 18);
+        ctx.fill();
+
+        ctx.fillStyle = '#141413';
+        ctx.font = '800 40px system-ui, -apple-system, sans-serif';
+        ctx.fillText('CONNECT // CARD', 66, 168);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(66, 190, 360, 26);
+        ctx.clip();
+        ctx.fillStyle = '#EA580C';
+        ctx.fillRect(66, 190, 360, 26);
+        ctx.fillStyle = '#F6F5F0';
+        for (let sx = 40; sx < 460; sx += 34) {
+            ctx.beginPath();
+            ctx.moveTo(sx, 216);
+            ctx.lineTo(sx + 16, 190);
+            ctx.lineTo(sx + 28, 190);
+            ctx.lineTo(sx + 12, 216);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+
+        ctx.fillStyle = '#52525B';
+        ctx.font = '700 22px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('BEKASI, ID', w - 66, 154);
+        ctx.fillText('UTC+7 // 2026', w - 66, 186);
+        ctx.textAlign = 'left';
+
+        const px = 66;
+        const py = 266;
+        const pw = 760;
+        const ph = 860;
+        ctx.fillStyle = '#14161A';
+        ctx.fillRect(px, py, pw, ph);
+        ctx.fillStyle = '#EA580C';
+        ctx.fillRect(px, py, 20, ph);
+
+        ctx.fillStyle = '#22D3EE';
+        ctx.font = '700 28px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('DIRECT ACCESS // PROFILE', px + pw / 2 + 10, py + 76);
+
+        const qrSize = 440;
+        const qx = px + (pw - qrSize) / 2 + 10;
+        const qy = py + 124;
+
+        ctx.fillStyle = '#FFFFFF';
+        roundRectPath(ctx, qx - 24, qy - 24, qrSize + 48, qrSize + 48, 16);
+        ctx.fill();
+
+        const cells = 21;
+        const cell = qrSize / cells;
+
+        function drawFinder(cx, cy) {
+            ctx.fillStyle = '#141413';
+            ctx.fillRect(qx + cx * cell, qy + cy * cell, 7 * cell, 7 * cell);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(qx + (cx + 1) * cell, qy + (cy + 1) * cell, 5 * cell, 5 * cell);
+            ctx.fillStyle = '#141413';
+            ctx.fillRect(qx + (cx + 2) * cell, qy + (cy + 2) * cell, 3 * cell, 3 * cell);
+        }
+
+        drawFinder(0, 0);
+        drawFinder(cells - 7, 0);
+        drawFinder(0, cells - 7);
+
+        ctx.fillStyle = '#141413';
         for (let r = 0; r < cells; r++) {
             for (let c = 0; c < cells; c++) {
-                if ((r < 6 && c < 6) || (r < 6 && c >= cells - 6) || (r >= cells - 6 && c < 6)) continue;
-                if (((r * 31 + c * 17 + r * c * 13) % 11) < 5) {
-                    rects += `<rect x="${(c * cell).toFixed(1)}" y="${(r * cell).toFixed(1)}" width="${(cell - 0.4).toFixed(1)}" height="${(cell - 0.4).toFixed(1)}" fill="#141413"/>`;
+                if ((r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8)) continue;
+                if (((r * 37 + c * 17 + r * c * 13) % 11) < 5) {
+                    ctx.fillRect(qx + c * cell, qy + r * cell, cell - 1, cell - 1);
                 }
             }
         }
 
-        return `<svg viewBox="0 0 ${size} ${size}" width="96" height="96" aria-hidden="true">
-            <rect width="${size}" height="${size}" fill="#FFFFFF"/>
-            ${rects}
-            <rect x="37" y="37" width="22" height="22" fill="#EA580C"/>
-            <text x="48" y="52" text-anchor="middle" font-family="monospace" font-weight="700" font-size="11" fill="#FFFFFF">DJ</text>
-        </svg>`;
+        ctx.fillStyle = '#EA580C';
+        ctx.fillRect(qx + qrSize / 2 - 44, qy + qrSize / 2 - 44, 88, 88);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 40px monospace';
+        ctx.fillText('DJ', qx + qrSize / 2, qy + qrSize / 2 + 14);
+
+        ctx.fillStyle = '#E5E7EB';
+        ctx.font = '700 28px monospace';
+        ctx.fillText('devinjody@gmail.com', px + pw / 2 + 10, qy + qrSize + 92);
+        ctx.fillStyle = '#22C55E';
+        ctx.font = '600 24px monospace';
+        ctx.fillText('github.com/jodyys', px + pw / 2 + 10, qy + qrSize + 138);
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '500 22px monospace';
+        ctx.fillText('linkedin.com/in/devinjodiyudanto', px + pw / 2 + 10, qy + qrSize + 180);
+
+        ctx.fillStyle = '#EA580C';
+        ctx.fillRect(w - 148, py, 82, ph);
+        ctx.save();
+        ctx.translate(w - 107, py + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 28px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('MULTI-CLOUD & OBSERVABILITY', 0, 10);
+        ctx.restore();
+        ctx.textAlign = 'left';
+
+        const footY = h - 270;
+        ctx.fillStyle = '#181A1E';
+        ctx.fillRect(0, footY, w, 270);
+        ctx.fillStyle = '#22C55E';
+        ctx.fillRect(0, footY, w, 10);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 44px system-ui, -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('DEVIN JODIYUDANTO', w / 2, footY + 106);
+
+        ctx.fillStyle = '#9CA3AF';
+        ctx.font = '600 24px monospace';
+        ctx.fillText('— DevOps & Cloud Infrastructure Engineer —', w / 2, footY + 160);
+        ctx.textAlign = 'left';
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        return tex;
     }
 
-    mount.innerHTML = `
-        <svg class="lanyard-rope-svg" id="lanyardRopeSvg" aria-hidden="true">
-            <defs>
-                <path id="verletStrapPath" d="M 150 0 L 150 86" />
-                <linearGradient id="strapLightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#101215" />
-                    <stop offset="35%" stop-color="#24272D" />
-                    <stop offset="55%" stop-color="#181A1E" />
-                    <stop offset="100%" stop-color="#0D0F12" />
-                </linearGradient>
-            </defs>
-            <!-- Soft cast shadow -->
-            <path id="ropeShadow" fill="none" stroke="rgba(0,0,0,0.22)" stroke-width="29" stroke-linecap="butt" stroke-linejoin="round" />
-            <!-- Orange outer accent piping -->
-            <path id="ropePiping" fill="none" stroke="#EA580C" stroke-width="27" stroke-linecap="butt" stroke-linejoin="round" />
-            <!-- Lit black woven strap core -->
-            <path id="ropeCore" fill="none" stroke="#181A1E" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round" />
-            <!-- Subtle weave texture dashes -->
-            <path id="ropeWeave" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="20" stroke-dasharray="2 4" stroke-linecap="butt" />
-            <!-- Lanyard print following the live Verlet curve -->
-            <text fill="#F3F3EF" font-family="monospace" font-size="7.5" font-weight="700" letter-spacing="1.1" dy="2.8">
-                <textPath href="#verletStrapPath" startOffset="8%">● DJ  DEVIN JODIYUDANTO</textPath>
-            </text>
-        </svg>
+    function createStrapTexture() {
+        const w = 256;
+        const h = 1024;
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
 
-        <!-- Rigidly Connected Assembly: Metal Clip + Circular Hook + Upright 3D ID Card -->
-        <div class="lanyard-assembly" id="lanyardAssembly">
-            <div class="lanyard-hardware" aria-hidden="true">
-                <div class="lanyard-clamp">
-                    <span class="clamp-rivet"></span>
-                </div>
-                <div class="lanyard-swivel"></div>
-                <div class="lanyard-hook-ring"></div>
-            </div>
+        // Woven charcoal fabric base
+        ctx.fillStyle = '#181A1E';
+        ctx.fillRect(0, 0, w, h);
 
-            <div class="lanyard-card-3d" id="lanyardCard3d" role="button" tabindex="0" aria-label="Drag to swing or tap to flip 3D Developer ID Card">
-                <div class="lanyard-thickness layer-1" aria-hidden="true"></div>
-                <div class="lanyard-thickness layer-2" aria-hidden="true"></div>
-                <div class="lanyard-thickness layer-3" aria-hidden="true"></div>
+        // Subtle diagonal cloth weave texture
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+        for (let y = 0; y < h; y += 6) {
+            ctx.fillRect(0, y, w, 2);
+        }
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+        for (let x = 20; x < w - 20; x += 10) {
+            ctx.fillRect(x, 0, 2, h);
+        }
 
-                <!-- FRONT FACE -->
-                <div class="lanyard-face lanyard-front">
-                    <div class="lanyard-glare" id="glareFront" aria-hidden="true"></div>
-                    <div class="id-slot" aria-hidden="true"></div>
+        // Orange side accent piping
+        ctx.fillStyle = '#EA580C';
+        ctx.fillRect(0, 0, 18, h);
+        ctx.fillRect(w - 18, 0, 18, h);
 
-                    <div class="id-top-row">
-                        <span class="id-role-tag">DEVOPS // SRE</span>
-                        <div class="id-org-meta">
-                            <span class="id-org-name">PT LINK NET TBK</span>
-                            <span class="id-org-sub">GKE &bull; EKS &bull; TKE</span>
-                        </div>
-                    </div>
+        // Repeating DJ orange badge + Devin Jodiyudanto print
+        for (let y = 140; y < h; y += 340) {
+            ctx.save();
+            ctx.translate(w / 2, y);
+            ctx.rotate(Math.PI / 2);
 
-                    <div class="id-big-title">
-                        ENGINEER
-                        <span class="id-stamp">VERIFIED</span>
-                    </div>
+            ctx.fillStyle = '#EA580C';
+            ctx.beginPath();
+            ctx.arc(-96, 0, 28, 0, Math.PI * 2);
+            ctx.fill();
 
-                    <div class="id-center-grid">
-                        <div class="id-avatar-frame">
-                            <div class="id-avatar-code" aria-hidden="true">
-                                apiVersion: apps/v1<br>
-                                clusters: [gke, eks, tke]<br>
-                                pipeline: azure-devops<br>
-                                sec: trivy + akv + eso<br>
-                                status: READY
-                            </div>
-                            <div class="id-monogram-badge">
-                                <span class="id-monogram-main">&gt;_DJ</span>
-                                <span class="id-monogram-sub">ID: JODYYS-01</span>
-                            </div>
-                            <div class="id-nameplate">DEVIN JODIYUDANTO</div>
-                        </div>
-                        <div class="id-vertical-rail">K8S &bull; CI/CD &bull; DEVSECOPS</div>
-                    </div>
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = '700 22px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('DJ', -96, 8);
 
-                    <div class="id-footer">
-                        <div>
-                            <div class="id-footer-title">PORTFOLIO</div>
-                            <div class="id-footer-status">&bull; AVAILABLE FOR WORK</div>
-                            <div class="id-footer-url">jodyys.web.id // Bekasi, ID</div>
-                        </div>
-                        <div class="id-barcode" aria-hidden="true">
-                            <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                        </div>
-                    </div>
-                </div>
+            ctx.fillStyle = '#F3F3EF';
+            ctx.font = '700 26px system-ui, -apple-system, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('DEVIN JODIYUDANTO', -54, 9);
+            ctx.restore();
+        }
 
-                <!-- BACK FACE -->
-                <div class="lanyard-face lanyard-back">
-                    <div class="lanyard-glare" id="glareBack" aria-hidden="true"></div>
-                    <div class="id-slot" aria-hidden="true"></div>
-
-                    <div class="id-back-top">
-                        <div>
-                            <div class="id-back-title">CONNECT // CARD</div>
-                            <div class="id-hazard-bar" aria-hidden="true"></div>
-                        </div>
-                        <div class="id-org-meta">
-                            <span class="id-org-name">BEKASI, ID</span>
-                            <span class="id-org-sub">UTC+7 // 2026</span>
-                        </div>
-                    </div>
-
-                    <div class="id-back-body">
-                        <div class="id-qr-panel">
-                            <div class="id-qr-label">DIRECT ACCESS // PROFILE</div>
-                            <div class="id-qr-box">${buildQrSvg()}</div>
-                            <div class="id-back-contacts">
-                                <div>devinjody@gmail.com</div>
-                                <div class="green">github.com/jodyys</div>
-                                <div class="muted">in/devinjodiyudanto</div>
-                            </div>
-                        </div>
-                        <div class="id-back-rail">MULTI-CLOUD &amp; OBSERVABILITY</div>
-                    </div>
-
-                    <div class="id-footer id-footer-back">
-                        <div class="id-footer-name">DEVIN JODIYUDANTO</div>
-                        <div class="id-footer-url">&mdash; DevOps &amp; Cloud Engineer &mdash;</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    `;
-
-    const assembly = document.getElementById('lanyardAssembly');
-    const card3d = document.getElementById('lanyardCard3d');
-    const glareFront = document.getElementById('glareFront');
-    const glareBack = document.getElementById('glareBack');
-    const ropeShadow = document.getElementById('ropeShadow');
-    const ropePiping = document.getElementById('ropePiping');
-    const ropeCore = document.getElementById('ropeCore');
-    const ropeWeave = document.getElementById('ropeWeave');
-    const verletStrapPath = document.getElementById('verletStrapPath');
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1, 3.2);
+        tex.anisotropy = 8;
+        return tex;
+    }
 
     // ------------------------------------------------------------------
-    // VERLET ROPE SIMULATION PARAMETERS
+    // 3. 3D BEVELED EXTRUDED ID CARD + 3D METAL HARDWARE
     // ------------------------------------------------------------------
-    const NUM_NODES = 8;
-    const CONSTRAINT_ITERS = 10;
-    const GRAVITY = 2100; // px/s^2 for realistic card weight
+    const cardGroup = new THREE.Group();
+    scene.add(cardGroup);
+
+    const cardW = 2.55;
+    const cardH = 3.82;
+    const cardR = 0.16;
+    const cardDepth = 0.085;
+
+    const cardShape = new THREE.Shape();
+    const x0 = -cardW / 2;
+    const y0 = -cardH / 2;
+    cardShape.moveTo(x0 + cardR, y0);
+    cardShape.lineTo(x0 + cardW - cardR, y0);
+    cardShape.quadraticCurveTo(x0 + cardW, y0, x0 + cardW, y0 + cardR);
+    cardShape.lineTo(x0 + cardW, y0 + cardH - cardR);
+    cardShape.quadraticCurveTo(x0 + cardW, y0 + cardH, x0 + cardW - cardR, y0 + cardH);
+    cardShape.lineTo(x0 + cardR, y0 + cardH);
+    cardShape.quadraticCurveTo(x0, y0 + cardH, x0, y0 + cardH - cardR);
+    cardShape.lineTo(x0, y0 + cardR);
+    cardShape.quadraticCurveTo(x0, y0, x0 + cardR, y0);
+
+    const coreGeo = new THREE.ExtrudeGeometry(cardShape, {
+        depth: cardDepth,
+        bevelEnabled: true,
+        bevelThickness: 0.018,
+        bevelSize: 0.018,
+        bevelSegments: 4
+    });
+    coreGeo.center();
+
+    const coreMat = new THREE.MeshStandardMaterial({
+        color: 0x1b1e23,
+        roughness: 0.32,
+        metalness: 0.25
+    });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    cardGroup.add(coreMesh);
+
+    // Glossy laminated front & back faces
+    const faceGeo = new THREE.PlaneGeometry(cardW - 0.03, cardH - 0.03);
+    const frontMat = new THREE.MeshPhysicalMaterial({
+        map: createFrontTexture(),
+        roughness: 0.22,
+        metalness: 0.04,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.16,
+        reflectivity: 0.9
+    });
+    const frontFace = new THREE.Mesh(faceGeo, frontMat);
+    frontFace.position.z = cardDepth / 2 + 0.02;
+    cardGroup.add(frontFace);
+
+    const backMat = new THREE.MeshPhysicalMaterial({
+        map: createBackTexture(),
+        roughness: 0.22,
+        metalness: 0.04,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.16,
+        reflectivity: 0.9
+    });
+    const backFace = new THREE.Mesh(faceGeo, backMat);
+    backFace.position.z = -(cardDepth / 2 + 0.02);
+    backFace.rotation.y = Math.PI;
+    cardGroup.add(backFace);
+
+    // 3D Metal Hardware: Circular Ring + Swivel + Gunmetal Crimp Clamp + Rivet
+    const chromeMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        metalness: 0.92,
+        roughness: 0.16
+    });
+    const gunmetalMat = new THREE.MeshStandardMaterial({
+        color: 0x64748b,
+        metalness: 0.84,
+        roughness: 0.26
+    });
+
+    const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.03, 14, 28), chromeMat);
+    ringMesh.position.set(0, cardH / 2 + 0.02, 0);
+    cardGroup.add(ringMesh);
+
+    const swivelMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.18, 16), chromeMat);
+    swivelMesh.position.set(0, cardH / 2 + 0.19, 0);
+    cardGroup.add(swivelMesh);
+
+    const clampMesh = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.16), gunmetalMat);
+    clampMesh.position.set(0, cardH / 2 + 0.41, 0);
+    cardGroup.add(clampMesh);
+
+    const rivetMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.18, 16), chromeMat);
+    rivetMesh.rotation.x = Math.PI / 2;
+    rivetMesh.position.set(0, cardH / 2 + 0.41, 0);
+    cardGroup.add(rivetMesh);
+
+    // Soft ambient drop shadow plane behind the card
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 128;
+    shadowCanvas.height = 128;
+    const sctx = shadowCanvas.getContext('2d');
+    const sgrad = sctx.createRadialGradient(64, 64, 12, 64, 64, 62);
+    sgrad.addColorStop(0, 'rgba(0, 0, 0, 0.34)');
+    sgrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    sctx.fillStyle = sgrad;
+    sctx.fillRect(0, 0, 128, 128);
+    const shadowTex = new THREE.CanvasTexture(shadowCanvas);
+    const shadowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.4, 4.6),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+    );
+    shadowPlane.position.set(0.18, -0.18, -0.45);
+    scene.add(shadowPlane);
+
+    // ------------------------------------------------------------------
+    // 4. TRUE 3D THICK FLEXIBLE STRAP GEOMETRY (FRONT + BACK + 2 EDGES)
+    // ------------------------------------------------------------------
+    const STRAP_SEGS = 32;
+    const STRAP_HALF_W = 0.22;
+    const STRAP_HALF_T = 0.022; // Physical ribbon thickness in 3D
+
+    // 4 vertices per ring (front-left, front-right, back-right, back-left)
+    const strapGeo = new THREE.BufferGeometry();
+    const strapVerts = new Float32Array((STRAP_SEGS + 1) * 4 * 3);
+    const strapUVs = new Float32Array((STRAP_SEGS + 1) * 4 * 2);
+    const strapIndices = [];
+
+    for (let i = 0; i <= STRAP_SEGS; i++) {
+        const v = i / STRAP_SEGS;
+        const base = i * 4;
+        // UV mapping so front & back display full strap texture
+        strapUVs[(base + 0) * 2 + 0] = 0;
+        strapUVs[(base + 0) * 2 + 1] = v;
+        strapUVs[(base + 1) * 2 + 0] = 1;
+        strapUVs[(base + 1) * 2 + 1] = v;
+        strapUVs[(base + 2) * 2 + 0] = 1;
+        strapUVs[(base + 2) * 2 + 1] = v;
+        strapUVs[(base + 3) * 2 + 0] = 0;
+        strapUVs[(base + 3) * 2 + 1] = v;
+
+        if (i < STRAP_SEGS) {
+            const next = (i + 1) * 4;
+            // Front face (0-1)
+            strapIndices.push(base + 0, base + 1, next + 0, base + 1, next + 1, next + 0);
+            // Right edge (1-2)
+            strapIndices.push(base + 1, base + 2, next + 1, base + 2, next + 2, next + 1);
+            // Back face (2-3)
+            strapIndices.push(base + 2, base + 3, next + 2, base + 3, next + 3, next + 2);
+            // Left edge (3-0)
+            strapIndices.push(base + 3, base + 0, next + 3, base + 0, next + 0, next + 3);
+        }
+    }
+
+    strapGeo.setAttribute('position', new THREE.BufferAttribute(strapVerts, 3));
+    strapGeo.setAttribute('uv', new THREE.BufferAttribute(strapUVs, 2));
+    strapGeo.setIndex(strapIndices);
+
+    const strapMat = new THREE.MeshStandardMaterial({
+        map: createStrapTexture(),
+        roughness: 0.82,
+        metalness: 0.05
+    });
+    const strapMesh = new THREE.Mesh(strapGeo, strapMat);
+    scene.add(strapMesh);
+
+    // ------------------------------------------------------------------
+    // 5. VERLET ROPE PHYSICS (~2.5x LONGER STRAP)
+    // ------------------------------------------------------------------
+    const NUM_NODES = 12;
+    const CONSTRAINT_ITERS = 12;
+    const ANCHOR = new THREE.Vector3(0, 4.65, 0);
+    const ROPE_LENGTH = 3.65; // ~2.5x longer strap from top anchor down to clamp
+    const SEG_LEN = ROPE_LENGTH / (NUM_NODES - 1);
+    const GRAVITY = -26.0;
     const DAMPING = 0.988;
-
-    let anchorX = 160;
-    const anchorY = 0;
-    let restRopeLen = 82;
-    let segLen = restRopeLen / (NUM_NODES - 1);
 
     const nodes = [];
     for (let i = 0; i < NUM_NODES; i++) {
+        const y = ANCHOR.y - i * SEG_LEN;
         nodes.push({
-            x: anchorX,
-            y: anchorY + i * segLen,
-            oldX: anchorX,
-            oldY: anchorY + i * segLen,
+            x: ANCHOR.x,
+            y,
+            z: 0,
+            oldX: ANCHOR.x,
+            oldY: y,
+            oldZ: 0,
             pinned: i === 0
         });
     }
 
-    // 3D Rotational State (Angular Momentum)
+    // Card 3D Rotational State (upright 0deg at equilibrium)
     let rotX = 0;
     let rotY = 0;
     let velRotY = 0;
@@ -209,158 +679,152 @@
     let velRotZ = 0;
     let flipTarget = 0;
 
-    // Drag State
+    // ------------------------------------------------------------------
+    // 6. POINTER INTERACTION (MOUSE & ANDROID TOUCHSCREEN)
+    // ------------------------------------------------------------------
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const dragHit = new THREE.Vector3();
+    const grabOffset = new THREE.Vector3();
+
     let isDragging = false;
     let activePointerId = null;
     let pointerDownClient = { x: 0, y: 0 };
-    let grabOffset = { x: 0, y: 0 };
-    let lastPointerClient = { x: 0, y: 0 };
+    let lastClient = { x: 0, y: 0 };
     let releaseVel = { x: 0, y: 0 };
 
-    function syncDimensions() {
-        const w = mount.clientWidth || 280;
-        const isMobile = window.innerWidth <= 992;
-        const newAnchorX = w / 2;
-        const dx = newAnchorX - anchorX;
-        anchorX = newAnchorX;
-        restRopeLen = isMobile ? 58 : 82;
-        segLen = restRopeLen / (NUM_NODES - 1);
-
-        for (let i = 0; i < NUM_NODES; i++) {
-            nodes[i].x += dx;
-            nodes[i].oldX += dx;
-        }
-        nodes[0].x = anchorX;
-        nodes[0].y = anchorY;
-        nodes[0].oldX = anchorX;
-        nodes[0].oldY = anchorY;
+    function setPointerNDC(clientX, clientY) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     }
 
-    syncDimensions();
-    const ro = new ResizeObserver(syncDimensions);
-    ro.observe(mount);
-
-    // ------------------------------------------------------------------
-    // POINTER EVENTS (TOUCHSCREEN ANDROID + DESKTOP MOUSE)
-    // ------------------------------------------------------------------
-    function toggleFlip() {
-        flipTarget = flipTarget === 0 ? 180 : 0;
+    function hitCard(clientX, clientY) {
+        setPointerNDC(clientX, clientY);
+        raycaster.setFromCamera(pointerNDC, camera);
+        return raycaster.intersectObjects([coreMesh, frontFace, backFace, clampMesh, ringMesh], false).length > 0;
     }
 
-    function getLocalPointer(clientX, clientY) {
-        const rect = mount.getBoundingClientRect();
-        return {
-            x: clientX - rect.left,
-            y: clientY - rect.top
-        };
-    }
-
-    assembly.addEventListener('pointerdown', (e) => {
-        if (isDragging) return;
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (isDragging || !hitCard(e.clientX, e.clientY)) return;
         isDragging = true;
         activePointerId = e.pointerId;
         pointerDownClient = { x: e.clientX, y: e.clientY };
-        lastPointerClient = { x: e.clientX, y: e.clientY };
+        lastClient = { x: e.clientX, y: e.clientY };
         releaseVel = { x: 0, y: 0 };
 
-        const local = getLocalPointer(e.clientX, e.clientY);
-        const tip = nodes[NUM_NODES - 1];
-        grabOffset = {
-            x: tip.x - local.x,
-            y: tip.y - local.y
-        };
+        renderer.domElement.setPointerCapture(e.pointerId);
+        renderer.domElement.classList.add('grabbing');
 
-        assembly.setPointerCapture(e.pointerId);
-        assembly.classList.add('is-dragging');
+        setPointerNDC(e.clientX, e.clientY);
+        raycaster.setFromCamera(pointerNDC, camera);
+        raycaster.ray.intersectPlane(dragPlane, dragHit);
+
+        const tip = nodes[NUM_NODES - 1];
+        grabOffset.set(tip.x - dragHit.x, tip.y - dragHit.y, 0);
     });
 
-    assembly.addEventListener('pointermove', (e) => {
-        if (!isDragging || e.pointerId !== activePointerId) return;
+    renderer.domElement.addEventListener('pointermove', (e) => {
+        if (isDragging && e.pointerId === activePointerId) {
+            const stepX = e.clientX - lastClient.x;
+            const stepY = e.clientY - lastClient.y;
+            lastClient = { x: e.clientX, y: e.clientY };
 
-        const stepX = e.clientX - lastPointerClient.x;
-        const stepY = e.clientY - lastPointerClient.y;
-        lastPointerClient = { x: e.clientX, y: e.clientY };
+            setPointerNDC(e.clientX, e.clientY);
+            raycaster.setFromCamera(pointerNDC, camera);
+            if (raycaster.ray.intersectPlane(dragPlane, dragHit)) {
+                let tx = dragHit.x + grabOffset.x;
+                let ty = dragHit.y + grabOffset.y;
 
-        const local = getLocalPointer(e.clientX, e.clientY);
-        let targetX = local.x + grabOffset.x;
-        let targetY = local.y + grabOffset.y;
+                // Natural radial stretch limit so strap stays connected
+                const rx = tx - ANCHOR.x;
+                const ry = ty - ANCHOR.y;
+                const maxStretch = ROPE_LENGTH * 1.38;
+                const dist = Math.hypot(rx, ry);
+                if (dist > maxStretch) {
+                    const s = maxStretch / dist;
+                    tx = ANCHOR.x + rx * s;
+                    ty = ANCHOR.y + ry * s;
+                }
+                ty = Math.min(ANCHOR.y - 0.8, ty);
 
-        // Reasonable drag bounds: left, right, down, and up without detaching or covering navbar
-        const maxSide = Math.min(260, Math.max(110, window.innerWidth * 0.34));
-        const maxStretch = restRopeLen * 2.15;
-        const minTopY = 22;
+                const tip = nodes[NUM_NODES - 1];
+                releaseVel.x = releaseVel.x * 0.45 + (tx - tip.x) * 0.55;
+                releaseVel.y = releaseVel.y * 0.45 + (ty - tip.y) * 0.55;
 
-        targetX = Math.max(anchorX - maxSide, Math.min(anchorX + maxSide, targetX));
-        targetY = Math.max(minTopY, Math.min(anchorY + maxStretch, targetY));
+                tip.oldX = tip.x;
+                tip.oldY = tip.y;
+                tip.x = tx;
+                tip.y = ty;
+            }
 
-        // Clamp radial distance so rope stretches elastically within realistic limit
-        const rx = targetX - anchorX;
-        const ry = targetY - anchorY;
-        const dist = Math.hypot(rx, ry);
-        if (dist > maxStretch) {
-            const scale = maxStretch / dist;
-            targetX = anchorX + rx * scale;
-            targetY = anchorY + ry * scale;
+            velRotY += stepX * 0.0032;
+            velRotZ -= stepX * 0.0012;
+            return;
         }
 
-        const tip = nodes[NUM_NODES - 1];
-        releaseVel.x = releaseVel.x * 0.45 + stepX * 0.55;
-        releaseVel.y = releaseVel.y * 0.45 + stepY * 0.55;
-
-        // Zero-lag direct tracking of tip particle
-        tip.oldX = tip.x;
-        tip.oldY = tip.y;
-        tip.x = targetX;
-        tip.y = targetY;
-
-        // Couple horizontal drag speed to 3D yaw & roll
-        velRotY += stepX * 0.48;
-        velRotZ -= stepX * 0.14;
+        renderer.domElement.classList.toggle('can-grab', hitCard(e.clientX, e.clientY));
     });
 
-    function handlePointerRelease(e) {
+    function releaseDrag(e) {
         if (!isDragging || e.pointerId !== activePointerId) return;
         isDragging = false;
-
+        renderer.domElement.classList.remove('grabbing');
         try {
-            assembly.releasePointerCapture(e.pointerId);
+            renderer.domElement.releasePointerCapture(e.pointerId);
         } catch {
-            // Pointer capture already released
+            // Ignore
         }
         activePointerId = null;
-        assembly.classList.remove('is-dragging');
 
-        // Inject release momentum into the tip Verlet particle
+        // Inject release momentum into tip Verlet particle
         const tip = nodes[NUM_NODES - 1];
-        const clampedVx = Math.max(-28, Math.min(28, releaseVel.x * 1.15));
-        const clampedVy = Math.max(-24, Math.min(24, releaseVel.y * 1.15));
-        tip.oldX = tip.x - clampedVx;
-        tip.oldY = tip.y - clampedVy;
+        const cvx = THREE.MathUtils.clamp(releaseVel.x * 1.15, -0.45, 0.45);
+        const cvy = THREE.MathUtils.clamp(releaseVel.y * 1.15, -0.4, 0.4);
+        tip.oldX = tip.x - cvx;
+        tip.oldY = tip.y - cvy;
 
-        // Quick tap without dragging flips the ID card 180°
-        const dragDist = Math.hypot(e.clientX - pointerDownClient.x, e.clientY - pointerDownClient.y);
-        if (dragDist < 6) {
-            toggleFlip();
+        // Quick tap flips 180° to back side
+        const dist = Math.hypot(e.clientX - pointerDownClient.x, e.clientY - pointerDownClient.y);
+        if (dist < 6) {
+            flipTarget = flipTarget === 0 ? Math.PI : 0;
         }
     }
 
-    assembly.addEventListener('pointerup', handlePointerRelease);
-    assembly.addEventListener('pointercancel', handlePointerRelease);
-
-    card3d.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggleFlip();
-        }
-    });
+    renderer.domElement.addEventListener('pointerup', releaseDrag);
+    renderer.domElement.addEventListener('pointercancel', releaseDrag);
 
     // ------------------------------------------------------------------
-    // VERLET INTEGRATION + SPRING CONSTRAINT SOLVER
+    // 7. RESPONSIVE RESIZE
     // ------------------------------------------------------------------
-    function stepVerlet(dt, elapsedSec) {
+    function resize() {
+        const w = mount.clientWidth;
+        const h = mount.clientHeight;
+        if (!w || !h) return;
+        const aspect = w / h;
+        camera.aspect = aspect;
+        camera.position.z = aspect < 0.72 ? 15.2 : 13.8;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+    }
+
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(mount);
+
+    // ------------------------------------------------------------------
+    // 8. VERLET STEP + 3D THICK STRAP GEOMETRY UPDATE
+    // ------------------------------------------------------------------
+    const curvePts = Array.from({ length: NUM_NODES }, () => new THREE.Vector3());
+    const tangent = new THREE.Vector3();
+    const side = new THREE.Vector3();
+    const normal = new THREE.Vector3();
+    const forward = new THREE.Vector3(0, 0, 1);
+
+    function stepVerlet(dt, elapsed) {
         const dtSq = dt * dt;
 
-        // 1. Integrate positions
         for (let i = 1; i < NUM_NODES; i++) {
             const n = nodes[i];
             if (isDragging && i === NUM_NODES - 1) continue;
@@ -371,20 +835,18 @@
             n.oldX = n.x;
             n.oldY = n.y;
 
-            // Very subtle air-current idle motion only when near equilibrium
             let idleAx = 0;
             if (!prefersReducedMotion && !isDragging && i === NUM_NODES - 1) {
-                idleAx = Math.sin(elapsedSec * 1.15) * 18;
+                idleAx = Math.sin(elapsed * 1.1) * 0.32;
             }
 
             n.x += vx + idleAx * dtSq;
             n.y += vy + GRAVITY * dtSq;
         }
 
-        // 2. Relax distance constraints (keeps strap taut & connected)
         for (let iter = 0; iter < CONSTRAINT_ITERS; iter++) {
-            nodes[0].x = anchorX;
-            nodes[0].y = anchorY;
+            nodes[0].x = ANCHOR.x;
+            nodes[0].y = ANCHOR.y;
 
             for (let i = 0; i < NUM_NODES - 1; i++) {
                 const a = nodes[i];
@@ -392,9 +854,7 @@
                 const dx = b.x - a.x;
                 const dy = b.y - a.y;
                 const dist = Math.hypot(dx, dy) || 0.0001;
-
-                // Allow slight elastic stretch when user pulls strongly
-                const targetLen = isDragging ? segLen * 1.12 : segLen;
+                const targetLen = isDragging ? SEG_LEN * 1.08 : SEG_LEN;
                 const diff = (dist - targetLen) / dist;
 
                 const aFixed = a.pinned;
@@ -418,93 +878,110 @@
         }
     }
 
-    // Build smooth quadratic spline through all Verlet rope particles
-    function buildSmoothPath(pts, offsetX, offsetY) {
-        let d = `M ${(pts[0].x + offsetX).toFixed(1)} ${(pts[0].y + offsetY).toFixed(1)}`;
-        for (let i = 1; i < pts.length - 1; i++) {
-            const xc = (pts[i].x + pts[i + 1].x) * 0.5 + offsetX;
-            const yc = (pts[i].y + pts[i + 1].y) * 0.5 + offsetY;
-            d += ` Q ${(pts[i].x + offsetX).toFixed(1)} ${(pts[i].y + offsetY).toFixed(1)} ${xc.toFixed(1)} ${yc.toFixed(1)}`;
+    function updateStrapMesh() {
+        for (let i = 0; i < NUM_NODES; i++) {
+            curvePts[i].set(nodes[i].x, nodes[i].y, nodes[i].z);
         }
-        const last = pts[pts.length - 1];
-        d += ` L ${(last.x + offsetX).toFixed(1)} ${(last.y + offsetY).toFixed(1)}`;
-        return d;
-    }
+        const curve = new THREE.CatmullRomCurve3(curvePts);
+        const posAttr = strapGeo.attributes.position;
 
-    function renderFrame(dt) {
-        const tip = nodes[NUM_NODES - 1];
-        const prev = nodes[NUM_NODES - 2];
+        for (let i = 0; i <= STRAP_SEGS; i++) {
+            const t = i / STRAP_SEGS;
+            const pt = curve.getPoint(t);
+            curve.getTangent(t, tangent);
 
-        // 1. Update SVG rope curve directly from Verlet particles
-        const dMain = buildSmoothPath(nodes, 0, 0);
-        const dShadow = buildSmoothPath(nodes, 5, 5);
-        ropeShadow.setAttribute('d', dShadow);
-        ropePiping.setAttribute('d', dMain);
-        ropeCore.setAttribute('d', dMain);
-        ropeWeave.setAttribute('d', dMain);
-        verletStrapPath.setAttribute('d', dMain);
+            side.crossVectors(tangent, forward).normalize();
+            normal.crossVectors(side, tangent).normalize();
 
-        // 2. Compute card roll (rotZ) from last rope segment angle (0deg when hanging straight down)
-        const segAngleDeg = Math.atan2(tip.x - prev.x, Math.max(4, tip.y - prev.y)) * (180 / Math.PI);
-        const targetRotZ = Math.max(-32, Math.min(32, -segAngleDeg * 0.72));
-        const tipVx = tip.x - tip.oldX;
-        const tipVy = tip.y - tip.oldY;
+            // Natural 3D twist propagating down the ribbon toward the card
+            const twist = rotY * t * 0.55;
+            const cosT = Math.cos(twist);
+            const sinT = Math.sin(twist);
 
-        if (!isDragging) {
-            velRotZ += (targetRotZ - rotZ) * 28 * dt;
-            velRotZ *= Math.pow(0.02, dt);
-            rotZ += velRotZ * dt * 2.2;
+            const sx = (side.x * cosT + normal.x * sinT) * STRAP_HALF_W;
+            const sy = (side.y * cosT + normal.y * sinT) * STRAP_HALF_W;
+            const sz = (side.z * cosT + normal.z * sinT) * STRAP_HALF_W;
 
-            // Angular spring back toward upright flipTarget (0 or 180)
-            velRotY += (flipTarget - rotY) * 22 * dt;
-            velRotY *= Math.pow(0.018, dt);
-        } else {
-            rotZ += (targetRotZ - rotZ) * Math.min(1, 14 * dt);
-            velRotY *= Math.pow(0.08, dt);
+            const nx = (-side.x * sinT + normal.x * cosT) * STRAP_HALF_T;
+            const ny = (-side.y * sinT + normal.y * cosT) * STRAP_HALF_T;
+            const nz = (-side.z * sinT + normal.z * cosT) * STRAP_HALF_T;
+
+            const base = i * 4;
+            // 0: front-left, 1: front-right, 2: back-right, 3: back-left
+            posAttr.setXYZ(base + 0, pt.x - sx + nx, pt.y - sy + ny, pt.z - sz + nz);
+            posAttr.setXYZ(base + 1, pt.x + sx + nx, pt.y + sy + ny, pt.z + sz + nz);
+            posAttr.setXYZ(base + 2, pt.x + sx - nx, pt.y + sy - ny, pt.z + sz - nz);
+            posAttr.setXYZ(base + 3, pt.x - sx - nx, pt.y - sy - ny, pt.z - sz - nz);
         }
 
-        rotY += velRotY * dt * 3.1;
-
-        // Subtle pitch from vertical velocity
-        const targetRotX = Math.max(-14, Math.min(14, -tipVy * 0.85));
-        rotX += (targetRotX - rotX) * Math.min(1, 10 * dt);
-
-        // 3. Position hardware + card assembly exactly at tip Verlet node (never detaches)
-        assembly.style.transform = `translate3d(${(tip.x - anchorX).toFixed(2)}px, ${tip.y.toFixed(2)}px, 0) rotateZ(${rotZ.toFixed(2)}deg)`;
-        card3d.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-
-        // 4. Dynamic realistic glossy glare reflection
-        const glarePos = 48 + ((rotY % 180) * 0.5) + rotZ * 1.4 + tipVx * 0.6;
-        const glareBg = `linear-gradient(${122 + rotZ * 1.4}deg, transparent ${glarePos - 28}%, rgba(255,255,255,0.34) ${glarePos}%, transparent ${glarePos + 28}%)`;
-        if (glareFront) glareFront.style.background = glareBg;
-        if (glareBack) glareBack.style.background = glareBg;
+        posAttr.needsUpdate = true;
+        strapGeo.computeVertexNormals();
     }
 
     // ------------------------------------------------------------------
-    // ANIMATION LOOP WITH TAB VISIBILITY OPTIMIZATION
+    // 9. ANIMATION LOOP (PAUSES WHEN TAB HIDDEN)
     // ------------------------------------------------------------------
     let rafId = null;
     let lastTime = performance.now();
     let elapsed = 0;
 
-    function loop(now) {
+    function animate(now) {
         if (document.hidden) {
             rafId = null;
             return;
         }
-        rafId = requestAnimationFrame(loop);
+        rafId = requestAnimationFrame(animate);
         const dt = Math.min((now - lastTime) / 1000, 0.028);
         lastTime = now;
         elapsed += dt;
 
         stepVerlet(dt, elapsed);
-        renderFrame(dt);
+
+        const tip = nodes[NUM_NODES - 1];
+        const prev = nodes[NUM_NODES - 2];
+
+        // Card roll aligned with bottom Verlet rope tangent (0rad upright at rest)
+        const segAngle = Math.atan2(tip.x - prev.x, Math.max(0.05, prev.y - tip.y));
+        const targetRotZ = THREE.MathUtils.clamp(segAngle * 0.78, -0.52, 0.52);
+
+        if (!isDragging) {
+            velRotZ += (targetRotZ - rotZ) * 24 * dt;
+            velRotZ *= Math.pow(0.025, dt);
+            rotZ += velRotZ * dt * 2.1;
+
+            velRotY += (flipTarget - rotY) * 16 * dt;
+            velRotY *= Math.pow(0.04, dt);
+        } else {
+            rotZ = THREE.MathUtils.lerp(rotZ, targetRotZ, Math.min(1, 14 * dt));
+            velRotY *= Math.pow(0.12, dt);
+        }
+
+        rotY += velRotY;
+
+        const tipVy = tip.y - tip.oldY;
+        const targetRotX = THREE.MathUtils.clamp(tipVy * 2.2, -0.26, 0.26);
+        rotX = THREE.MathUtils.lerp(rotX, targetRotX, Math.min(1, 10 * dt));
+
+        // Attach card hardware top clamp directly to tip Verlet node
+        const clampOffsetY = cardH / 2 + 0.52;
+        const cardCenterX = tip.x + Math.sin(rotZ) * clampOffsetY;
+        const cardCenterY = tip.y - Math.cos(rotZ) * clampOffsetY;
+
+        cardGroup.position.set(cardCenterX, cardCenterY, 0);
+        cardGroup.rotation.set(rotX, rotY, rotZ);
+
+        // Keep soft drop shadow following behind card
+        shadowPlane.position.set(cardCenterX + 0.2, cardCenterY - 0.16, -0.55);
+        shadowPlane.rotation.z = rotZ;
+
+        updateStrapMesh();
+        renderer.render(scene, camera);
     }
 
     function startLoop() {
         if (rafId !== null) return;
         lastTime = performance.now();
-        rafId = requestAnimationFrame(loop);
+        rafId = requestAnimationFrame(animate);
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -518,8 +995,5 @@
         }
     });
 
-    if (prefersReducedMotion) {
-        renderFrame(0.016);
-    }
     startLoop();
 })();
