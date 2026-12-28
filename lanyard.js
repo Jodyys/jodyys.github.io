@@ -33,7 +33,7 @@ import * as THREE from './vendor/three.module.min.js';
     const camera = new THREE.PerspectiveCamera(FOV, 1, 1.0, 120);
     camera.position.set(0, 0, 16);
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NoToneMapping;
     const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 16);
