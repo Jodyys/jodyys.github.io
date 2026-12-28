@@ -29,8 +29,9 @@ import * as THREE from './vendor/three.module.min.js';
     }
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
-    camera.position.set(0, -0.35, 13.8);
+    const FOV = 24;
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
+    camera.position.set(0, 0, 16);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -1134,19 +1135,39 @@ import * as THREE from './vendor/three.module.min.js';
     renderer.domElement.addEventListener('lostpointercapture', releaseGrab);
 
     // ------------------------------------------------------------------
-    // 7. RESPONSIVE RESIZE
+    // 7. RESPONSIVE RESIZE (EXACT NELSON FRUSTUM & CARD/STRAP PROPORTIONS)
     // ------------------------------------------------------------------
+    let hasFramed = false;
+
     function resize() {
         const w = mount.clientWidth;
         const h = mount.clientHeight;
         if (!w || !h) return;
         const aspect = w / h;
-        const isMobileView = window.innerWidth <= 992;
+
+        // Exact Nelson sizing: card takes 62% of viewport height (and max 72% width)
+        let frustumH = cardH / 0.62;
+        const minW = cardW / 0.72;
+        if (frustumH * aspect < minW) frustumH = minW / aspect;
+
         camera.aspect = aspect;
-        camera.position.y = isMobileView ? -0.45 : -0.35;
-        camera.position.z = isMobileView ? 15.8 : (aspect < 0.72 ? 15.0 : 14.0);
+        camera.position.set(0, 0, frustumH / 2 / Math.tan((FOV * Math.PI) / 360));
+        camera.lookAt(0, 0, 0);
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
+
+        // Exact Nelson anchor & strap rest length
+        const topY = frustumH / 2 + 0.05;
+        const restY = frustumH / 2 - frustumH * lerp(0.12, 0.42, 0.59) + (HANG_Y - cardH / 2);
+        sim.anchor.set(0, topY, 0);
+        sim.rest = Math.max(0.25, (topY - restY) / NODES);
+        sim.nodes[0].copy(sim.anchor);
+        sim.previous[0].copy(sim.anchor);
+
+        if (!hasFramed) {
+            hasFramed = true;
+            resetSim(!prefersReducedMotion);
+        }
     }
 
     resize();
