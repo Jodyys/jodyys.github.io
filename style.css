@@ -2503,3 +2503,389 @@ input:focus-visible {
         transform: none;
     }
 }
+
+/* ==========================================================================
+   UPRIGHT HANGING LANYARD & 3D ID CARD COMPONENT (ONLY)
+   ========================================================================== */
+.poster-body-with-lanyard {
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.78fr);
+    gap: 28px;
+    padding: 0 34px 32px;
+    align-items: stretch;
+}
+
+.poster-body-with-lanyard .typo-column {
+    padding-top: 32px;
+    gap: 20px;
+}
+
+.mac-terminal-compact {
+    min-height: 190px;
+}
+
+.mac-terminal-compact .mac-term-body {
+    padding: 14px 18px;
+    font-size: 0.82rem;
+    line-height: 1.55;
+}
+
+.lanyard-column {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    position: relative;
+}
+
+.lanyard-mount {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    perspective: 1100px;
+    overflow: visible;
+}
+
+/* Single connected swinging object: strap + metal clip + circular hook + upright card */
+.lanyard-pendulum {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform-origin: top center;
+    transform: rotate(0deg);
+    animation: lanyard-gentle-swing 5.5s ease-in-out infinite;
+    will-change: transform;
+}
+
+.lanyard-pendulum:hover {
+    animation-play-state: paused;
+}
+
+@keyframes lanyard-gentle-swing {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(1.6deg); }
+    75% { transform: rotate(-1.6deg); }
+}
+
+/* Vertical Black Lanyard Strap with Orange Accent */
+.lanyard-strap {
+    width: 28px;
+    height: 78px;
+    background: #181A1E;
+    border-left: 3px solid #EA580C;
+    border-right: 3px solid #EA580C;
+    box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+}
+
+.lanyard-strap-text {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-family: var(--font-mono);
+    font-size: 0.46rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #F3F3EF;
+    white-space: nowrap;
+}
+
+/* Physically Connected Metal Badge Clip & Circular Hook */
+.lanyard-hardware {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: -2px;
+    margin-bottom: -14px;
+    position: relative;
+    z-index: 4;
+}
+
+.lanyard-clamp {
+    width: 44px;
+    height: 22px;
+    background: linear-gradient(180deg, #E2E8F0 0%, #94A3B8 52%, #475569 100%);
+    border: 2px solid #141413;
+    border-radius: 3px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    display: grid;
+    place-items: center;
+}
+
+.clamp-rivet {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #FFFFFF, #64748B);
+    border: 1px solid #334155;
+}
+
+.lanyard-swivel {
+    width: 12px;
+    height: 8px;
+    background: linear-gradient(90deg, #64748B, #F1F5F9, #64748B);
+    border-left: 1.5px solid #141413;
+    border-right: 1.5px solid #141413;
+}
+
+.lanyard-hook-ring {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3.5px solid #E2E8F0;
+    box-shadow: 0 0 0 1.5px #141413, inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+    margin-top: -3px;
+}
+
+/* Perfectly Upright 3D Extruded ID Card (rotate 0deg) */
+.lanyard-card-3d {
+    position: relative;
+    width: 238px;
+    height: 356px;
+    transform-style: preserve-3d;
+    transform: rotate(0deg);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+    z-index: 3;
+}
+
+.lanyard-card-3d.is-flipped {
+    transform: rotateY(180deg);
+}
+
+.lanyard-thickness {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: #1B1E23;
+    border: 2px solid #141413;
+    pointer-events: none;
+}
+
+.lanyard-thickness.layer-1 { transform: translateZ(-2px); }
+.lanyard-thickness.layer-2 { transform: translateZ(0px); }
+.lanyard-thickness.layer-3 { transform: translateZ(2px); }
+
+.lanyard-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: #F6F5F0;
+    color: #141413;
+    border: 2.5px solid #141413;
+    border-radius: 14px;
+    box-shadow: 0 20px 38px rgba(0, 0, 0, 0.28), 0 4px 12px rgba(0, 0, 0, 0.16);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-heading);
+    transform: translateZ(4px);
+}
+
+.lanyard-back {
+    transform: rotateY(180deg) translateZ(4px);
+}
+
+.lanyard-glare {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.32) 0%, transparent 42%, rgba(0, 0, 0, 0.05) 100%);
+    pointer-events: none;
+    z-index: 10;
+}
+
+.id-slot {
+    width: 42px;
+    height: 10px;
+    background: #141413;
+    border-radius: 999px;
+    margin: 10px auto 6px;
+    flex-shrink: 0;
+}
+
+.id-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 12px 4px;
+    gap: 6px;
+}
+
+.id-role-tag {
+    background: #EA580C;
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 0.56rem;
+    font-weight: 700;
+    padding: 2px 6px;
+}
+
+.id-org-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-family: var(--font-mono);
+    line-height: 1.2;
+}
+
+.id-org-name { font-size: 0.52rem; font-weight: 700; color: #141413; }
+.id-org-sub { font-size: 0.48rem; font-weight: 700; color: #15803D; }
+
+.id-big-title {
+    position: relative;
+    padding: 0 12px 4px;
+    font-size: 1.8rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: #141413;
+}
+
+.id-stamp {
+    position: absolute;
+    left: 68px;
+    top: -3px;
+    transform: rotate(-8deg);
+    background: #F6F5F0;
+    color: #EA580C;
+    border: 1.5px solid #EA580C;
+    font-family: var(--font-mono);
+    font-size: 0.45rem;
+    font-weight: 700;
+    padding: 1px 4px;
+}
+
+.id-center-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 18px;
+    gap: 6px;
+    padding: 4px 10px 8px 12px;
+    min-height: 0;
+}
+
+.id-avatar-frame {
+    position: relative;
+    background: #0D1117;
+    border: 2px solid #EA580C;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+}
+
+.id-avatar-code {
+    position: absolute;
+    inset: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.46rem;
+    line-height: 1.5;
+    color: rgba(234, 88, 12, 0.24);
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.id-monogram-badge {
+    position: relative;
+    z-index: 1;
+    margin: auto;
+    width: 86px;
+    height: 86px;
+    border-radius: 50%;
+    background: #15171A;
+    border: 2.5px solid #22D3EE;
+    box-shadow: 0 0 0 2px #22C55E inset;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.id-monogram-main { font-family: var(--font-mono); font-size: 1.18rem; font-weight: 700; color: #22C55E; line-height: 1; }
+.id-monogram-sub { font-family: var(--font-mono); font-size: 0.43rem; color: #9499A3; margin-top: 4px; }
+
+.id-nameplate {
+    position: relative;
+    z-index: 1;
+    background: #FFFFFF;
+    color: #141413;
+    border-left: 5px solid #EA580C;
+    padding: 4px 7px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.id-vertical-rail {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 0.48rem;
+    font-weight: 700;
+    color: #141413;
+    letter-spacing: 0.05em;
+}
+
+.id-footer {
+    background: #181A1E;
+    border-top: 3px solid #EA580C;
+    padding: 8px 12px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.id-footer-title { font-size: 0.94rem; font-weight: 700; color: #FFFFFF; line-height: 1.05; }
+.id-footer-status { font-family: var(--font-mono); font-size: 0.45rem; font-weight: 700; color: #22C55E; margin-top: 2px; }
+.id-footer-url { font-family: var(--font-mono); font-size: 0.44rem; color: #9CA3AF; margin-top: 2px; }
+
+.id-barcode { display: flex; align-items: stretch; gap: 2px; height: 28px; }
+.id-barcode span { width: 2px; background: #F6F5F0; }
+.id-barcode span:nth-child(odd) { width: 3px; }
+
+.id-back-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 2px 12px 6px; }
+.id-back-title { font-size: 0.8rem; font-weight: 700; color: #141413; }
+.id-hazard-bar { height: 7px; width: 96px; margin-top: 3px; background: repeating-linear-gradient(-45deg, #EA580C, #EA580C 6px, #F6F5F0 6px, #F6F5F0 11px); }
+
+.id-back-body { flex: 1; display: grid; grid-template-columns: 1fr 22px; gap: 6px; padding: 4px 12px 8px; min-height: 0; }
+.id-qr-panel { background: #14161A; border-left: 5px solid #EA580C; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.id-qr-label { font-family: var(--font-mono); font-size: 0.46rem; font-weight: 700; color: #22D3EE; }
+.id-qr-box { background: #FFFFFF; padding: 5px; border-radius: 5px; line-height: 0; }
+.id-back-contacts { font-family: var(--font-mono); font-size: 0.48rem; line-height: 1.45; color: #E5E7EB; }
+.id-back-contacts .green { color: #22C55E; }
+.id-back-contacts .muted { color: #9CA3AF; }
+.id-back-rail { background: #EA580C; color: #FFFFFF; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-family: var(--font-mono); font-size: 0.46rem; font-weight: 700; letter-spacing: 0.05em; padding: 4px 0; }
+.id-footer-back { border-top-color: #22C55E; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.id-footer-name { font-size: 0.74rem; font-weight: 700; color: #FFFFFF; }
+
+@media (max-width: 992px) {
+    .poster-body-with-lanyard {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 0 18px 24px;
+    }
+
+    .lanyard-column {
+        order: -1;
+        padding-bottom: 8px;
+    }
+
+    .poster-body-with-lanyard .typo-column {
+        padding-top: 8px;
+    }
+
+    .lanyard-strap {
+        height: 54px;
+    }
+
+    .lanyard-card-3d {
+        width: 218px;
+        height: 326px;
+    }
+}

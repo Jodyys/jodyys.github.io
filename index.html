@@ -96,11 +96,30 @@
                 <span class="poster-badge-right">LOC: BEKASI, ID</span>
             </div>
 
-            <!-- CLEAN 2-COLUMN BODY -->
-            <div class="poster-body">
-                <!-- LEFT: SLEEK MAC TERMINAL + STATUS WIDGET -->
-                <div class="widget-column">
-                    <div class="mac-terminal">
+            <!-- CLEAN HERO BODY WITH UPRIGHT HANGING LANYARD ID CARD -->
+            <div class="poster-body poster-body-with-lanyard">
+                <!-- LEFT: EXISTING TYPOGRAPHY + MAC TERMINAL -->
+                <div class="typo-column">
+                    <div>
+                        <div class="typo-tags">
+                            <span class="typo-tag">DEVOPS ENGINEER</span>
+                            <span class="typo-tag alt">CLOUD ENGINEER</span>
+                        </div>
+
+                        <div class="typo-headline">
+                            <h1>
+                                <span class="headline-line" data-i18n="hero_h1_1">ENGINEERING &amp;</span>
+                                <span class="headline-line"><span class="highlight-box" data-i18n="hero_h1_2">AUTOMATING</span></span>
+                                <span class="headline-line" data-i18n="hero_h1_3">CLOUD INFRASTRUCTURE.</span>
+                            </h1>
+                        </div>
+
+                        <div class="typo-desc">
+                            <p data-i18n-html="hero_desc">Hi, I'm <strong>Devin Jodiyudanto</strong> — building reliable cloud infrastructure, automating CI/CD deployments, and keeping production running smoothly.</p>
+                        </div>
+                    </div>
+
+                    <div class="mac-terminal mac-terminal-compact">
                         <div class="mac-term-header">
                             <div class="mac-term-dots">
                                 <span class="mac-term-dot mac-dot-r"></span>
@@ -111,44 +130,11 @@
                         </div>
                         <div class="mac-term-body" id="terminalLogs"></div>
                     </div>
-
-                    <div class="status-widget">
-                        <svg class="k8s-ornament-wheel status-k8s-watermark" viewBox="0 0 100 100" aria-hidden="true">
-                            <polygon points="50,6 84.4,22.6 92.9,59.8 69.1,89.6 30.9,89.6 7.1,59.8 15.6,22.6" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" />
-                            <circle cx="50" cy="50" r="23" fill="none" stroke="currentColor" stroke-width="4.5" />
-                            <circle cx="50" cy="50" r="8" fill="currentColor" />
-                            <line x1="50" y1="50" x2="50" y2="16" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="76.6" y2="28.8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="83.1" y2="57.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="64.8" y2="80.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="35.2" y2="80.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="16.9" y2="57.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="23.4" y2="28.8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                        </svg>
-                        <div class="status-widget-top">CURRENT_NODE // PRODUCTION</div>
-                        <div class="status-widget-main"><i class="devicon-kubernetes-plain"></i> PT LINK NET TBK</div>
-                        <div class="status-widget-sub">CLUSTERS: GKE &bull; EKS &bull; TKE</div>
-                    </div>
                 </div>
 
-                <!-- RIGHT: CLEAN TYPOGRAPHY -->
-                <div class="typo-column">
-                    <div class="typo-tags">
-                        <span class="typo-tag">DEVOPS ENGINEER</span>
-                        <span class="typo-tag alt">CLOUD ENGINEER</span>
-                    </div>
-
-                    <div class="typo-headline">
-                        <h1>
-                            <span class="headline-line" data-i18n="hero_h1_1">ENGINEERING &amp;</span>
-                            <span class="headline-line"><span class="highlight-box" data-i18n="hero_h1_2">AUTOMATING</span></span>
-                            <span class="headline-line" data-i18n="hero_h1_3">CLOUD INFRASTRUCTURE.</span>
-                        </h1>
-                    </div>
-
-                    <div class="typo-desc">
-                        <p data-i18n-html="hero_desc">Hi, I'm <strong>Devin Jodiyudanto</strong> — building reliable cloud infrastructure, automating CI/CD deployments, and keeping production running smoothly.</p>
-                    </div>
+                <!-- RIGHT: UPRIGHT HANGING LANYARD & ID CARD -->
+                <div class="lanyard-column" aria-label="Interactive 3D Developer ID Card">
+                    <div class="lanyard-mount" id="lanyardMount"></div>
                 </div>
             </div>
 
@@ -823,6 +809,7 @@
     </div>
 
     <script src="script.js?v=20261224-3"></script>
+    <script src="lanyard.js?v=20261228-6"></script>
 </body>
 
 </html>
