@@ -654,15 +654,15 @@ import * as THREE from './vendor/three.module.min.js';
     const ANCHOR = new THREE.Vector3(0, 4.65, 0);
     const ROPE_LENGTH = 3.65;
     const SEG_LEN = ROPE_LENGTH / (NUM_NODES - 1);
-    const GRAVITY = -28.0;
-    const DAMPING = 0.984; // Silky, weighted pendulum decay like nelkuadjo.vercel.app
+    const GRAVITY = -30.0;
+    const DAMPING = 0.986; // Lively, weighted pendulum decay like nelkuadjo.vercel.app
 
     const nodes = [];
     for (let i = 0; i < NUM_NODES; i++) {
         const t = i / (NUM_NODES - 1);
-        // Natural drop-in swing on load (starts slightly offset right & raised)
-        const initX = prefersReducedMotion ? ANCHOR.x : ANCHOR.x + t * 0.72;
-        const initY = prefersReducedMotion ? ANCHOR.y - i * SEG_LEN : ANCHOR.y - i * SEG_LEN * 0.92;
+        // Natural drop-in swing on load (starts offset right & raised)
+        const initX = prefersReducedMotion ? ANCHOR.x : ANCHOR.x + t * 0.95;
+        const initY = prefersReducedMotion ? ANCHOR.y - i * SEG_LEN : ANCHOR.y - i * SEG_LEN * 0.88;
         nodes.push({
             x: initX,
             y: initY,
@@ -674,19 +674,18 @@ import * as THREE from './vendor/three.module.min.js';
         });
     }
 
-    // Smooth 3D Rotational State (weighted inertia, always settles upright facing user)
-    const MAX_ROT_X = 0.28;
-    const MAX_ROT_Y = 0.65; // Natural 3D yaw twist when dragged/flicked, without wild 360° spin
-    const MAX_ROT_Z = 0.42;
+    // 3D Rotational State: free 360° Y-spin on swivel (shows back QR/barcode), bounded X/Z tilt
+    const MAX_ROT_X = 0.36;
+    const MAX_ROT_Z = 0.68;
 
     let rotX = 0;
-    let rotY = prefersReducedMotion ? 0 : -0.28;
-    let velRotY = 0;
-    let rotZ = prefersReducedMotion ? 0 : 0.14;
+    let rotY = prefersReducedMotion ? 0 : -Math.PI * 0.45; // Initial drop-in twist
+    let velRotY = prefersReducedMotion ? 0 : 0.14;
+    let rotZ = prefersReducedMotion ? 0 : 0.2;
     let velRotZ = 0;
 
     // ------------------------------------------------------------------
-    // 6. POINTER INTERACTION (RESPONSIVE WEIGHTED DRAG + RELEASE MOMENTUM)
+    // 6. POINTER INTERACTION (ELASTIC PULL-AND-FLING + 360° SPIN)
     // ------------------------------------------------------------------
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
@@ -697,6 +696,8 @@ import * as THREE from './vendor/three.module.min.js';
 
     let isDragging = false;
     let activePointerId = null;
+    let pointerDownPos = { x: 0, y: 0 };
+    let totalDragDist = 0;
     let lastClient = { x: 0, y: 0 };
     let releaseVel = { x: 0, y: 0 };
 
@@ -716,6 +717,8 @@ import * as THREE from './vendor/three.module.min.js';
         if (isDragging || !hitCard(e.clientX, e.clientY)) return;
         isDragging = true;
         activePointerId = e.pointerId;
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+        totalDragDist = 0;
         lastClient = { x: e.clientX, y: e.clientY };
         releaseVel = { x: 0, y: 0 };
 
@@ -734,6 +737,8 @@ import * as THREE from './vendor/three.module.min.js';
     renderer.domElement.addEventListener('pointermove', (e) => {
         if (isDragging && e.pointerId === activePointerId) {
             const stepX = e.clientX - lastClient.x;
+            const stepY = e.clientY - lastClient.y;
+            totalDragDist += Math.hypot(stepX, stepY);
             lastClient = { x: e.clientX, y: e.clientY };
 
             setPointerNDC(e.clientX, e.clientY);
@@ -742,23 +747,23 @@ import * as THREE from './vendor/three.module.min.js';
                 let tx = dragHit.x + grabOffset.x;
                 let ty = dragHit.y + grabOffset.y;
 
-                // Keep strap within realistic physical arc
+                // Allow elastic stretch up to 1.55x rope length so it can be pulled & flung ("mental")
                 const rx = tx - ANCHOR.x;
                 const ry = ty - ANCHOR.y;
-                const maxRadius = ROPE_LENGTH * 1.03;
+                const maxRadius = ROPE_LENGTH * 1.55;
                 const dist = Math.hypot(rx, ry);
                 if (dist > maxRadius) {
                     const s = maxRadius / dist;
                     tx = ANCHOR.x + rx * s;
                     ty = ANCHOR.y + ry * s;
                 }
-                ty = Math.min(ANCHOR.y - 1.1, ty);
+                ty = Math.min(ANCHOR.y - 0.65, ty);
 
                 dragTarget.set(tx, ty, 0);
             }
 
-            // Smooth 3D yaw response to horizontal drag velocity
-            velRotY += THREE.MathUtils.clamp(stepX * 0.0011, -0.04, 0.04);
+            // Responsive 360° Y-spin torque from horizontal drag
+            velRotY += THREE.MathUtils.clamp(stepX * 0.0042, -0.18, 0.18);
             return;
         }
 
@@ -776,12 +781,38 @@ import * as THREE from './vendor/three.module.min.js';
         }
         activePointerId = null;
 
-        // Weighted pendulum release momentum
         const tip = nodes[NUM_NODES - 1];
-        const cvx = THREE.MathUtils.clamp(releaseVel.x * 0.92, -0.26, 0.26);
-        const cvy = THREE.MathUtils.clamp(releaseVel.y * 0.85, -0.22, 0.22);
+
+        // Quick tap without dragging -> crisp 360° spin to show back QR/barcode
+        if (totalDragDist < 10) {
+            velRotY += 0.34;
+            tip.oldX = tip.x - 0.06;
+            return;
+        }
+
+        // Elastic snap-back ("mental") impulse if stretched beyond natural rope length
+        const rx = tip.x - ANCHOR.x;
+        const ry = tip.y - ANCHOR.y;
+        const dist = Math.hypot(rx, ry) || 0.0001;
+        let snapVx = 0;
+        let snapVy = 0;
+        if (dist > ROPE_LENGTH) {
+            const stretch = dist - ROPE_LENGTH;
+            const snapStrength = Math.min(stretch * 0.28, 0.42);
+            snapVx = -(rx / dist) * snapStrength;
+            snapVy = -(ry / dist) * snapStrength;
+            // Add natural spin burst on elastic snap-back
+            velRotY += (rx >= 0 ? -1 : 1) * Math.min(stretch * 0.16, 0.28);
+        }
+
+        // Fling release momentum + elastic rebound
+        const cvx = THREE.MathUtils.clamp(releaseVel.x * 1.35 + snapVx, -0.68, 0.68);
+        const cvy = THREE.MathUtils.clamp(releaseVel.y * 1.25 + snapVy, -0.58, 0.58);
         tip.oldX = tip.x - cvx;
         tip.oldY = tip.y - cvy;
+
+        // Carry fling velocity into 360° spin
+        velRotY += THREE.MathUtils.clamp(cvx * 0.55, -0.28, 0.28);
     }
 
     renderer.domElement.addEventListener('pointerup', releaseDrag);
@@ -837,8 +868,8 @@ import * as THREE from './vendor/three.module.min.js';
             const n = nodes[i];
             if (isDragging && i === NUM_NODES - 1) continue;
 
-            const vx = THREE.MathUtils.clamp((n.x - n.oldX) * DAMPING, -0.28, 0.28);
-            const vy = THREE.MathUtils.clamp((n.y - n.oldY) * DAMPING, -0.28, 0.28);
+            const vx = THREE.MathUtils.clamp((n.x - n.oldX) * DAMPING, -0.75, 0.75);
+            const vy = THREE.MathUtils.clamp((n.y - n.oldY) * DAMPING, -0.75, 0.75);
 
             n.oldX = n.x;
             n.oldY = n.y;
@@ -898,6 +929,9 @@ import * as THREE from './vendor/three.module.min.js';
         const curve = new THREE.CatmullRomCurve3(curvePts);
         const posAttr = strapGeo.attributes.position;
 
+        // Swivel absorbs full 360° card rotation; fabric twists organically without pinching
+        const strapTwistMax = Math.sin(rotY) * 0.52;
+
         for (let i = 0; i <= STRAP_SEGS; i++) {
             const t = i / STRAP_SEGS;
             const pt = curve.getPoint(t);
@@ -906,7 +940,7 @@ import * as THREE from './vendor/three.module.min.js';
             side.crossVectors(tangent, forward).normalize();
             normal.crossVectors(side, tangent).normalize();
 
-            const twist = rotY * t * 0.8;
+            const twist = strapTwistMax * t;
             const cosT = Math.cos(twist);
             const sinT = Math.sin(twist);
 
@@ -930,7 +964,7 @@ import * as THREE from './vendor/three.module.min.js';
     }
 
     // ------------------------------------------------------------------
-    // 9. ANIMATION LOOP (NELSON-STYLE WEIGHTED SWING + TAB PAUSE)
+    // 9. ANIMATION LOOP (NELSON-STYLE 360° SPIN + WEIGHTED PENDULUM)
     // ------------------------------------------------------------------
     let rafId = null;
     let lastTime = performance.now();
@@ -952,29 +986,34 @@ import * as THREE from './vendor/three.module.min.js';
         const prev = nodes[NUM_NODES - 2];
 
         const segAngle = Math.atan2(tip.x - prev.x, Math.max(0.08, prev.y - tip.y));
-        const targetRotZ = THREE.MathUtils.clamp(segAngle * 0.72, -MAX_ROT_Z, MAX_ROT_Z);
+        const targetRotZ = THREE.MathUtils.clamp(segAngle * 0.85, -MAX_ROT_Z, MAX_ROT_Z);
         const tipVx = tip.x - tip.oldX;
         const tipVy = tip.y - tip.oldY;
 
         if (!isDragging) {
             velRotZ += (targetRotZ - rotZ) * 20 * dt;
             velRotZ *= Math.pow(0.04, dt);
-            rotZ += velRotZ * dt * 1.9;
+            rotZ += velRotZ * dt * 2.0;
 
-            // Gentle organic idle yaw breathing + spring return toward 0
-            const idleYaw = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.85) * 0.055;
-            velRotY += (idleYaw - rotY) * 10 * dt + tipVx * 0.06;
-            velRotY *= Math.pow(0.05, dt);
+            // Free 360° Y-spin (shows back QR/barcode), gently settling to nearest front (multiple of 2*PI)
+            const TWO_PI = Math.PI * 2;
+            const nearestFront = Math.round(rotY / TWO_PI) * TWO_PI;
+            const idleYaw = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.85) * 0.06;
+            const targetYaw = nearestFront + idleYaw;
+
+            velRotY += (targetYaw - rotY) * 2.6 * dt + tipVx * 0.14;
+            velRotY *= Math.pow(0.18, dt);
+            velRotY = THREE.MathUtils.clamp(velRotY, -0.45, 0.45);
         } else {
-            rotZ = THREE.MathUtils.lerp(rotZ, targetRotZ, Math.min(1, 12 * dt));
-            velRotY *= Math.pow(0.14, dt);
+            rotZ = THREE.MathUtils.lerp(rotZ, targetRotZ, Math.min(1, 14 * dt));
+            velRotY *= Math.pow(0.28, dt);
         }
 
         rotZ = THREE.MathUtils.clamp(rotZ, -MAX_ROT_Z, MAX_ROT_Z);
-        rotY = THREE.MathUtils.clamp(rotY + velRotY, -MAX_ROT_Y, MAX_ROT_Y);
+        rotY += velRotY;
 
-        const targetRotX = THREE.MathUtils.clamp(tipVy * 1.8, -MAX_ROT_X, MAX_ROT_X);
-        rotX = THREE.MathUtils.lerp(rotX, targetRotX, Math.min(1, 9 * dt));
+        const targetRotX = THREE.MathUtils.clamp(tipVy * 1.9, -MAX_ROT_X, MAX_ROT_X);
+        rotX = THREE.MathUtils.lerp(rotX, targetRotX, Math.min(1, 10 * dt));
 
         const clampOffsetY = cardH / 2 + 0.42;
         const cardCenterX = tip.x + Math.sin(rotZ) * clampOffsetY;
