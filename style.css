@@ -2887,6 +2887,14 @@ input:focus-visible {
         pointer-events: none;
     }
 
+    #k8s .k8s-arch-grid {
+        gap: 12px;
+    }
+
+    #k8s .k8s-node-card {
+        padding: 14px;
+    }
+
     .lanyard-assembly {
         width: 218px;
         margin-left: -109px;
