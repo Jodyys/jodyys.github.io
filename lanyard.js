@@ -112,193 +112,165 @@ import * as THREE from './vendor/three.module.min.js';
         canvas.height = h;
         const ctx = canvas.getContext('2d');
 
-        ctx.fillStyle = '#F6F5F0';
+        // Sleek dark-carbon gradient background
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, '#0B0D14');
+        bgGrad.addColorStop(0.55, '#111520');
+        bgGrad.addColorStop(1, '#090B10');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle ambient orange glow behind emblem
+        const glow = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.42, 420);
+        glow.addColorStop(0, 'rgba(234, 88, 12, 0.22)');
+        glow.addColorStop(0.55, 'rgba(234, 88, 12, 0.06)');
+        glow.addColorStop(1, 'rgba(234, 88, 12, 0)');
+        ctx.fillStyle = glow;
         ctx.fillRect(0, 0, w, h);
 
         // Subtle technical dot grid
-        ctx.fillStyle = 'rgba(20, 20, 19, 0.045)';
-        for (let gx = 48; gx < w - 40; gx += 36) {
-            for (let gy = 140; gy < h - 220; gy += 36) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+        for (let gx = 56; gx < w - 48; gx += 40) {
+            for (let gy = 140; gy < h - 180; gy += 40) {
                 ctx.fillRect(gx, gy, 3, 3);
             }
         }
 
-        // Top punch-hole slot
-        ctx.fillStyle = '#141413';
-        roundRectPath(ctx, w / 2 - 78, 44, 156, 36, 18);
+        // Crisp subtle inner border
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, 34, 34, w - 68, h - 68, 42);
+        ctx.stroke();
+
+        // Top metadata row (below 3D punch-hole slot)
+        ctx.fillStyle = 'rgba(234, 88, 12, 0.16)';
+        roundRectPath(ctx, 68, 148, 258, 52, 26);
         ctx.fill();
-
-        // Top-left orange tag
-        ctx.fillStyle = '#EA580C';
-        ctx.fillRect(66, 118, 260, 52);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '700 28px monospace';
-        ctx.fillText('DEVOPS // SRE', 84, 154);
-
-        // Top-right org meta
-        ctx.fillStyle = '#141413';
-        ctx.font = '700 24px monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText('PT LINK NET TBK', w - 66, 140);
-        ctx.fillStyle = '#15803D';
-        ctx.font = '700 22px monospace';
-        ctx.fillText('GKE • EKS • TKE', w - 66, 170);
-        ctx.textAlign = 'left';
-
-        // Bold display title
-        ctx.fillStyle = '#141413';
-        ctx.font = '800 134px system-ui, -apple-system, sans-serif';
-        ctx.fillText('ENGINEER', 60, 314);
-
-        // Tilted VERIFIED stamp
-        ctx.save();
-        ctx.translate(296, 232);
-        ctx.rotate(-0.14);
-        ctx.fillStyle = '#F6F5F0';
-        ctx.fillRect(-76, -24, 152, 48);
         ctx.strokeStyle = '#EA580C';
-        ctx.lineWidth = 5;
-        ctx.strokeRect(-76, -24, 152, 48);
-        ctx.fillStyle = '#EA580C';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = '#FB923C';
         ctx.font = '700 24px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('VERIFIED', 0, 8);
-        ctx.restore();
+        ctx.fillText('DEVOPS // SRE', 197, 182);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#E2E8F0';
+        ctx.font = '700 24px monospace';
+        ctx.fillText('PT LINK NET TBK', w - 68, 170);
+        ctx.fillStyle = '#22C55E';
+        ctx.font = '700 21px monospace';
+        ctx.fillText('● ACTIVE // MULTI-CLOUD', w - 68, 202);
         ctx.textAlign = 'left';
 
-        // Schematic frame
-        const boxX = 66;
-        const boxY = 360;
-        const boxW = 736;
-        const boxH = 820;
-
-        ctx.strokeStyle = '#EA580C';
-        ctx.lineWidth = 4;
-        ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-        [
-            [boxX, boxY],
-            [boxX + boxW, boxY],
-            [boxX, boxY + boxH],
-            [boxX + boxW, boxY + boxH]
-        ].forEach(([nx, ny]) => {
-            ctx.beginPath();
-            ctx.arc(nx, ny, 10, 0, Math.PI * 2);
-            ctx.fillStyle = '#EA580C';
-            ctx.fill();
-        });
-
-        const pad = 22;
-        const ix = boxX + pad;
-        const iy = boxY + pad;
-        const iw = boxW - pad * 2;
-        const ih = boxH - pad * 2;
-
-        ctx.fillStyle = '#0D1117';
-        ctx.fillRect(ix, iy, iw, ih);
-
-        ctx.fillStyle = 'rgba(234, 88, 12, 0.16)';
-        ctx.font = '500 20px monospace';
-        const codeLines = [
-            'apiVersion: apps/v1 // production',
-            'kind: Deployment    // replicas: 3',
-            'clusters: [gke, eks, tke, k3s]',
-            'pipeline: azure-devops + jenkins',
-            'security: trivy + sonarqube + akv',
-            'observe: prometheus + grafana',
-            'kubectl rollout status deploy/api',
-            'status: READY // zero-downtime'
-        ];
-        for (let r = 0; r < 24; r++) {
-            ctx.fillText(codeLines[r % codeLines.length], ix + 24, iy + 44 + r * 32);
-        }
-
-        // Kubernetes heptagon + >_DJ centerpiece
-        const cx = ix + iw / 2;
-        const cy = iy + ih / 2 - 42;
+        // Centerpiece Emblem (Dark-glass Kubernetes heptagon + >_DJ)
+        const cx = w / 2;
+        const cy = 545;
 
         ctx.save();
         ctx.translate(cx, cy);
+
+        // Outer subtle ring
+        ctx.beginPath();
+        ctx.arc(0, 0, 232, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(234, 88, 12, 0.25)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Heptagon frame
         ctx.beginPath();
         for (let i = 0; i < 7; i++) {
             const angle = (i * Math.PI * 2) / 7 - Math.PI / 2;
-            const rx = Math.cos(angle) * 204;
-            const ry = Math.sin(angle) * 204;
+            const rx = Math.cos(angle) * 198;
+            const ry = Math.sin(angle) * 198;
             if (i === 0) ctx.moveTo(rx, ry);
             else ctx.lineTo(rx, ry);
         }
         ctx.closePath();
-        ctx.fillStyle = 'rgba(20, 22, 26, 0.94)';
+        ctx.fillStyle = 'rgba(15, 20, 30, 0.92)';
         ctx.fill();
-        ctx.lineWidth = 8;
-        ctx.strokeStyle = '#22D3EE';
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = '#EA580C';
         ctx.stroke();
 
+        // Inner circle
         ctx.beginPath();
-        ctx.arc(0, 0, 144, 0, Math.PI * 2);
-        ctx.fillStyle = '#15171A';
+        ctx.arc(0, 0, 138, 0, Math.PI * 2);
+        ctx.fillStyle = '#0A0D14';
         ctx.fill();
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = '#22C55E';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
         ctx.stroke();
 
-        ctx.fillStyle = '#22C55E';
-        ctx.font = '700 84px monospace';
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '800 84px monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('>_DJ', 0, 26);
+        ctx.fillText('>_DJ', 0, 24);
 
-        ctx.fillStyle = '#9499A3';
-        ctx.font = '600 22px monospace';
-        ctx.fillText('ID: JODYYS-01', 0, 74);
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = '700 22px monospace';
+        ctx.fillText('ID: JODYYS-01', 0, 70);
         ctx.restore();
         ctx.textAlign = 'left';
 
-        // Nameplate strip
-        const plateY = iy + ih - 122;
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(ix + 24, plateY, iw - 48, 86);
-        ctx.fillStyle = '#EA580C';
-        ctx.fillRect(ix + 24, plateY, 18, 86);
+        // Cluster stack pills
+        const pills = ['GKE', 'AWS EKS', 'TKE', 'CI/CD'];
+        const pillW = 196;
+        const pillGap = 24;
+        const totalPillsW = pills.length * pillW + (pills.length - 1) * pillGap;
+        let px = (w - totalPillsW) / 2;
+        const py = 835;
+        pills.forEach((label) => {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+            roundRectPath(ctx, px, py, pillW, 54, 14);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
 
-        ctx.fillStyle = '#141413';
-        ctx.font = '800 42px system-ui, -apple-system, sans-serif';
-        ctx.fillText('DEVIN JODIYUDANTO', ix + 62, plateY + 57);
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = '700 24px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, px + pillW / 2, py + 35);
+            px += pillW + pillGap;
+        });
 
-        // Right vertical label
-        ctx.save();
-        ctx.translate(w - 110, boxY + boxH / 2);
-        ctx.rotate(-Math.PI / 2);
-        ctx.fillStyle = '#141413';
-        ctx.font = '700 28px monospace';
+        // Bold Name & Role Block
         ctx.textAlign = 'center';
-        ctx.fillText('K8S • CI/CD • DEVSECOPS • CLOUD', 0, 10);
-        ctx.restore();
-        ctx.textAlign = 'left';
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '800 96px system-ui, -apple-system, sans-serif';
+        ctx.fillText('DEVIN', w / 2, 1025);
 
-        // Bottom charcoal footer
-        const footY = h - 270;
-        ctx.fillStyle = '#181A1E';
-        ctx.fillRect(0, footY, w, 270);
+        ctx.fillStyle = '#F97316';
+        ctx.font = '800 76px system-ui, -apple-system, sans-serif';
+        ctx.fillText('JODIYUDANTO', w / 2, 1112);
+
+        ctx.fillStyle = '#94A3B8';
+        ctx.font = '600 30px monospace';
+        ctx.fillText('DEVOPS & CLOUD INFRA ENGINEER', w / 2, 1175);
+
+        // Bottom sleek dark footer bar
+        const footY = h - 220;
+        ctx.fillStyle = '#07090E';
+        ctx.fillRect(0, footY, w, 220);
         ctx.fillStyle = '#EA580C';
-        ctx.fillRect(0, footY, w, 10);
+        ctx.fillRect(0, footY, w, 6);
 
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 72px system-ui, -apple-system, sans-serif';
-        ctx.fillText('PORTFOLIO', 66, footY + 112);
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#F8FAFC';
+        ctx.font = '700 32px monospace';
+        ctx.fillText('jodyys.web.id', 68, footY + 96);
+        ctx.fillStyle = '#64748B';
+        ctx.font = '600 24px monospace';
+        ctx.fillText('BEKASI, INDONESIA // UTC+7', 68, footY + 144);
 
-        ctx.fillStyle = '#22C55E';
-        ctx.font = '700 24px monospace';
-        ctx.fillText('● AVAILABLE FOR OPPORTUNITIES', 66, footY + 168);
-
-        ctx.fillStyle = '#9CA3AF';
-        ctx.font = '500 22px monospace';
-        ctx.fillText('jodyys.web.id  //  Bekasi, Indonesia', 66, footY + 216);
-
-        ctx.fillStyle = '#F6F5F0';
+        // Minimalist vector barcode on right
+        ctx.fillStyle = '#E2E8F0';
         const bars = [6, 3, 10, 4, 8, 3, 12, 4, 6, 3, 9, 5, 7, 3, 10];
-        let bx = w - 250;
+        let bx = w - 258;
         bars.forEach((bw, idx) => {
-            if (idx % 2 === 0) ctx.fillRect(bx, footY + 62, bw, 130);
+            if (idx % 2 === 0) ctx.fillRect(bx, footY + 54, bw, 108);
             bx += bw + 6;
         });
 
@@ -316,137 +288,117 @@ import * as THREE from './vendor/three.module.min.js';
         canvas.height = h;
         const ctx = canvas.getContext('2d');
 
-        ctx.fillStyle = '#F6F5F0';
-        ctx.fillRect(0, 0, w, h);
+        const drawBack = (qrImg) => {
+            // Matching dark-carbon gradient background
+            const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+            bgGrad.addColorStop(0, '#0B0D14');
+            bgGrad.addColorStop(0.55, '#111520');
+            bgGrad.addColorStop(1, '#090B10');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = '#141413';
-        roundRectPath(ctx, w / 2 - 78, 44, 156, 36, 18);
-        ctx.fill();
+            // Subtle WhatsApp emerald ambient glow
+            const glow = ctx.createRadialGradient(w * 0.5, h * 0.48, 40, w * 0.5, h * 0.48, 440);
+            glow.addColorStop(0, 'rgba(37, 211, 102, 0.2)');
+            glow.addColorStop(0.6, 'rgba(37, 211, 102, 0.05)');
+            glow.addColorStop(1, 'rgba(37, 211, 102, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = '#141413';
-        ctx.font = '800 40px system-ui, -apple-system, sans-serif';
-        ctx.fillText('CONNECT // CARD', 66, 168);
+            // Inner border
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+            ctx.lineWidth = 3;
+            roundRectPath(ctx, 34, 34, w - 68, h - 68, 42);
+            ctx.stroke();
 
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(66, 190, 360, 26);
-        ctx.clip();
-        ctx.fillStyle = '#EA580C';
-        ctx.fillRect(66, 190, 360, 26);
-        ctx.fillStyle = '#F6F5F0';
-        for (let sx = 40; sx < 460; sx += 34) {
-            ctx.beginPath();
-            ctx.moveTo(sx, 216);
-            ctx.lineTo(sx + 16, 190);
-            ctx.lineTo(sx + 28, 190);
-            ctx.lineTo(sx + 12, 216);
-            ctx.closePath();
+            // WhatsApp Header Badge
+            ctx.fillStyle = 'rgba(37, 211, 102, 0.16)';
+            roundRectPath(ctx, w / 2 - 220, 152, 440, 58, 29);
             ctx.fill();
-        }
-        ctx.restore();
+            ctx.strokeStyle = '#25D366';
+            ctx.lineWidth = 3;
+            ctx.stroke();
 
-        ctx.fillStyle = '#52525B';
-        ctx.font = '700 22px monospace';
-        ctx.textAlign = 'right';
-        ctx.fillText('BEKASI, ID', w - 66, 154);
-        ctx.fillText('UTC+7 // 2026', w - 66, 186);
-        ctx.textAlign = 'left';
+            ctx.fillStyle = '#4ADE80';
+            ctx.font = '800 28px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('WHATSAPP // DIRECT CHAT', w / 2, 190);
 
-        const px = 66;
-        const py = 266;
-        const pw = 760;
-        const ph = 860;
-        ctx.fillStyle = '#14161A';
-        ctx.fillRect(px, py, pw, ph);
-        ctx.fillStyle = '#EA580C';
-        ctx.fillRect(px, py, 20, ph);
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = '800 54px system-ui, -apple-system, sans-serif';
+            ctx.fillText('SCAN TO CONNECT', w / 2, 290);
 
-        ctx.fillStyle = '#22D3EE';
-        ctx.font = '700 28px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('DIRECT ACCESS // PROFILE', px + pw / 2 + 10, py + 76);
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '600 26px monospace';
+            ctx.fillText('+62 838-7250-2379', w / 2, 340);
 
-        const qrSize = 440;
-        const qx = px + (pw - qrSize) / 2 + 10;
-        const qy = py + 124;
+            // Crisp white QR frame for instant phone camera scanning
+            const qrSize = 540;
+            const qx = (w - qrSize) / 2;
+            const qy = 398;
 
-        ctx.fillStyle = '#FFFFFF';
-        roundRectPath(ctx, qx - 24, qy - 24, qrSize + 48, qrSize + 48, 16);
-        ctx.fill();
-
-        const cells = 21;
-        const cell = qrSize / cells;
-
-        function drawFinder(cx, cy) {
-            ctx.fillStyle = '#141413';
-            ctx.fillRect(qx + cx * cell, qy + cy * cell, 7 * cell, 7 * cell);
             ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(qx + (cx + 1) * cell, qy + (cy + 1) * cell, 5 * cell, 5 * cell);
-            ctx.fillStyle = '#141413';
-            ctx.fillRect(qx + (cx + 2) * cell, qy + (cy + 2) * cell, 3 * cell, 3 * cell);
-        }
+            roundRectPath(ctx, qx - 32, qy - 32, qrSize + 64, qrSize + 64, 34);
+            ctx.fill();
 
-        drawFinder(0, 0);
-        drawFinder(cells - 7, 0);
-        drawFinder(0, cells - 7);
+            ctx.strokeStyle = '#25D366';
+            ctx.lineWidth = 6;
+            roundRectPath(ctx, qx - 32, qy - 32, qrSize + 64, qrSize + 64, 34);
+            ctx.stroke();
 
-        ctx.fillStyle = '#141413';
-        for (let r = 0; r < cells; r++) {
-            for (let c = 0; c < cells; c++) {
-                if ((r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8)) continue;
-                if (((r * 37 + c * 17 + r * c * 13) % 11) < 5) {
-                    ctx.fillRect(qx + c * cell, qy + r * cell, cell - 1, cell - 1);
-                }
+            if (qrImg) {
+                ctx.save();
+                ctx.imageSmoothingEnabled = false;
+                ctx.drawImage(qrImg, qx, qy, qrSize, qrSize);
+                ctx.restore();
             }
-        }
 
-        ctx.fillStyle = '#EA580C';
-        ctx.fillRect(qx + qrSize / 2 - 44, qy + qrSize / 2 - 44, 88, 88);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '700 40px monospace';
-        ctx.fillText('DJ', qx + qrSize / 2, qy + qrSize / 2 + 14);
+            // WhatsApp CTA label under QR
+            ctx.fillStyle = '#25D366';
+            ctx.font = '800 30px monospace';
+            ctx.fillText('wa.me/6283872502379', w / 2, qy + qrSize + 92);
 
-        ctx.fillStyle = '#E5E7EB';
-        ctx.font = '700 28px monospace';
-        ctx.fillText('devinjody@gmail.com', px + pw / 2 + 10, qy + qrSize + 92);
-        ctx.fillStyle = '#22C55E';
-        ctx.font = '600 24px monospace';
-        ctx.fillText('github.com/jodyys', px + pw / 2 + 10, qy + qrSize + 138);
-        ctx.fillStyle = '#9CA3AF';
-        ctx.font = '500 22px monospace';
-        ctx.fillText('linkedin.com/in/devinjodiyudanto', px + pw / 2 + 10, qy + qrSize + 180);
+            // Contact links block
+            ctx.fillStyle = '#E2E8F0';
+            ctx.font = '700 28px monospace';
+            ctx.fillText('devinjody@gmail.com', w / 2, qy + qrSize + 165);
+            ctx.fillStyle = '#38BDF8';
+            ctx.font = '600 25px monospace';
+            ctx.fillText('github.com/jodyys', w / 2, qy + qrSize + 210);
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '500 23px monospace';
+            ctx.fillText('linkedin.com/in/devinjodiyudanto', w / 2, qy + qrSize + 252);
 
-        ctx.fillStyle = '#EA580C';
-        ctx.fillRect(w - 148, py, 82, ph);
-        ctx.save();
-        ctx.translate(w - 107, py + ph / 2);
-        ctx.rotate(-Math.PI / 2);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '700 28px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('MULTI-CLOUD & OBSERVABILITY', 0, 10);
-        ctx.restore();
-        ctx.textAlign = 'left';
+            // Bottom footer
+            const footY = h - 190;
+            ctx.fillStyle = '#07090E';
+            ctx.fillRect(0, footY, w, 190);
+            ctx.fillStyle = '#25D366';
+            ctx.fillRect(0, footY, w, 6);
 
-        const footY = h - 270;
-        ctx.fillStyle = '#181A1E';
-        ctx.fillRect(0, footY, w, 270);
-        ctx.fillStyle = '#22C55E';
-        ctx.fillRect(0, footY, w, 10);
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = '800 40px system-ui, -apple-system, sans-serif';
+            ctx.fillText('DEVIN JODIYUDANTO', w / 2, footY + 86);
+            ctx.fillStyle = '#64748B';
+            ctx.font = '600 24px monospace';
+            ctx.fillText('DEVOPS & CLOUD ENGINEER // jodyys.web.id', w / 2, footY + 136);
+            ctx.textAlign = 'left';
+        };
 
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 44px system-ui, -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('DEVIN JODIYUDANTO', w / 2, footY + 106);
-
-        ctx.fillStyle = '#9CA3AF';
-        ctx.font = '600 24px monospace';
-        ctx.fillText('— DevOps & Cloud Infrastructure Engineer —', w / 2, footY + 160);
-        ctx.textAlign = 'left';
+        drawBack(null);
 
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.anisotropy = 8;
+        tex.anisotropy = maxAnisotropy;
+
+        // Load real scannable WhatsApp QR PNG and refresh texture immediately
+        const qrImg = new Image();
+        qrImg.onload = () => {
+            drawBack(qrImg);
+            tex.needsUpdate = true;
+        };
+        qrImg.src = './assets/wa-qr.png';
+
         return tex;
     }
 
@@ -1200,8 +1152,10 @@ import * as THREE from './vendor/three.module.min.js';
         const h = mount.clientHeight;
         if (!w || !h) return;
         const aspect = w / h;
+        const isMobileView = window.innerWidth <= 992;
         camera.aspect = aspect;
-        camera.position.z = aspect < 0.72 ? 15.2 : 13.8;
+        camera.position.y = isMobileView ? -0.45 : -0.35;
+        camera.position.z = isMobileView ? 15.8 : (aspect < 0.72 ? 15.0 : 14.0);
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
     }
