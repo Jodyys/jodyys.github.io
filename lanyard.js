@@ -112,171 +112,160 @@ import * as THREE from './vendor/three.module.min.js';
         canvas.height = h;
         const ctx = canvas.getContext('2d');
 
-        // Sleek dark-carbon gradient background
-        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
-        bgGrad.addColorStop(0, '#0B0D14');
-        bgGrad.addColorStop(0.55, '#111520');
-        bgGrad.addColorStop(1, '#090B10');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, w, h);
+        const drawFront = (portraitImg) => {
+            // Sleek dark-carbon gradient background
+            const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+            bgGrad.addColorStop(0, '#0B0D14');
+            bgGrad.addColorStop(0.55, '#121723');
+            bgGrad.addColorStop(1, '#080A0F');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, w, h);
 
-        // Subtle ambient orange glow behind emblem
-        const glow = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.42, 420);
-        glow.addColorStop(0, 'rgba(234, 88, 12, 0.22)');
-        glow.addColorStop(0.55, 'rgba(234, 88, 12, 0.06)');
-        glow.addColorStop(1, 'rgba(234, 88, 12, 0)');
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, w, h);
+            // Studio rim-light orange glow behind portrait
+            const glow = ctx.createRadialGradient(w * 0.5, h * 0.44, 60, w * 0.5, h * 0.44, 470);
+            glow.addColorStop(0, 'rgba(249, 115, 22, 0.34)');
+            glow.addColorStop(0.5, 'rgba(234, 88, 12, 0.11)');
+            glow.addColorStop(1, 'rgba(234, 88, 12, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, w, h);
 
-        // Subtle technical dot grid
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
-        for (let gx = 56; gx < w - 48; gx += 40) {
-            for (let gy = 140; gy < h - 180; gy += 40) {
-                ctx.fillRect(gx, gy, 3, 3);
+            // Subtle technical dot matrix
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+            for (let gx = 52; gx < w - 44; gx += 40) {
+                for (let gy = 140; gy < h - 180; gy += 40) {
+                    ctx.fillRect(gx, gy, 3, 3);
+                }
             }
-        }
 
-        // Crisp subtle inner border
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
-        ctx.lineWidth = 3;
-        roundRectPath(ctx, 34, 34, w - 68, h - 68, 42);
-        ctx.stroke();
+            // Editorial watermark typography behind portrait
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.045)';
+            ctx.font = '900 220px system-ui, -apple-system, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('DEVOPS', w / 2, 460);
+            ctx.fillText('CLOUD', w / 2, 680);
+            ctx.restore();
 
-        // Top metadata row (below 3D punch-hole slot)
-        ctx.fillStyle = 'rgba(234, 88, 12, 0.16)';
-        roundRectPath(ctx, 68, 148, 258, 52, 26);
-        ctx.fill();
-        ctx.strokeStyle = '#EA580C';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        ctx.fillStyle = '#FB923C';
-        ctx.font = '700 24px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('DEVOPS // SRE', 197, 182);
-
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#E2E8F0';
-        ctx.font = '700 24px monospace';
-        ctx.fillText('PT LINK NET TBK', w - 68, 170);
-        ctx.fillStyle = '#22C55E';
-        ctx.font = '700 21px monospace';
-        ctx.fillText('● ACTIVE // MULTI-CLOUD', w - 68, 202);
-        ctx.textAlign = 'left';
-
-        // Centerpiece Emblem (Dark-glass Kubernetes heptagon + >_DJ)
-        const cx = w / 2;
-        const cy = 545;
-
-        ctx.save();
-        ctx.translate(cx, cy);
-
-        // Outer subtle ring
-        ctx.beginPath();
-        ctx.arc(0, 0, 232, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(234, 88, 12, 0.25)';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-
-        // Heptagon frame
-        ctx.beginPath();
-        for (let i = 0; i < 7; i++) {
-            const angle = (i * Math.PI * 2) / 7 - Math.PI / 2;
-            const rx = Math.cos(angle) * 198;
-            const ry = Math.sin(angle) * 198;
-            if (i === 0) ctx.moveTo(rx, ry);
-            else ctx.lineTo(rx, ry);
-        }
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(15, 20, 30, 0.92)';
-        ctx.fill();
-        ctx.lineWidth = 7;
-        ctx.strokeStyle = '#EA580C';
-        ctx.stroke();
-
-        // Inner circle
-        ctx.beginPath();
-        ctx.arc(0, 0, 138, 0, Math.PI * 2);
-        ctx.fillStyle = '#0A0D14';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
-        ctx.stroke();
-
-        ctx.fillStyle = '#F8FAFC';
-        ctx.font = '800 84px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('>_DJ', 0, 24);
-
-        ctx.fillStyle = '#38BDF8';
-        ctx.font = '700 22px monospace';
-        ctx.fillText('ID: JODYYS-01', 0, 70);
-        ctx.restore();
-        ctx.textAlign = 'left';
-
-        // Cluster stack pills
-        const pills = ['GKE', 'AWS EKS', 'TKE', 'CI/CD'];
-        const pillW = 196;
-        const pillGap = 24;
-        const totalPillsW = pills.length * pillW + (pills.length - 1) * pillGap;
-        let px = (w - totalPillsW) / 2;
-        const py = 835;
-        pills.forEach((label) => {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
-            roundRectPath(ctx, px, py, pillW, 54, 14);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-            ctx.lineWidth = 2;
+            // Crisp outer frame border
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 3;
+            roundRectPath(ctx, 34, 34, w - 68, h - 68, 42);
             ctx.stroke();
 
-            ctx.fillStyle = '#CBD5E1';
+            // Top metadata row (below 3D punch-hole slot)
+            ctx.fillStyle = 'rgba(234, 88, 12, 0.18)';
+            roundRectPath(ctx, 64, 146, 256, 50, 25);
+            ctx.fill();
+            ctx.strokeStyle = '#EA580C';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.fillStyle = '#FB923C';
             ctx.font = '700 24px monospace';
             ctx.textAlign = 'center';
-            ctx.fillText(label, px + pillW / 2, py + 35);
-            px += pillW + pillGap;
-        });
+            ctx.fillText('DEVOPS // SRE', 192, 179);
 
-        // Bold Name & Role Block
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#F8FAFC';
-        ctx.font = '800 96px system-ui, -apple-system, sans-serif';
-        ctx.fillText('DEVIN', w / 2, 1025);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = '#E2E8F0';
+            ctx.font = '700 23px monospace';
+            ctx.fillText('PT LINK NET TBK', w - 64, 168);
+            ctx.fillStyle = '#22C55E';
+            ctx.font = '700 20px monospace';
+            ctx.fillText('● VERIFIED // JODYYS-01', w - 64, 198);
+            ctx.textAlign = 'left';
 
-        ctx.fillStyle = '#F97316';
-        ctx.font = '800 76px system-ui, -apple-system, sans-serif';
-        ctx.fillText('JODIYUDANTO', w / 2, 1112);
+            // User's transparent portrait cutout (exact face preserved)
+            if (portraitImg) {
+                const targetW = 780;
+                const targetH = Math.round(targetW * (portraitImg.height / portraitImg.width));
+                const px = Math.round((w - targetW) / 2);
+                const py = 236;
+                ctx.drawImage(portraitImg, px, py, targetW, targetH);
 
-        ctx.fillStyle = '#94A3B8';
-        ctx.font = '600 30px monospace';
-        ctx.fillText('DEVOPS & CLOUD INFRA ENGINEER', w / 2, 1175);
+                // Smooth dark gradient blend at bottom of suit into typography block
+                const fadeGrad = ctx.createLinearGradient(0, 820, 0, 1080);
+                fadeGrad.addColorStop(0, 'rgba(11, 13, 20, 0)');
+                fadeGrad.addColorStop(0.65, 'rgba(11, 13, 20, 0.88)');
+                fadeGrad.addColorStop(1, 'rgba(11, 13, 20, 1)');
+                ctx.fillStyle = fadeGrad;
+                ctx.fillRect(36, 820, w - 72, 270);
+            }
 
-        // Bottom sleek dark footer bar
-        const footY = h - 220;
-        ctx.fillStyle = '#07090E';
-        ctx.fillRect(0, footY, w, 220);
-        ctx.fillStyle = '#EA580C';
-        ctx.fillRect(0, footY, w, 6);
+            // Bold Name & Role Block
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = '800 92px system-ui, -apple-system, sans-serif';
+            ctx.fillText('DEVIN', w / 2, 1030);
 
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#F8FAFC';
-        ctx.font = '700 32px monospace';
-        ctx.fillText('jodyys.web.id', 68, footY + 96);
-        ctx.fillStyle = '#64748B';
-        ctx.font = '600 24px monospace';
-        ctx.fillText('BEKASI, INDONESIA // UTC+7', 68, footY + 144);
+            ctx.fillStyle = '#F97316';
+            ctx.font = '800 74px system-ui, -apple-system, sans-serif';
+            ctx.fillText('JODIYUDANTO', w / 2, 1114);
 
-        // Minimalist vector barcode on right
-        ctx.fillStyle = '#E2E8F0';
-        const bars = [6, 3, 10, 4, 8, 3, 12, 4, 6, 3, 9, 5, 7, 3, 10];
-        let bx = w - 258;
-        bars.forEach((bw, idx) => {
-            if (idx % 2 === 0) ctx.fillRect(bx, footY + 54, bw, 108);
-            bx += bw + 6;
-        });
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '600 28px monospace';
+            ctx.fillText('DEVOPS & CLOUD INFRA ENGINEER', w / 2, 1172);
+
+            // Minimalist cluster stack pills
+            const pills = ['GKE', 'AWS EKS', 'TKE', 'CI/CD'];
+            const pillW = 190;
+            const pillGap = 22;
+            const totalPillsW = pills.length * pillW + (pills.length - 1) * pillGap;
+            let pillX = (w - totalPillsW) / 2;
+            const pillY = 1212;
+            pills.forEach((label) => {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+                roundRectPath(ctx, pillX, pillY, pillW, 50, 14);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#E2E8F0';
+                ctx.font = '700 23px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(label, pillX + pillW / 2, pillY + 33);
+                pillX += pillW + pillGap;
+            });
+
+            // Sleek dark footer bar
+            const footY = h - 205;
+            ctx.fillStyle = '#07090E';
+            ctx.fillRect(0, footY, w, 205);
+            ctx.fillStyle = '#EA580C';
+            ctx.fillRect(0, footY, w, 6);
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#F8FAFC';
+            ctx.font = '700 32px monospace';
+            ctx.fillText('jodyys.web.id', 68, footY + 90);
+            ctx.fillStyle = '#64748B';
+            ctx.font = '600 23px monospace';
+            ctx.fillText('BEKASI, INDONESIA // UTC+7', 68, footY + 136);
+
+            // Minimalist vector barcode on right
+            ctx.fillStyle = '#E2E8F0';
+            const bars = [6, 3, 10, 4, 8, 3, 12, 4, 6, 3, 9, 5, 7, 3, 10];
+            let bx = w - 258;
+            bars.forEach((bw, idx) => {
+                if (idx % 2 === 0) ctx.fillRect(bx, footY + 48, bw, 102);
+                bx += bw + 6;
+            });
+        };
+
+        drawFront(null);
 
         const tex = new THREE.CanvasTexture(canvas);
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.anisotropy = maxAnisotropy;
+
+        // Load Devin's transparent cutout portrait and refresh texture immediately
+        const portraitImg = new Image();
+        portraitImg.onload = () => {
+            drawFront(portraitImg);
+            tex.needsUpdate = true;
+        };
+        portraitImg.src = './assets/devin-portrait.png';
+
         return tex;
     }
 
