@@ -1124,9 +1124,16 @@ import * as THREE from './vendor/three.module.min.js';
 
     window.addEventListener('pointerup', releaseGrab);
     window.addEventListener('pointercancel', releaseGrab);
+    window.addEventListener(
+        'touchmove',
+        (e) => {
+            if (sim.grab) e.preventDefault();
+        },
+        { passive: false }
+    );
 
     // ------------------------------------------------------------------
-    // 7. RESPONSIVE RESIZE (EXACT NELSON FRUSTUM & CARD/STRAP PROPORTIONS)
+    // 7. RESPONSIVE RESIZE (FULL-HERO FOREGROUND OVERLAY ON DESKTOP & MOBILE)
     // ------------------------------------------------------------------
     let hasFramed = false;
 
@@ -1137,12 +1144,19 @@ import * as THREE from './vendor/three.module.min.js';
         const aspect = w / h;
         const isDesktop = window.innerWidth > 992;
 
-        // Clean, balanced HR-friendly proportion on both desktop and mobile
-        const sizeRatio = 0.62;
-        const maxWidthRatio = isDesktop ? 0.74 : 0.72;
-        let frustumH = cardH / sizeRatio;
-        const minW = cardW / maxWidthRatio;
-        if (frustumH * aspect < minW) frustumH = minW / aspect;
+        let frustumH;
+        if (isDesktop) {
+            frustumH = cardH / 0.62;
+            const minW = cardW / 0.74;
+            if (frustumH * aspect < minW) frustumH = minW / aspect;
+        } else {
+            // Mobile full-hero overlay: size card cleanly to top ~400px reserved hero zone
+            const topZoneH = Math.min(440, Math.max(370, window.innerHeight * 0.5));
+            const cardPxH = topZoneH * 0.62;
+            frustumH = (cardH / cardPxH) * h;
+            const minW = cardW / 0.68;
+            if (frustumH * aspect < minW) frustumH = minW / aspect;
+        }
         const frustumW = frustumH * aspect;
 
         camera.aspect = aspect;
@@ -1151,11 +1165,17 @@ import * as THREE from './vendor/three.module.min.js';
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
 
-        // On desktop full-hero overlay, anchor on the right (0.78); on mobile, centered (0.5)
         const anchorX = isDesktop ? (0.78 - 0.5) * frustumW : 0;
-        // Anchor well above top viewport edge (+0.95) so strap is flush with top border and never breaks when pulled up
         const topY = frustumH / 2 + 0.95;
-        const restY = frustumH / 2 - frustumH * lerp(0.12, 0.42, 0.56) + (HANG_Y - cardH / 2);
+        let restY;
+        if (isDesktop) {
+            restY = frustumH / 2 - frustumH * lerp(0.12, 0.42, 0.56) + (HANG_Y - cardH / 2);
+        } else {
+            const topZoneH = Math.min(440, Math.max(370, window.innerHeight * 0.5));
+            const topZoneWorld = (topZoneH / h) * frustumH;
+            restY = frustumH / 2 - topZoneWorld * 0.30 + (HANG_Y - cardH / 2);
+        }
+
         sim.anchor.set(anchorX, topY, 0);
         sim.rest = Math.max(0.25, (topY - restY) / NODES);
         sim.nodes[0].copy(sim.anchor);

@@ -2858,37 +2858,33 @@ input:focus-visible {
 
 @media (max-width: 992px) {
     .poster-body-with-lanyard {
-        display: flex;
-        flex-direction: column;
-        padding: 0 16px 24px;
-        gap: 12px;
+        display: block;
+        padding: clamp(370px, 50svh, 440px) 16px 24px;
         min-height: auto;
     }
 
     .poster-body-with-lanyard .typo-column {
         max-width: 100%;
-        padding-top: 4px;
+        padding-top: 8px;
     }
 
     .lanyard-column {
-        position: relative;
-        inset: auto;
-        order: -1;
-        z-index: 20;
+        position: absolute;
+        inset: 0;
+        z-index: 30;
         width: 100%;
-        height: clamp(360px, 50svh, 460px);
-        min-height: clamp(360px, 50svh, 460px);
-        pointer-events: auto;
+        height: 100%;
+        pointer-events: none;
     }
 
     .lanyard-mount {
         width: 100%;
         height: 100%;
-        pointer-events: auto;
+        pointer-events: none;
     }
 
     .lanyard-canvas {
-        pointer-events: auto;
+        pointer-events: none;
     }
 
     .lanyard-assembly {
