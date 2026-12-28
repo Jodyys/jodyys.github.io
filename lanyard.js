@@ -42,21 +42,50 @@ import * as THREE from './vendor/three.module.min.js';
     mount.innerHTML = '';
     mount.appendChild(renderer.domElement);
 
+    // Studio Lightbox Environment (PMREM) for realistic chrome metal & clearcoat reflections
+    const buildEnvironment = () => {
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0.035, 0.035, 0.045);
+        const planeGeo = new THREE.PlaneGeometry(1, 1);
+        const addLightPanel = (color, pos, scale, rotZ = 0) => {
+            const col = Array.isArray(color)
+                ? new THREE.Color(color[0], color[1], color[2])
+                : new THREE.Color(color, color, color);
+            const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
+            const mesh = new THREE.Mesh(planeGeo, mat);
+            mesh.position.set(...pos);
+            mesh.scale.set(scale[0], scale[1], 1);
+            mesh.lookAt(0, 0, 0);
+            mesh.rotateZ(rotZ);
+            envScene.add(mesh);
+        };
+        addLightPanel(2.6, [0, 4.5, 8], [9, 4]);
+        addLightPanel(6.0, [-5.5, 0.5, 7], [0.9, 14]);
+        addLightPanel([4.6, 3.2, 2.4], [5, -0.5, 8], [0.6, 14]);
+        addLightPanel(3.5, [0, -1, 9], [24, 0.35], Math.PI / 3);
+        addLightPanel(2.5, [1, 2.5, 9], [24, 0.2], Math.PI / 3);
+        addLightPanel(1.4, [0, 6, -6], [12, 4]);
+        addLightPanel(0.5, [0, -7, 1], [16, 6]);
+        addLightPanel([1.3, 0.92, 0.72], [8, 0, -2], [4, 10]);
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const rt = pmrem.fromScene(envScene, 0.035);
+        pmrem.dispose();
+        return rt;
+    };
+    const envRT = buildEnvironment();
+    scene.environment = envRT.texture;
+
     // Multi-point studio lighting for realistic metal & clearcoat reflections
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1a1d24, 1.35);
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x1a1d24, 1.15);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.85);
-    keyLight.position.set(4.5, 8, 9);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
+    keyLight.position.set(-2.5, 4, 6);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.9);
-    rimLight.position.set(-6, 4, -5);
-    scene.add(rimLight);
-
-    const warmFill = new THREE.DirectionalLight(0xff6b2b, 0.55);
-    warmFill.position.set(4, -5, 5);
-    scene.add(warmFill);
+    const fillLight = new THREE.DirectionalLight(0xffffff, 0.45);
+    fillLight.position.set(3, -1, 4);
+    scene.add(fillLight);
 
     // ------------------------------------------------------------------
     // 2. HIGH-RES PROCEDURAL TEXTURES (CARD FRONT, CARD BACK, WOVEN STRAP)
@@ -548,34 +577,74 @@ import * as THREE from './vendor/three.module.min.js';
     backFace.rotation.y = Math.PI;
     cardGroup.add(backFace);
 
-    // 3D Metal Hardware: Circular Ring + Swivel + Gunmetal Crimp Clamp + Rivet
-    const chromeMat = new THREE.MeshStandardMaterial({
-        color: 0xe2e8f0,
-        metalness: 0.92,
+    // 3D Metal Hardware (Nelson-style tilted chrome ring + separate clipGroup with rounded clasp & hook)
+    const SCALE = cardW / 1.6; // Proportional scale relative to Nelson's 1.6x2.4 card
+    const RING_R = 0.095 * SCALE;
+    const RING_TUBE = 0.0135 * SCALE;
+    const CLIP_R = 0.036 * SCALE;
+    const RING_Y = cardH / 2 - 0.055 * SCALE;
+    const HANG_Y = RING_Y + RING_R;
+
+    const metalMat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color('#d9dce2'),
+        metalness: 1,
         roughness: 0.16
     });
-    const gunmetalMat = new THREE.MeshStandardMaterial({
-        color: 0x64748b,
-        metalness: 0.84,
-        roughness: 0.26
-    });
 
-    const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.03, 14, 28), chromeMat);
-    ringMesh.position.set(0, cardH / 2 + 0.02, 0);
+    const ringMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(RING_R, RING_TUBE, 18, 72),
+        metalMat
+    );
+    ringMesh.rotation.y = Math.PI / 2 - 0.7;
+    ringMesh.position.set(0, RING_Y, 0);
     cardGroup.add(ringMesh);
 
-    const swivelMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.18, 16), chromeMat);
-    swivelMesh.position.set(0, cardH / 2 + 0.19, 0);
-    cardGroup.add(swivelMesh);
+    const drawRoundedRectShape = (path, x, y, w, h, r) => {
+        const cr = Math.max(0, Math.min(r, w / 2, h / 2));
+        const c = cr * 0.4477;
+        path.moveTo(x + cr, y);
+        path.lineTo(x + w - cr, y);
+        path.bezierCurveTo(x + w - c, y, x + w, y + c, x + w, y + cr);
+        path.lineTo(x + w, y + h - cr);
+        path.bezierCurveTo(x + w, y + h - c, x + w - c, y + h, x + w - cr, y + h);
+        path.lineTo(x + cr, y + h);
+        path.bezierCurveTo(x + c, y + h, x, y + h - c, x, y + h - cr);
+        path.lineTo(x, y + cr);
+        path.bezierCurveTo(x, y + c, x + c, y, x + cr, y);
+    };
 
-    const clampMesh = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.16), gunmetalMat);
-    clampMesh.position.set(0, cardH / 2 + 0.41, 0);
-    cardGroup.add(clampMesh);
+    const buildClampGeo = (sw) => {
+        const shape = new THREE.Shape();
+        const w = sw * 1.16;
+        const pad = 0.014 * SCALE;
+        const hh = 0.061 * SCALE;
+        drawRoundedRectShape(shape, -w / 2 + pad, -hh, w - pad * 2, hh * 2, 0.024 * SCALE);
+        const geo = new THREE.ExtrudeGeometry(shape, {
+            depth: 0.02 * SCALE,
+            bevelEnabled: true,
+            bevelThickness: 0.014 * SCALE,
+            bevelSize: 0.014 * SCALE,
+            bevelSegments: 6,
+            curveSegments: 10
+        });
+        geo.translate(0, 0, -0.01 * SCALE);
+        return geo;
+    };
 
-    const rivetMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.18, 16), chromeMat);
-    rivetMesh.rotation.x = Math.PI / 2;
-    rivetMesh.position.set(0, cardH / 2 + 0.41, 0);
-    cardGroup.add(rivetMesh);
+    const STRAP_SEGS = 72;
+    const STRAP_U = [0, 0.07, 0.93, 1];
+    const STRAP_ANGLES = [-0.95, -0.28, 0.28, 0.95];
+    const strapWidthScaled = 0.36 * 0.62 * SCALE;
+
+    const clipGroup = new THREE.Group();
+    const clampMesh = new THREE.Mesh(buildClampGeo(strapWidthScaled), metalMat);
+    clampMesh.position.y = 0.107 * SCALE;
+    const hookMesh = new THREE.Mesh(
+        new THREE.TorusGeometry(CLIP_R, 0.0105 * SCALE, 14, 40),
+        metalMat
+    );
+    clipGroup.add(clampMesh, hookMesh);
+    scene.add(clipGroup);
 
     // Soft ambient drop shadow plane behind the card
     const shadowCanvas = document.createElement('canvas');
@@ -596,54 +665,36 @@ import * as THREE from './vendor/three.module.min.js';
     scene.add(shadowPlane);
 
     // ------------------------------------------------------------------
-    // 4. TRUE 3D THICK FLEXIBLE STRAP GEOMETRY (FRONT + BACK + 2 EDGES)
+    // 4. NELSON-STYLE 72-SEGMENT CURVED-EDGE WOVEN STRAP GEOMETRY
     // ------------------------------------------------------------------
-    const STRAP_SEGS = 32;
-    const STRAP_HALF_W = 0.22;
-    const STRAP_HALF_T = 0.022; // Physical ribbon thickness in 3D
-
-    // 4 vertices per ring (front-left, front-right, back-right, back-left)
-    const strapGeo = new THREE.BufferGeometry();
-    const strapVerts = new Float32Array((STRAP_SEGS + 1) * 4 * 3);
-    const strapUVs = new Float32Array((STRAP_SEGS + 1) * 4 * 2);
-    const strapIndices = [];
-
-    for (let i = 0; i <= STRAP_SEGS; i++) {
-        const v = i / STRAP_SEGS;
-        const base = i * 4;
-        // UV mapping so front & back display full strap texture
-        strapUVs[(base + 0) * 2 + 0] = 0;
-        strapUVs[(base + 0) * 2 + 1] = v;
-        strapUVs[(base + 1) * 2 + 0] = 1;
-        strapUVs[(base + 1) * 2 + 1] = v;
-        strapUVs[(base + 2) * 2 + 0] = 1;
-        strapUVs[(base + 2) * 2 + 1] = v;
-        strapUVs[(base + 3) * 2 + 0] = 0;
-        strapUVs[(base + 3) * 2 + 1] = v;
-
-        if (i < STRAP_SEGS) {
-            const next = (i + 1) * 4;
-            // Front face (0-1)
-            strapIndices.push(base + 0, base + 1, next + 0, base + 1, next + 1, next + 0);
-            // Right edge (1-2)
-            strapIndices.push(base + 1, base + 2, next + 1, base + 2, next + 2, next + 1);
-            // Back face (2-3)
-            strapIndices.push(base + 2, base + 3, next + 2, base + 3, next + 3, next + 2);
-            // Left edge (3-0)
-            strapIndices.push(base + 3, base + 0, next + 3, base + 0, next + 0, next + 3);
+    const buildStrapGeo = (segs) => {
+        const cols = STRAP_U.length;
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(segs * cols * 3), 3));
+        geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(segs * cols * 3), 3));
+        geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(segs * cols * 2), 2));
+        const indices = [];
+        for (let r = 0; r < segs - 1; r++) {
+            for (let c = 0; c < cols - 1; c++) {
+                const i = r * cols + c;
+                indices.push(i, i + cols, i + 1, i + 1, i + cols, i + cols + 1);
+            }
         }
-    }
+        geo.setIndex(indices);
+        return geo;
+    };
 
-    strapGeo.setAttribute('position', new THREE.BufferAttribute(strapVerts, 3));
-    strapGeo.setAttribute('uv', new THREE.BufferAttribute(strapUVs, 2));
-    strapGeo.setIndex(strapIndices);
-
-    const strapMat = new THREE.MeshStandardMaterial({
+    const strapGeo = buildStrapGeo(STRAP_SEGS);
+    const strapMat = new THREE.MeshPhysicalMaterial({
         map: createStrapTexture(),
-        roughness: 0.82,
-        metalness: 0.05
+        roughness: 0.68,
+        sheen: 1,
+        sheenRoughness: 0.42,
+        sheenColor: new THREE.Color(0.32, 0.32, 0.34),
+        side: THREE.DoubleSide
     });
     const strapMesh = new THREE.Mesh(strapGeo, strapMat);
+    strapMesh.frustumCulled = false;
     scene.add(strapMesh);
 
     // ------------------------------------------------------------------
@@ -657,7 +708,6 @@ import * as THREE from './vendor/three.module.min.js';
 
     const ANCHOR = new THREE.Vector3(0, 4.65, 0);
     const ROPE_LENGTH = 3.65;
-    const HANG_Y = cardH / 2 + 0.42;
 
     const physicsConfig = {
         gravity: 1.2,
@@ -1083,48 +1133,108 @@ import * as THREE from './vendor/three.module.min.js';
     ro.observe(mount);
 
     // ------------------------------------------------------------------
-    // 8. CONTINUOUS 3D STRAP MESH UPDATE
+    // 8. NELSON-STYLE CONTINUOUS 3D STRAP & CLIP MESH UPDATE
     // ------------------------------------------------------------------
-    const tangent = new THREE.Vector3();
-    const side = new THREE.Vector3();
-    const normal = new THREE.Vector3();
-    const forward = new THREE.Vector3(0, 0, 1);
+    const curvePoints = Array.from({ length: STRAP_SEGS }, () => new THREE.Vector3());
+    const curveNormals = Array.from({ length: STRAP_SEGS }, () => new THREE.Vector3());
+    const profileTrig = STRAP_ANGLES.map((a) => [Math.cos(a), Math.sin(a)]);
+    const curveControl = [];
+    const ptR = new THREE.Vector3();
+    const ptZ = new THREE.Vector3();
+    const spline = new THREE.CatmullRomCurve3(curveControl, false, 'centripetal');
+    const basisHelper = {
+        tangent: new THREE.Vector3(),
+        toCamera: new THREE.Vector3(),
+        basis: new THREE.Matrix4(),
+        up: new THREE.Vector3(),
+        across: new THREE.Vector3(),
+        facing: new THREE.Vector3(),
+        end: new THREE.Vector3()
+    };
 
     function updateStrapMesh() {
-        const curve = new THREE.CatmullRomCurve3(sim.nodes, false, 'centripetal');
-        const posAttr = strapGeo.attributes.position;
+        const endNode = sim.nodes[NODES];
+        const offsetTop = 0.236 * SCALE;
+        const offsetZ = 0.0885 * SCALE;
+        let idx = NODES - 1;
+        while (idx > 0 && sim.nodes[idx].distanceTo(endNode) < offsetTop * 1.1) idx--;
+        const upDir = basisHelper.up.subVectors(sim.nodes[idx], endNode);
+        if (upDir.lengthSq() < 1e-8) upDir.set(0, 1, 0).applyQuaternion(sim.body.quaternion);
+        upDir.normalize();
+        ptR.copy(endNode).addScaledVector(upDir, offsetTop);
+        ptZ.copy(endNode).addScaledVector(upDir, offsetZ);
+        curveControl.length = 0;
+        for (let i = 0; i <= idx; i++) curveControl.push(sim.nodes[i]);
+        curveControl.push(ptR, ptZ);
+        spline.updateArcLengths();
+        const maxSeg = STRAP_SEGS - 1;
+        for (let i = 0; i < STRAP_SEGS; i++) spline.getPointAt(i / maxSeg, curvePoints[i]);
 
-        for (let i = 0; i <= STRAP_SEGS; i++) {
-            const t = i / STRAP_SEGS;
-            const pt = curve.getPoint(t);
-            curve.getTangent(t, tangent);
+        const totalLen = spline.getLength();
+        const twistRatio = 1 - ptR.distanceTo(ptZ) / Math.max(totalLen, 0.001);
+        const posAttr = strapGeo.getAttribute('position');
+        const normAttr = strapGeo.getAttribute('normal');
+        const uvAttr = strapGeo.getAttribute('uv');
+        const cols = STRAP_U.length;
+        const restTotal = sim.rest * NODES;
+        const vMax = restTotal / (strapWidthScaled * 2.2);
+        const widthPinch =
+            strapWidthScaled / Math.pow(Math.max(1, totalLen / Math.max(restTotal, 0.001)), 0.35);
+        const { tangent, toCamera, across, facing } = basisHelper;
 
-            side.crossVectors(tangent, forward);
-            if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
-            side.normalize();
-            normal.crossVectors(side, tangent).normalize();
-
-            const twist = -sim.twist * Math.pow(t, 1.3);
-            const cosT = Math.cos(twist);
-            const sinT = Math.sin(twist);
-
-            const sx = (side.x * cosT + normal.x * sinT) * STRAP_HALF_W;
-            const sy = (side.y * cosT + normal.y * sinT) * STRAP_HALF_W;
-            const sz = (side.z * cosT + normal.z * sinT) * STRAP_HALF_W;
-
-            const nx = (-side.x * sinT + normal.x * cosT) * STRAP_HALF_T;
-            const ny = (-side.y * sinT + normal.y * cosT) * STRAP_HALF_T;
-            const nz = (-side.z * sinT + normal.z * cosT) * STRAP_HALF_T;
-
-            const base = i * 4;
-            posAttr.setXYZ(base + 0, pt.x - sx + nx, pt.y - sy + ny, pt.z - sz + nz);
-            posAttr.setXYZ(base + 1, pt.x + sx + nx, pt.y + sy + ny, pt.z + sz + nz);
-            posAttr.setXYZ(base + 2, pt.x + sx - nx, pt.y + sy - ny, pt.z + sz - nz);
-            posAttr.setXYZ(base + 3, pt.x - sx - nx, pt.y - sy - ny, pt.z - sz - nz);
+        for (let i = 0; i < STRAP_SEGS; i++) {
+            tangent.subVectors(
+                curvePoints[Math.min(maxSeg, i + 1)],
+                curvePoints[Math.max(0, i - 1)]
+            );
+            if (tangent.lengthSq() < 1e-12) tangent.set(0, -1, 0);
+            tangent.normalize();
+            toCamera.subVectors(camera.position, curvePoints[i]).normalize();
+            const binorm = curveNormals[i].crossVectors(toCamera, tangent);
+            if (binorm.lengthSq() < 1e-10) {
+                binorm.copy(i > 0 ? curveNormals[i - 1] : scratch.a.set(1, 0, 0));
+            }
+            binorm.normalize();
+            if (i > 0 && binorm.dot(curveNormals[i - 1]) < 0) binorm.negate();
+            const tw = -sim.twist * Math.pow(Math.min(1, i / maxSeg / twistRatio), 1.3);
+            facing.crossVectors(tangent, binorm);
+            across.copy(binorm).multiplyScalar(Math.cos(tw)).addScaledVector(facing, Math.sin(tw));
+            facing.crossVectors(tangent, across);
+            const pt = curvePoints[i];
+            const vCoord = (1 - i / maxSeg) * vMax;
+            for (let c = 0; c < cols; c++) {
+                const vIdx = i * cols + c;
+                const off = (STRAP_U[c] - 0.5) * widthPinch;
+                const [cs, sn] = profileTrig[c];
+                posAttr.setXYZ(
+                    vIdx,
+                    pt.x + across.x * off,
+                    pt.y + across.y * off,
+                    pt.z + across.z * off
+                );
+                normAttr.setXYZ(
+                    vIdx,
+                    facing.x * cs + across.x * sn,
+                    facing.y * cs + across.y * sn,
+                    facing.z * cs + across.z * sn
+                );
+                uvAttr.setXY(vIdx, STRAP_U[c], vCoord);
+            }
         }
 
+        basisHelper.end.copy(across);
         posAttr.needsUpdate = true;
-        strapGeo.computeVertexNormals();
+        normAttr.needsUpdate = true;
+        uvAttr.needsUpdate = true;
+
+        across
+            .copy(basisHelper.end)
+            .addScaledVector(upDir, -basisHelper.end.dot(upDir))
+            .normalize();
+        facing.crossVectors(across, upDir).normalize();
+        basisHelper.basis.makeBasis(across, upDir, facing);
+        clipGroup.quaternion.setFromRotationMatrix(basisHelper.basis);
+        clipGroup.position.copy(endNode);
     }
 
     // ------------------------------------------------------------------
