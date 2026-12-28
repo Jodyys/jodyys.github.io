@@ -647,176 +647,422 @@ import * as THREE from './vendor/three.module.min.js';
     scene.add(strapMesh);
 
     // ------------------------------------------------------------------
-    // 5. VERLET ROPE PHYSICS (NELSON-STYLE WEIGHTED PENDULUM & DROP-IN)
+    // 5. NELSON-STYLE XPBD RIGID-BODY QUATERNION LANYARD PHYSICS
     // ------------------------------------------------------------------
-    const NUM_NODES = 12;
-    const CONSTRAINT_ITERS = 24;
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const NODES = 4;
+    const NODE_MASS_INV = 20;
+    const SUBSTEP_DT = 1 / 480;
+    const SOLVER_ITERS = 2;
+
     const ANCHOR = new THREE.Vector3(0, 4.65, 0);
     const ROPE_LENGTH = 3.65;
-    const SEG_LEN = ROPE_LENGTH / (NUM_NODES - 1);
-    const GRAVITY = -30.0;
-    const DAMPING = 0.986; // Lively, weighted pendulum decay like nelkuadjo.vercel.app
+    const HANG_Y = cardH / 2 + 0.42;
 
-    const nodes = [];
-    for (let i = 0; i < NUM_NODES; i++) {
-        const t = i / (NUM_NODES - 1);
-        // Natural drop-in swing on load (starts offset right & raised)
-        const initX = prefersReducedMotion ? ANCHOR.x : ANCHOR.x + t * 0.95;
-        const initY = prefersReducedMotion ? ANCHOR.y - i * SEG_LEN : ANCHOR.y - i * SEG_LEN * 0.88;
-        nodes.push({
-            x: initX,
-            y: initY,
-            z: 0,
-            oldX: initX,
-            oldY: initY,
-            oldZ: 0,
-            pinned: i === 0
-        });
-    }
+    const physicsConfig = {
+        gravity: 1.2,
+        damping: 0.35,
+        elasticity: 0.7,
+        breeze: prefersReducedMotion ? 0 : 0.1,
+        autoFlip: !prefersReducedMotion
+    };
 
-    // 3D Rotational State: free 360° Y-spin on swivel (shows back QR/barcode), bounded X/Z tilt
-    const MAX_ROT_X = 0.36;
-    const MAX_ROT_Z = 0.68;
+    const makeVecs = () => Array.from({ length: NODES + 1 }, () => new THREE.Vector3());
+    const sim = {
+        nodes: makeVecs(),
+        previous: makeVecs(),
+        velocities: makeVecs(),
+        lengths: new Float64Array(NODES),
+        impulses: new Float64Array(NODES),
+        rest: ROPE_LENGTH / NODES,
+        anchor: ANCHOR.clone(),
+        body: {
+            position: new THREE.Vector3(),
+            previous: new THREE.Vector3(),
+            velocity: new THREE.Vector3(),
+            quaternion: new THREE.Quaternion(),
+            previousQuaternion: new THREE.Quaternion(),
+            angular: new THREE.Vector3(),
+            mass: 1,
+            inverseInertia: new THREE.Vector3(
+                12 / (cardH * cardH + cardDepth * cardDepth),
+                12 / (cardW * cardW + cardDepth * cardDepth),
+                12 / (cardW * cardW + cardH * cardH)
+            ),
+            hang: new THREE.Vector3(0, HANG_Y, 0)
+        },
+        grab: null,
+        turn: 0,
+        twist: 0,
+        twistRaw: 0
+    };
 
-    let rotX = 0;
-    let rotY = prefersReducedMotion ? 0 : -Math.PI * 0.45; // Initial drop-in twist
-    let velRotY = prefersReducedMotion ? 0 : 0.14;
-    let rotZ = prefersReducedMotion ? 0 : 0.2;
-    let velRotZ = 0;
+    const scratch = {
+        a: new THREE.Vector3(),
+        b: new THREE.Vector3(),
+        c: new THREE.Vector3(),
+        d: new THREE.Vector3(),
+        e: new THREE.Vector3(),
+        f: new THREE.Vector3(),
+        g: new THREE.Vector3(),
+        pin: new THREE.Vector3(),
+        q: new THREE.Quaternion(),
+        r: new THREE.Quaternion()
+    };
+
+    const applyWorldInertia = (body, vec, out) => {
+        scratch.r.copy(body.quaternion).invert();
+        out.copy(vec).applyQuaternion(scratch.r);
+        out.set(
+            out.x * body.inverseInertia.x,
+            out.y * body.inverseInertia.y,
+            out.z * body.inverseInertia.z
+        );
+        return out.applyQuaternion(body.quaternion);
+    };
+
+    const integrateQuat = (q, omegaDt) => {
+        const { x, y, z, w } = q;
+        q.x += 0.5 * (omegaDt.x * w + omegaDt.y * z - omegaDt.z * y);
+        q.y += 0.5 * (omegaDt.y * w + omegaDt.z * x - omegaDt.x * z);
+        q.z += 0.5 * (omegaDt.z * w + omegaDt.x * y - omegaDt.y * x);
+        q.w += 0.5 * (-omegaDt.x * x - omegaDt.y * y - omegaDt.z * z);
+        q.normalize();
+    };
+
+    const effectiveInvMass = (body, arm, dir) => {
+        const cross = scratch.c.crossVectors(arm, dir);
+        return 1 / body.mass + cross.dot(applyWorldInertia(body, cross, scratch.d));
+    };
+
+    const applyBodyImpulse = (body, arm, impulse) => {
+        body.position.addScaledVector(impulse, 1 / body.mass);
+        integrateQuat(
+            body.quaternion,
+            applyWorldInertia(body, scratch.e.crossVectors(arm, impulse), scratch.f)
+        );
+    };
+
+    const solveSegment = (s, idx, dt, params) => {
+        const { nodes, body } = s;
+        const p0 = nodes[idx];
+        const w0 = idx === 0 ? 0 : NODE_MASS_INV;
+        const isLast = idx === NODES - 1;
+        const arm = scratch.g;
+        let p1 = nodes[idx + 1];
+        if (isLast) {
+            arm.copy(body.hang).applyQuaternion(body.quaternion);
+            p1 = scratch.b.copy(body.position).add(arm);
+        }
+        const delta = scratch.a.subVectors(p1, p0);
+        const dist = delta.length();
+        const stretch = dist - s.rest;
+        if (stretch <= 0 || dist < 1e-9) return;
+        const dir = delta.divideScalar(dist);
+        const w1 = isLast ? effectiveInvMass(body, arm, dir) : NODE_MASS_INV;
+        const relVel = (dist - s.lengths[idx]) / dt;
+        const force =
+            (params.hold * Math.tanh((params.stiffness * stretch) / params.hold) +
+                params.spring * stretch +
+                params.bandDamping * Math.max(0, relVel)) *
+                dt *
+                dt -
+            s.impulses[idx];
+        if (force <= 0) return;
+        const imp = Math.min(stretch / (w0 + w1), force);
+        s.impulses[idx] += imp;
+        if (w0) p0.addScaledVector(dir, imp * w0);
+        if (isLast) applyBodyImpulse(body, arm, dir.multiplyScalar(-imp));
+        else p1.addScaledVector(dir, -imp * w1);
+    };
+
+    const solveGrab = (body, grab, targetPin) => {
+        const arm = scratch.g.copy(grab.local).applyQuaternion(body.quaternion);
+        const err = scratch.a.copy(targetPin).sub(body.position).sub(arm);
+        const dist = err.length();
+        if (dist < 1e-9) return;
+        const dir = err.divideScalar(dist);
+        const mag = dist / effectiveInvMass(body, arm, dir);
+        applyBodyImpulse(body, arm, dir.multiplyScalar(mag));
+    };
+
+    const resetSim = (withIntroDrop) => {
+        const { nodes, previous, velocities, body, anchor } = sim;
+        nodes[0].copy(anchor);
+        for (let i = 1; i <= NODES; i++) {
+            nodes[i].copy(nodes[i - 1]);
+            if (withIntroDrop) nodes[i].x += sim.rest;
+            else nodes[i].y -= sim.rest;
+        }
+        body.quaternion.identity();
+        if (withIntroDrop) {
+            body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+        }
+        body.hang.set(0, HANG_Y, 0);
+        const arm = scratch.a.copy(body.hang).applyQuaternion(body.quaternion);
+        body.position.copy(nodes[NODES]).sub(arm);
+        body.previous.copy(body.position);
+        body.previousQuaternion.copy(body.quaternion);
+        body.velocity.set(0, 0, 0);
+        body.angular.set(0, 0, 0);
+        if (withIntroDrop) {
+            body.velocity.set(-4.5, -1.5, 0);
+            body.angular.z = -5.5;
+        }
+        for (let i = 0; i <= NODES; i++) {
+            previous[i].copy(nodes[i]);
+            velocities[i].set(0, 0, 0);
+        }
+        sim.lengths.fill(sim.rest);
+        sim.turn = 0;
+        sim.twist = 0;
+        sim.twistRaw = 0;
+    };
+
+    resetSim(!prefersReducedMotion);
+
+    const getPhysicsParams = () => {
+        const g = 40 * physicsConfig.gravity;
+        const n = Math.max(g, 20);
+        const el = physicsConfig.elasticity;
+        const da = physicsConfig.damping;
+        return {
+            gravity: g,
+            hold: n * lerp(2.2, 5.5, el),
+            stiffness: n * 10 * NODES,
+            spring: n * lerp(0.1, 0.4, el) * NODES,
+            bandDamping: n * lerp(0.3, 0.08, el) * NODES,
+            linearDrag: 0.25 * Math.pow(16, da),
+            angularDrag: 0.5 * Math.pow(12, da),
+            air: 0.15,
+            broadside: 0.5,
+            spinAir: 0.03,
+            nodeDrag: 2,
+            nodeAir: 0.2,
+            twist: 30,
+            twistDamping: 3,
+            grip: 40,
+            gripDamping: 6,
+            breeze: physicsConfig.breeze
+        };
+    };
+
+    const stepPhysics = (dt, params, elapsed) => {
+        const steps = Math.max(1, Math.ceil(dt / SUBSTEP_DT - 1e-6));
+        const h = dt / steps;
+        const { nodes, previous, velocities, body } = sim;
+        const windX =
+            params.breeze *
+            (Math.sin(elapsed * 0.53) * 0.7 + Math.sin(elapsed * 1.31 + 1.7) * 0.3) *
+            3;
+        const windZ = params.breeze * Math.sin(elapsed * 0.37 + 0.6) * 2;
+        const grab = sim.grab;
+        const pin = scratch.pin;
+        const nodeDecay = Math.exp(-params.nodeDrag * h);
+        const linDecay = Math.exp(-params.linearDrag * h);
+        const angDecay = Math.exp(-params.angularDrag * h);
+
+        for (let s = 0; s < steps; s++) {
+            for (let i = 1; i < NODES; i++) {
+                const v = velocities[i];
+                v.y -= params.gravity * h;
+                v.x += windX * h;
+                v.z += windZ * h;
+                previous[i].copy(nodes[i]);
+                nodes[i].addScaledVector(v, h);
+            }
+
+            body.previous.copy(body.position);
+            body.previousQuaternion.copy(body.quaternion);
+            const q = body.quaternion;
+
+            if (grab) {
+                const dq = scratch.q.copy(grab.rotation).multiply(scratch.r.copy(q).invert());
+                if (dq.w < 0) dq.set(-dq.x, -dq.y, -dq.z, -dq.w);
+                const torque = scratch.a.set(dq.x, dq.y, dq.z).multiplyScalar(2 * params.grip);
+                torque.addScaledVector(body.angular, -params.gripDamping);
+                body.angular.addScaledVector(applyWorldInertia(body, torque, scratch.b), h);
+            }
+
+            const upAxis = scratch.a.set(0, 1, 0).applyQuaternion(q);
+            const proj = scratch.b.set(
+                -upAxis.x * upAxis.z,
+                -upAxis.y * upAxis.z,
+                1 - upAxis.z * upAxis.z
+            );
+            if (proj.lengthSq() > 0.001) {
+                const fwd = scratch.d.set(0, 0, 1).applyQuaternion(q);
+                const angle = Math.atan2(
+                    scratch.e.crossVectors(proj, fwd).dot(upAxis),
+                    proj.dot(fwd)
+                );
+                let diff = angle - sim.twistRaw;
+                if (diff > Math.PI) diff -= Math.PI * 2;
+                else if (diff < -Math.PI) diff += Math.PI * 2;
+                sim.twist += diff;
+                sim.twistRaw = angle;
+            }
+
+            if (!grab) {
+                const spin = body.angular.dot(upAxis);
+                body.angular.addScaledVector(
+                    upAxis,
+                    (params.twist * (sim.turn - sim.twist) - params.twistDamping * spin) * h
+                );
+            }
+
+            body.velocity.y -= params.gravity * h;
+            body.velocity.x += windX * 0.35 * h;
+            body.velocity.z += windZ * 0.35 * h;
+            body.position.addScaledVector(body.velocity, h);
+            integrateQuat(body.quaternion, scratch.f.copy(body.angular).multiplyScalar(h));
+
+            sim.impulses.fill(0);
+            if (grab) pin.lerpVectors(grab.from, grab.target, (s + 1) / steps);
+
+            for (let it = 0; it < SOLVER_ITERS; it++) {
+                for (let i = 0; i < NODES; i++) solveSegment(sim, i, h, params);
+                if (grab) solveGrab(body, grab, pin);
+            }
+
+            for (let i = 1; i < NODES; i++) {
+                const v = velocities[i]
+                    .subVectors(nodes[i], previous[i])
+                    .divideScalar(h)
+                    .multiplyScalar(nodeDecay);
+                v.multiplyScalar(1 / (1 + params.nodeAir * v.length() * h));
+            }
+
+            body.velocity.subVectors(body.position, body.previous).divideScalar(h);
+            const dq = scratch.q
+                .copy(body.previousQuaternion)
+                .invert()
+                .premultiply(body.quaternion);
+            body.angular.set(dq.x, dq.y, dq.z).multiplyScalar((2 / h) * (dq.w < 0 ? -1 : 1));
+
+            const normal = scratch.a.set(0, 0, 1).applyQuaternion(body.quaternion);
+            const vNorm = body.velocity.dot(normal);
+            const vTang = scratch.b.copy(body.velocity).addScaledVector(normal, -vNorm);
+            vTang.multiplyScalar(1 / (1 + params.air * vTang.length() * h));
+            body.velocity
+                .copy(vTang)
+                .addScaledVector(normal, vNorm / (1 + params.broadside * Math.abs(vNorm) * h))
+                .multiplyScalar(linDecay);
+            body.angular.multiplyScalar(angDecay / (1 + params.spinAir * body.angular.length() * h));
+
+            if (body.velocity.lengthSq() > 3600) body.velocity.setLength(60);
+            if (body.angular.lengthSq() > 1600) body.angular.setLength(40);
+
+            nodes[NODES].copy(body.hang).applyQuaternion(body.quaternion).add(body.position);
+            for (let i = 0; i < NODES; i++) sim.lengths[i] = nodes[i].distanceTo(nodes[i + 1]);
+        }
+
+        if (grab) grab.from.copy(grab.target);
+    };
 
     // ------------------------------------------------------------------
-    // 6. POINTER INTERACTION (ELASTIC PULL-AND-FLING + 360° SPIN)
+    // 6. POINTER INTERACTION (DRAG, ELASTIC THROW & CLICK-TO-FLIP)
     // ------------------------------------------------------------------
     const raycaster = new THREE.Raycaster();
     const pointerNDC = new THREE.Vector2();
-    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-    const dragHit = new THREE.Vector3();
-    const grabOffset = new THREE.Vector3();
-    const dragTarget = new THREE.Vector3(ANCHOR.x, ANCHOR.y - ROPE_LENGTH, 0);
+    let clickDownInfo = null;
+    let isHoveringCard = false;
 
-    let isDragging = false;
-    let activePointerId = null;
-    let pointerDownPos = { x: 0, y: 0 };
-    let totalDragDist = 0;
-    let lastClient = { x: 0, y: 0 };
-    let releaseVel = { x: 0, y: 0 };
-
-    function setPointerNDC(clientX, clientY) {
+    const updateRay = (e) => {
         const rect = renderer.domElement.getBoundingClientRect();
-        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-    }
-
-    function hitCard(clientX, clientY) {
-        setPointerNDC(clientX, clientY);
+        pointerNDC.set(
+            ((e.clientX - rect.left) / rect.width) * 2 - 1,
+            -((e.clientY - rect.top) / rect.height) * 2 + 1
+        );
         raycaster.setFromCamera(pointerNDC, camera);
-        return raycaster.intersectObjects([coreMesh, frontFace, backFace, clampMesh, ringMesh], false).length > 0;
-    }
+    };
+
+    const hitTestCard = () => {
+        cardGroup.updateMatrixWorld();
+        return (
+            raycaster.intersectObjects([coreMesh, frontFace, backFace, clampMesh, ringMesh], false)[0] ||
+            null
+        );
+    };
+
+    const flipCard = (hitPoint, impulseStrength = 9) => {
+        const body = sim.body;
+        const upAxis = scratch.a.set(0, 1, 0).applyQuaternion(body.quaternion);
+        let dir = sim.turn > 0 ? -1 : 1;
+        if (sim.turn === 0) {
+            const toCam = scratch.c.subVectors(hitPoint, camera.position).normalize();
+            dir = scratch.b.subVectors(hitPoint, body.position).cross(toCam).dot(upAxis) < 0 ? -1 : 1;
+        }
+        sim.turn = sim.turn === 0 ? Math.PI * dir : 0;
+        body.angular.addScaledVector(upAxis, impulseStrength * dir);
+    };
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
-        if (isDragging || !hitCard(e.clientX, e.clientY)) return;
-        isDragging = true;
-        activePointerId = e.pointerId;
-        pointerDownPos = { x: e.clientX, y: e.clientY };
-        totalDragDist = 0;
-        lastClient = { x: e.clientX, y: e.clientY };
-        releaseVel = { x: 0, y: 0 };
-
-        renderer.domElement.setPointerCapture(e.pointerId);
-        renderer.domElement.classList.add('grabbing');
-
-        setPointerNDC(e.clientX, e.clientY);
-        raycaster.setFromCamera(pointerNDC, camera);
-        raycaster.ray.intersectPlane(dragPlane, dragHit);
-
-        const tip = nodes[NUM_NODES - 1];
-        grabOffset.set(tip.x - dragHit.x, tip.y - dragHit.y, 0);
-        dragTarget.set(tip.x, tip.y, 0);
+        if (e.button > 0) return;
+        updateRay(e);
+        const hit = hitTestCard();
+        if (hit) {
+            sim.grab = {
+                local: hit.point
+                    .clone()
+                    .sub(sim.body.position)
+                    .applyQuaternion(sim.body.quaternion.clone().invert()),
+                rotation: sim.body.quaternion.clone(),
+                reach: hit.distance,
+                from: hit.point.clone(),
+                target: hit.point.clone()
+            };
+            clickDownInfo = {
+                x: e.clientX,
+                y: e.clientY,
+                time: performance.now(),
+                point: hit.point.clone()
+            };
+            renderer.domElement.setPointerCapture?.(e.pointerId);
+            renderer.domElement.classList.add('grabbing');
+            e.preventDefault();
+        }
     });
 
     renderer.domElement.addEventListener('pointermove', (e) => {
-        if (isDragging && e.pointerId === activePointerId) {
-            const stepX = e.clientX - lastClient.x;
-            const stepY = e.clientY - lastClient.y;
-            totalDragDist += Math.hypot(stepX, stepY);
-            lastClient = { x: e.clientX, y: e.clientY };
-
-            setPointerNDC(e.clientX, e.clientY);
-            raycaster.setFromCamera(pointerNDC, camera);
-            if (raycaster.ray.intersectPlane(dragPlane, dragHit)) {
-                let tx = dragHit.x + grabOffset.x;
-                let ty = dragHit.y + grabOffset.y;
-
-                // Allow elastic stretch up to 1.55x rope length so it can be pulled & flung ("mental")
-                const rx = tx - ANCHOR.x;
-                const ry = ty - ANCHOR.y;
-                const maxRadius = ROPE_LENGTH * 1.55;
-                const dist = Math.hypot(rx, ry);
-                if (dist > maxRadius) {
-                    const s = maxRadius / dist;
-                    tx = ANCHOR.x + rx * s;
-                    ty = ANCHOR.y + ry * s;
-                }
-                ty = Math.min(ANCHOR.y - 0.65, ty);
-
-                dragTarget.set(tx, ty, 0);
+        updateRay(e);
+        if (sim.grab) {
+            if (
+                clickDownInfo &&
+                Math.hypot(e.clientX - clickDownInfo.x, e.clientY - clickDownInfo.y) > 6
+            ) {
+                clickDownInfo = null;
             }
-
-            // Responsive 360° Y-spin torque from horizontal drag
-            velRotY += THREE.MathUtils.clamp(stepX * 0.0042, -0.18, 0.18);
-            return;
+            raycaster.ray.at(sim.grab.reach, sim.grab.target);
+        } else if (e.pointerType !== 'touch') {
+            isHoveringCard = !!hitTestCard();
+            renderer.domElement.classList.toggle('can-grab', isHoveringCard);
         }
-
-        renderer.domElement.classList.toggle('can-grab', hitCard(e.clientX, e.clientY));
     });
 
-    function releaseDrag(e) {
-        if (!isDragging || e.pointerId !== activePointerId) return;
-        isDragging = false;
-        renderer.domElement.classList.remove('grabbing');
-        try {
-            renderer.domElement.releasePointerCapture(e.pointerId);
-        } catch {
-            // Ignore
+    const releaseGrab = (e) => {
+        if (sim.grab) {
+            sim.grab = null;
+            if (
+                clickDownInfo &&
+                e.type === 'pointerup' &&
+                performance.now() - clickDownInfo.time < 450
+            ) {
+                flipCard(clickDownInfo.point);
+            }
+            clickDownInfo = null;
+            renderer.domElement.releasePointerCapture?.(e.pointerId);
+            renderer.domElement.classList.remove('grabbing');
+            renderer.domElement.classList.toggle(
+                'can-grab',
+                isHoveringCard && e.pointerType !== 'touch'
+            );
         }
-        activePointerId = null;
+    };
 
-        const tip = nodes[NUM_NODES - 1];
-
-        // Quick tap without dragging -> crisp 360° spin to show back QR/barcode
-        if (totalDragDist < 10) {
-            velRotY += 0.34;
-            tip.oldX = tip.x - 0.06;
-            return;
-        }
-
-        // Elastic snap-back ("mental") impulse if stretched beyond natural rope length
-        const rx = tip.x - ANCHOR.x;
-        const ry = tip.y - ANCHOR.y;
-        const dist = Math.hypot(rx, ry) || 0.0001;
-        let snapVx = 0;
-        let snapVy = 0;
-        if (dist > ROPE_LENGTH) {
-            const stretch = dist - ROPE_LENGTH;
-            const snapStrength = Math.min(stretch * 0.28, 0.42);
-            snapVx = -(rx / dist) * snapStrength;
-            snapVy = -(ry / dist) * snapStrength;
-            // Add natural spin burst on elastic snap-back
-            velRotY += (rx >= 0 ? -1 : 1) * Math.min(stretch * 0.16, 0.28);
-        }
-
-        // Fling release momentum + elastic rebound
-        const cvx = THREE.MathUtils.clamp(releaseVel.x * 1.35 + snapVx, -0.68, 0.68);
-        const cvy = THREE.MathUtils.clamp(releaseVel.y * 1.25 + snapVy, -0.58, 0.58);
-        tip.oldX = tip.x - cvx;
-        tip.oldY = tip.y - cvy;
-
-        // Carry fling velocity into 360° spin
-        velRotY += THREE.MathUtils.clamp(cvx * 0.55, -0.28, 0.28);
-    }
-
-    renderer.domElement.addEventListener('pointerup', releaseDrag);
-    renderer.domElement.addEventListener('pointercancel', releaseDrag);
+    renderer.domElement.addEventListener('pointerup', releaseGrab);
+    renderer.domElement.addEventListener('pointercancel', releaseGrab);
+    renderer.domElement.addEventListener('lostpointercapture', releaseGrab);
 
     // ------------------------------------------------------------------
     // 7. RESPONSIVE RESIZE
@@ -837,110 +1083,28 @@ import * as THREE from './vendor/three.module.min.js';
     ro.observe(mount);
 
     // ------------------------------------------------------------------
-    // 8. VERLET STEP + CONTINUOUS 3D STRAP-TO-CLAMP CONNECTION
+    // 8. CONTINUOUS 3D STRAP MESH UPDATE
     // ------------------------------------------------------------------
-    const curvePts = Array.from({ length: NUM_NODES }, () => new THREE.Vector3());
     const tangent = new THREE.Vector3();
     const side = new THREE.Vector3();
     const normal = new THREE.Vector3();
     const forward = new THREE.Vector3(0, 0, 1);
-    const clampAttachLocal = new THREE.Vector3(0, cardH / 2 + 0.42, 0);
-    const clampAttachWorld = new THREE.Vector3();
-
-    function stepVerlet(dt, elapsed) {
-        const dtSq = dt * dt;
-
-        // Weighted follow lag when dragging
-        if (isDragging) {
-            const tip = nodes[NUM_NODES - 1];
-            const prevX = tip.x;
-            const prevY = tip.y;
-            const follow = Math.min(1, 20 * dt);
-            tip.x += (dragTarget.x - tip.x) * follow;
-            tip.y += (dragTarget.y - tip.y) * follow;
-            tip.oldX = prevX;
-            tip.oldY = prevY;
-            releaseVel.x = releaseVel.x * 0.45 + (tip.x - prevX) * 0.55;
-            releaseVel.y = releaseVel.y * 0.45 + (tip.y - prevY) * 0.55;
-        }
-
-        for (let i = 1; i < NUM_NODES; i++) {
-            const n = nodes[i];
-            if (isDragging && i === NUM_NODES - 1) continue;
-
-            const vx = THREE.MathUtils.clamp((n.x - n.oldX) * DAMPING, -0.75, 0.75);
-            const vy = THREE.MathUtils.clamp((n.y - n.oldY) * DAMPING, -0.75, 0.75);
-
-            n.oldX = n.x;
-            n.oldY = n.y;
-
-            // Subtle organic air-current sway at equilibrium
-            let idleAx = 0;
-            if (!prefersReducedMotion && !isDragging && i === NUM_NODES - 1) {
-                idleAx = Math.sin(elapsed * 0.95) * 0.36;
-            }
-
-            n.x += vx + idleAx * dtSq;
-            n.y += vy + GRAVITY * dtSq;
-        }
-
-        // Strict constant-length constraint relaxation
-        for (let iter = 0; iter < CONSTRAINT_ITERS; iter++) {
-            nodes[0].x = ANCHOR.x;
-            nodes[0].y = ANCHOR.y;
-
-            for (let i = 0; i < NUM_NODES - 1; i++) {
-                const a = nodes[i];
-                const b = nodes[i + 1];
-                const dx = b.x - a.x;
-                const dy = b.y - a.y;
-                const dist = Math.hypot(dx, dy) || 0.0001;
-                const diff = (dist - SEG_LEN) / dist;
-
-                const aFixed = a.pinned;
-                const bFixed = isDragging && i + 1 === NUM_NODES - 1;
-
-                if (aFixed && bFixed) continue;
-                if (aFixed) {
-                    b.x -= dx * diff;
-                    b.y -= dy * diff;
-                } else if (bFixed) {
-                    a.x += dx * diff;
-                    a.y += dy * diff;
-                } else {
-                    const half = diff * 0.5;
-                    a.x += dx * half;
-                    a.y += dy * half;
-                    b.x -= dx * half;
-                    b.y -= dy * half;
-                }
-            }
-        }
-    }
 
     function updateStrapMesh() {
-        clampAttachWorld.copy(clampAttachLocal).applyEuler(cardGroup.rotation).add(cardGroup.position);
-
-        for (let i = 0; i < NUM_NODES - 1; i++) {
-            curvePts[i].set(nodes[i].x, nodes[i].y, nodes[i].z);
-        }
-        curvePts[NUM_NODES - 1].copy(clampAttachWorld);
-
-        const curve = new THREE.CatmullRomCurve3(curvePts);
+        const curve = new THREE.CatmullRomCurve3(sim.nodes, false, 'centripetal');
         const posAttr = strapGeo.attributes.position;
-
-        // Swivel absorbs full 360° card rotation; fabric twists organically without pinching
-        const strapTwistMax = Math.sin(rotY) * 0.52;
 
         for (let i = 0; i <= STRAP_SEGS; i++) {
             const t = i / STRAP_SEGS;
             const pt = curve.getPoint(t);
             curve.getTangent(t, tangent);
 
-            side.crossVectors(tangent, forward).normalize();
+            side.crossVectors(tangent, forward);
+            if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
+            side.normalize();
             normal.crossVectors(side, tangent).normalize();
 
-            const twist = strapTwistMax * t;
+            const twist = -sim.twist * Math.pow(t, 1.3);
             const cosT = Math.cos(twist);
             const sinT = Math.sin(twist);
 
@@ -964,11 +1128,13 @@ import * as THREE from './vendor/three.module.min.js';
     }
 
     // ------------------------------------------------------------------
-    // 9. ANIMATION LOOP (NELSON-STYLE 360° SPIN + WEIGHTED PENDULUM)
+    // 9. ANIMATION LOOP (AUTO-FLIP + TAB-VISIBILITY PAUSE)
     // ------------------------------------------------------------------
     let rafId = null;
     let lastTime = performance.now();
     let elapsed = 0;
+    let nextAutoFlip = 6 + Math.random() * 5;
+    let autoFlipped = false;
 
     function animate(now) {
         if (document.hidden) {
@@ -976,54 +1142,34 @@ import * as THREE from './vendor/three.module.min.js';
             return;
         }
         rafId = requestAnimationFrame(animate);
-        const dt = Math.min((now - lastTime) / 1000, 0.025);
+        const dt = Math.min(1 / 30, Math.max(1 / 240, (now - lastTime) / 1000));
         lastTime = now;
         elapsed += dt;
 
-        stepVerlet(dt, elapsed);
-
-        const tip = nodes[NUM_NODES - 1];
-        const prev = nodes[NUM_NODES - 2];
-
-        const segAngle = Math.atan2(tip.x - prev.x, Math.max(0.08, prev.y - tip.y));
-        const targetRotZ = THREE.MathUtils.clamp(segAngle * 0.85, -MAX_ROT_Z, MAX_ROT_Z);
-        const tipVx = tip.x - tip.oldX;
-        const tipVy = tip.y - tip.oldY;
-
-        if (!isDragging) {
-            velRotZ += (targetRotZ - rotZ) * 20 * dt;
-            velRotZ *= Math.pow(0.04, dt);
-            rotZ += velRotZ * dt * 2.0;
-
-            // Free 360° Y-spin (shows back QR/barcode), gently settling to nearest front (multiple of 2*PI)
-            const TWO_PI = Math.PI * 2;
-            const nearestFront = Math.round(rotY / TWO_PI) * TWO_PI;
-            const idleYaw = prefersReducedMotion ? 0 : Math.sin(elapsed * 0.85) * 0.06;
-            const targetYaw = nearestFront + idleYaw;
-
-            velRotY += (targetYaw - rotY) * 2.6 * dt + tipVx * 0.14;
-            velRotY *= Math.pow(0.18, dt);
-            velRotY = THREE.MathUtils.clamp(velRotY, -0.45, 0.45);
-        } else {
-            rotZ = THREE.MathUtils.lerp(rotZ, targetRotZ, Math.min(1, 14 * dt));
-            velRotY *= Math.pow(0.28, dt);
+        if (physicsConfig.autoFlip && !sim.grab) {
+            if (autoFlipped && sim.twist * Math.sign(sim.turn) >= Math.PI * 0.85) {
+                autoFlipped = false;
+                flipCard(sim.body.position, 3.5);
+                nextAutoFlip = elapsed + 8 + Math.random() * 10;
+            } else if (!autoFlipped && sim.turn === 0 && elapsed >= nextAutoFlip) {
+                flipCard(sim.body.position, 3.5);
+                autoFlipped = sim.turn !== 0;
+            }
         }
 
-        rotZ = THREE.MathUtils.clamp(rotZ, -MAX_ROT_Z, MAX_ROT_Z);
-        rotY += velRotY;
+        stepPhysics(dt, getPhysicsParams(), elapsed);
 
-        const targetRotX = THREE.MathUtils.clamp(tipVy * 1.9, -MAX_ROT_X, MAX_ROT_X);
-        rotX = THREE.MathUtils.lerp(rotX, targetRotX, Math.min(1, 10 * dt));
+        const b = sim.body;
+        if (!Number.isFinite(b.position.x + b.position.y + b.position.z + b.quaternion.w)) {
+            sim.grab = null;
+            resetSim(false);
+        }
 
-        const clampOffsetY = cardH / 2 + 0.42;
-        const cardCenterX = tip.x + Math.sin(rotZ) * clampOffsetY;
-        const cardCenterY = tip.y - Math.cos(rotZ) * clampOffsetY;
+        cardGroup.position.copy(b.position);
+        cardGroup.quaternion.copy(b.quaternion);
 
-        cardGroup.position.set(cardCenterX, cardCenterY, 0);
-        cardGroup.rotation.set(rotX, rotY, rotZ);
-
-        shadowPlane.position.set(cardCenterX + 0.18, cardCenterY - 0.14, -0.55);
-        shadowPlane.rotation.z = rotZ;
+        shadowPlane.position.set(b.position.x + 0.18, b.position.y - 0.14, b.position.z - 0.55);
+        shadowPlane.rotation.z = cardGroup.rotation.z;
 
         updateStrapMesh();
         renderer.render(scene, camera);
