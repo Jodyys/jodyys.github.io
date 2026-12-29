@@ -2948,7 +2948,6 @@ body {
 }
 
 .poster-frame,
-.card,
 .mac-terminal,
 .brutal-modal {
     border: 2px solid var(--border);
@@ -2957,22 +2956,37 @@ body {
     overflow: hidden;
 }
 
+.card {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: visible;
+}
+
+.exp-card,
+.prj-card {
+    overflow: hidden;
+}
+
 .btn-brutal,
 .theme-toggle-btn,
+.nav-toggle,
 .stack-filter-btn,
 .k8s-tab-btn,
 .spec-tab-btn,
 .spec-copy-btn,
 .modal-close-kbd,
-.scroll-top-btn {
+.scroll-top-btn,
+.back-to-top,
+#scrollTopBtn {
     border: 2px solid var(--border);
     border-radius: 10px !important;
     box-shadow: var(--shadow-small);
-    overflow: hidden;
 }
 
 .theme-toggle-btn:focus-visible,
-.btn-brutal:focus-visible {
+.btn-brutal:focus-visible,
+.nav-toggle:focus-visible {
     border-radius: 10px !important;
     outline: 2px solid var(--accent-orange);
     outline-offset: 2px;
@@ -2983,6 +2997,7 @@ body {
     box-shadow: var(--shadow-hover);
 }
 
+.section-header,
 .tech-pill,
 .typo-tag,
 .exp-status-pill,
@@ -2990,7 +3005,10 @@ body {
 .prj-badge,
 .code-chip,
 .highlight-box,
-.nav-connect-btn {
+.nav-connect-btn,
+.card-tag,
+.card-badge,
+.edu-badge {
     border-radius: 8px;
 }
 
@@ -2999,6 +3017,8 @@ body {
 .pipeline-box,
 .spec-row,
 .about-stat-card,
+.pillar-item,
+.cert-item,
 .skill-cat-card,
 .edu-card,
 .cert-card {
