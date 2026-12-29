@@ -96,11 +96,11 @@ const i18nID = {
         hero_desc: 'Halo, saya <strong>Devin Jodiyudanto</strong> — membangun infrastruktur cloud yang andal, mengotomasi deployment CI/CD, dan menjaga sistem production tetap stabil.',
         about_p1: 'Saya seorang <strong>DevOps Engineer</strong> dengan <strong>pengalaman hands-on 1+ tahun</strong> mengelola cluster <strong>Kubernetes</strong> production (GKE, EKS, TKE), membangun <strong>pipeline CI/CD</strong>, dan mengotomasi infrastruktur cloud.',
         about_p2: 'Saya fokus pada <strong>kontainerisasi, DevSecOps, dan observability</strong>—menggunakan Docker, Azure DevOps, Jenkins, Terraform, Ansible, Prometheus, dan Grafana agar proses deployment tetap cepat, aman, dan andal.',
-        exp1_b1: 'Memelihara cluster Kubernetes production lintas environment <strong>GKE, TKE, dan multi-account AWS EKS</strong>, serta mengelola lifecycle container image di <strong>Amazon ECR</strong>.',
-        exp1_b2: 'Merancang dan memelihara <strong>pipeline CI/CD dan IaC Azure DevOps</strong>, mencakup Service Connections, promosi rilis multi-environment (Dev &rarr; Staging &rarr; Prod), dan PR approval gates.',
-        exp1_b3: 'Mengadministrasi resource Kubernetes (Deployments, Services, Ingress, TLS, ConfigMaps) serta menyinkronkan secret secara aman melalui <strong>External Secrets Operator (ExternalSecret)</strong> dengan <strong>Azure Key Vault</strong>.',
-        exp1_b4: 'Mendiagnosis insiden production (<span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, <span class="code-chip">CreateContainerConfigError</span>, <span class="code-chip">OOMKilled</span>) dan masalah konektivitas lintas VPC/internal menggunakan <span class="code-chip">kubectl debug</span> (netshoot, curl).',
-        exp1_b5: 'Berkolaborasi dengan tim Developer, QA, DBA, dan Infrastruktur dalam rolling update dan validasi rilis, sekaligus menyusun SOP internal DevOps untuk pipeline, AKV, dan operasional K8s.',
+        exp1_b1: 'Mendukung dan memelihara cluster Kubernetes production lintas environment <strong>GKE, EKS, dan TKE</strong>.',
+        exp1_b2: 'Mengelola dan memelihara pipeline CI/CD <strong>Azure DevOps</strong> untuk mendukung proses deployment dan rilis aplikasi.',
+        exp1_b3: 'Berkolaborasi dengan tim Developer, QA, DBA, dan Infrastruktur untuk troubleshooting deployment, koordinasi rilis, dan menjaga ketersediaan aplikasi.',
+        exp1_b4: 'Mengadministrasi resource Kubernetes (Deployments, Services, Ingress, ConfigMaps, Secrets) dengan integrasi <strong>Azure Key Vault</strong>.',
+        exp1_b5: 'Mendiagnosis dan menyelesaikan insiden Kubernetes production (<span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, <span class="code-chip">CreateContainerConfigError</span>) serta menjalankan rolling updates, restart pod, dan validasi deployment.',
         exp2_b1: 'Membangun dan mengonfigurasi monitoring sistem serta analitik log menggunakan <strong>Prometheus, Grafana, Kibana, FortiWeb, dan FortiGate</strong> untuk visibilitas infrastruktur menyeluruh.',
         exp2_b2: 'Mengotomasi instalasi agen monitoring (<strong>Node Exporter, cAdvisor</strong>) di <strong>7 server Linux</strong> menggunakan playbook <strong>Ansible</strong>.',
         exp2_b3: 'Mengonfigurasi dan mengelola keamanan firewall <strong>FortiGate</strong>, aturan web filtering, security profile, pembaruan firmware, serta kebijakan Data Loss Prevention (DLP).',
@@ -169,17 +169,22 @@ const scrollProgress = document.getElementById('scrollProgress');
 const backToTop = document.getElementById('backToTop');
 
 navToggle?.addEventListener('click', () => {
-    navMenu.classList.toggle('open');
+    const isOpen = navMenu.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', String(isOpen));
 });
 
 document.addEventListener('click', (e) => {
     if (navToggle && navMenu && !navToggle.contains(e.target) && !navMenu.contains(e.target)) {
         navMenu.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
     }
 });
 
 document.querySelectorAll('.nav-menu a').forEach(link => {
-    link.addEventListener('click', () => navMenu.classList.remove('open'));
+    link.addEventListener('click', () => {
+        navMenu.classList.remove('open');
+        navToggle?.setAttribute('aria-expanded', 'false');
+    });
 });
 
 function handleScroll() {
@@ -223,6 +228,7 @@ backToTop?.addEventListener('click', () => {
 // 3. MAC TERMINAL LOG SIMULATION (jodyys.web.id STYLE)
 // ==========================================================================
 const terminalLogs = document.getElementById('terminalLogs');
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const logs = [
     '<span class="mac-prompt">$</span><span class="mac-cmd">cat /etc/profile</span>',
@@ -237,6 +243,24 @@ const logs = [
 ];
 
 let logIndex = 0;
+
+function renderStaticTerminal() {
+    if (!terminalLogs) return;
+    terminalLogs.innerHTML = '';
+    logs.forEach(entry => {
+        const logEl = document.createElement('div');
+        if (entry === '<br>') {
+            logEl.style.height = '10px';
+        } else {
+            logEl.innerHTML = entry;
+        }
+        terminalLogs.appendChild(logEl);
+    });
+    const roleEl = document.getElementById('role-text');
+    const cursorEl = document.getElementById('role-cursor');
+    if (roleEl) roleEl.textContent = 'DevOps Engineer';
+    if (cursorEl) cursorEl.style.display = 'none';
+}
 
 function appendLog() {
     if (!terminalLogs) return;
@@ -257,11 +281,11 @@ function appendLog() {
 
     logIndex++;
 
-    const delay = Math.random() * 260 + 180;
+    const delay = Math.random() * 80 + 80;
     setTimeout(appendLog, delay);
 }
 
-const roles = ['DevOps Engineer', 'Cloud Enthusiast'];
+const roles = ['DevOps Engineer', 'Cloud Engineer'];
 let roleIndex = 0;
 let charIndex = 0;
 let isDeleting = false;
@@ -273,7 +297,7 @@ function startRoleAnimation() {
 
     setInterval(() => {
         cursorEl.style.opacity = cursorEl.style.opacity === '0' ? '1' : '0';
-    }, 500);
+    }, 520);
 
     function type() {
         const currentRole = roles[roleIndex];
@@ -286,15 +310,15 @@ function startRoleAnimation() {
             charIndex++;
         }
 
-        let typeSpeed = isDeleting ? 50 : 100;
+        let typeSpeed = isDeleting ? 45 : 85;
 
         if (!isDeleting && charIndex === currentRole.length) {
-            typeSpeed = 2000;
+            typeSpeed = 2200;
             isDeleting = true;
         } else if (isDeleting && charIndex === 0) {
             isDeleting = false;
             roleIndex = (roleIndex + 1) % roles.length;
-            typeSpeed = 500;
+            typeSpeed = 420;
         }
 
         setTimeout(type, typeSpeed);
@@ -304,8 +328,12 @@ function startRoleAnimation() {
 }
 
 if (terminalLogs) {
-    terminalLogs.innerHTML = '';
-    setTimeout(appendLog, 600);
+    if (prefersReducedMotion) {
+        renderStaticTerminal();
+    } else {
+        terminalLogs.innerHTML = '';
+        setTimeout(appendLog, 220);
+    }
 }
 
 // ==========================================================================
@@ -628,7 +656,7 @@ spec:
                   number: 80`
             },
             {
-                name: 'config-keyvault.yaml',
+                name: 'external-secret.yaml',
                 code: `apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -639,22 +667,27 @@ data:
   LOG_LEVEL: "info"
   METRICS_PORT: "9090"
 ---
-# Synced securely from Azure Key Vault into Kubernetes Secret
-apiVersion: secrets-store.csi.x-k8s.io/v1
-kind: SecretProviderClass
+# Synced securely from Azure Key Vault via External Secrets Operator
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
 metadata:
-  name: azure-kv-core-api
+  name: core-api-kv-secret
   namespace: production
 spec:
-  provider: azure
-  secretObjects:
-    - secretName: core-api-kv-secret
-      type: Opaque
-      data:
-        - objectName: db-connection-string
-          key: DB_URI
-        - objectName: jwt-signing-key
-          key: JWT_SECRET`
+  refreshInterval: 1h
+  secretStoreRef:
+    name: azure-keyvault-store
+    kind: ClusterSecretStore
+  target:
+    name: core-api-kv-secret
+    creationPolicy: Owner
+  data:
+    - secretKey: DB_URI
+      remoteRef:
+        key: db-connection-string
+    - secretKey: JWT_SECRET
+      remoteRef:
+        key: jwt-signing-key`
             }
         ]
     }
@@ -790,215 +823,11 @@ window.syncK8sLanguage = function () {
 renderArchInspector('workloads');
 
 // ==========================================================================
-// 7. COMMAND PALETTE (CTRL + K / CMD + K)
+// 7. KEYBOARD SHORTCUTS (ESC FOR SPEC MODAL)
 // ==========================================================================
-const cmdTrigger = document.getElementById('cmdTrigger');
-const cmdModal = document.getElementById('cmdModal');
-const cmdInput = document.getElementById('cmdInput');
-const cmdList = document.getElementById('cmdList');
-const cmdClose = document.getElementById('cmdClose');
-
-const paletteCommands = [
-    {
-        icon: 'fa-solid fa-file-pdf',
-        label: 'Download Resume / CV (PDF)',
-        hint: 'OPEN PDF',
-        keywords: 'cv resume pdf download unduh',
-        action: () => window.open('CV_Devin_Jodiyudanto.pdf', '_blank', 'noopener')
-    },
-    {
-        icon: 'fa-brands fa-whatsapp',
-        label: 'Chat via WhatsApp',
-        hint: '+62 838-7250-2379',
-        keywords: 'whatsapp wa chat contact kontak',
-        action: () => window.open('https://wa.me/6283872502379', '_blank', 'noopener')
-    },
-    {
-        icon: 'fa-regular fa-copy',
-        label: 'Copy Email (devinjody@gmail.com)',
-        hint: 'CLIPBOARD',
-        keywords: 'email mail copy salin kontak',
-        action: () => copyPortfolioEmail()
-    },
-    {
-        icon: 'fa-solid fa-circle-half-stroke',
-        label: 'Switch Theme (Dark / Light)',
-        hint: 'TOGGLE',
-        keywords: 'theme dark light mode tema terang gelap',
-        action: () => toggleTheme()
-    },
-    {
-        icon: 'fa-solid fa-globe',
-        label: 'Switch Language (English / Indonesia)',
-        hint: 'EN / ID',
-        keywords: 'language bahasa indonesia english id en',
-        action: () => toggleLanguage()
-    },
-    {
-        icon: 'fa-solid fa-file-code',
-        label: 'Inspect Spec: Travel Destination Hub (Jenkinsfile)',
-        hint: 'YAML / CI',
-        keywords: 'spec jenkinsfile sonarqube trivy gitleaks docker',
-        action: () => openSpecModal('travel')
-    },
-    {
-        icon: 'fa-solid fa-cubes',
-        label: 'Inspect Spec: Track App (K3s & Prometheus YAML)',
-        hint: 'K8S SPEC',
-        keywords: 'spec k3s kubernetes yaml prometheus grafana',
-        action: () => openSpecModal('track')
-    },
-    {
-        icon: 'fa-solid fa-cubes',
-        label: 'Inspect Spec: Production K8s Manifests (GKE/EKS/TKE)',
-        hint: 'K8S YAML',
-        keywords: 'kubernetes k8s gke eks tke deployment ingress keyvault yaml',
-        action: () => openSpecModal('k8s_prod')
-    },
-    {
-        icon: 'fa-solid fa-diagram-project',
-        label: 'Jump to K8s Architecture & Live Pod Topology',
-        hint: '#k8s',
-        keywords: 'kubernetes k8s topology pods nodes cluster gke eks tke',
-        action: () => { window.location.hash = '#k8s'; }
-    },
-    {
-        icon: 'fa-solid fa-microchip',
-        label: 'Jump to Tech Stack Matrix',
-        hint: '#skills',
-        keywords: 'stack skills tools cloud k8s',
-        action: () => { window.location.hash = '#skills'; }
-    },
-    {
-        icon: 'fa-solid fa-briefcase',
-        label: 'Jump to Work Experience',
-        hint: '#experience',
-        keywords: 'experience work kerja link net buana',
-        action: () => { window.location.hash = '#experience'; }
-    },
-    {
-        icon: 'fa-brands fa-github',
-        label: 'Open GitHub (@jodyys)',
-        hint: 'EXTERNAL',
-        keywords: 'github repo git code',
-        action: () => window.open('https://github.com/jodyys', '_blank', 'noopener')
-    },
-    {
-        icon: 'fa-brands fa-linkedin',
-        label: 'Open LinkedIn Profile',
-        hint: 'EXTERNAL',
-        keywords: 'linkedin profile social',
-        action: () => window.open('https://linkedin.com/in/devinjodiyudanto', '_blank', 'noopener')
-    }
-];
-
-let filteredCommands = [...paletteCommands];
-let activeCmdIdx = 0;
-
-function renderCommandList() {
-    if (!cmdList) return;
-    cmdList.innerHTML = '';
-
-    if (filteredCommands.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'cmd-empty';
-        empty.textContent = 'No matching command found.';
-        cmdList.appendChild(empty);
-        return;
-    }
-
-    filteredCommands.forEach((cmd, idx) => {
-        const item = document.createElement('button');
-        item.type = 'button';
-        item.className = `cmd-item${idx === activeCmdIdx ? ' active' : ''}`;
-        item.innerHTML = `
-            <span class="cmd-item-left"><i class="${cmd.icon}"></i> <span>${cmd.label}</span></span>
-            <span class="cmd-item-hint">${cmd.hint}</span>
-        `;
-        item.addEventListener('mouseenter', () => {
-            activeCmdIdx = idx;
-            cmdList.querySelectorAll('.cmd-item').forEach((el, i) => {
-                el.classList.toggle('active', i === activeCmdIdx);
-            });
-        });
-        item.addEventListener('click', () => {
-            closeCmdModal();
-            cmd.action();
-        });
-        cmdList.appendChild(item);
-    });
-}
-
-function openCmdModal() {
-    if (!cmdModal) return;
-    closeSpecModal();
-    cmdModal.classList.add('open');
-    cmdModal.setAttribute('aria-hidden', 'false');
-    if (cmdInput) {
-        cmdInput.value = '';
-        filteredCommands = [...paletteCommands];
-        activeCmdIdx = 0;
-        renderCommandList();
-        setTimeout(() => cmdInput.focus(), 40);
-    }
-}
-
-function closeCmdModal() {
-    if (!cmdModal) return;
-    cmdModal.classList.remove('open');
-    cmdModal.setAttribute('aria-hidden', 'true');
-}
-
-cmdTrigger?.addEventListener('click', openCmdModal);
-cmdClose?.addEventListener('click', closeCmdModal);
-cmdModal?.addEventListener('click', (e) => {
-    if (e.target === cmdModal) closeCmdModal();
-});
-
-cmdInput?.addEventListener('input', () => {
-    const q = cmdInput.value.trim().toLowerCase();
-    filteredCommands = paletteCommands.filter(cmd =>
-        cmd.label.toLowerCase().includes(q) || cmd.keywords.includes(q)
-    );
-    activeCmdIdx = 0;
-    renderCommandList();
-});
-
 document.addEventListener('keydown', (e) => {
-    // Ctrl+K or Cmd+K toggles Command Palette
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        if (cmdModal?.classList.contains('open')) {
-            closeCmdModal();
-        } else {
-            openCmdModal();
-        }
-        return;
-    }
-
-    if (e.key === 'Escape') {
-        if (cmdModal?.classList.contains('open')) closeCmdModal();
-        if (specModal?.classList.contains('open')) closeSpecModal();
-        return;
-    }
-
-    if (cmdModal?.classList.contains('open') && filteredCommands.length > 0) {
-        if (e.key === 'ArrowDown') {
-            e.preventDefault();
-            activeCmdIdx = (activeCmdIdx + 1) % filteredCommands.length;
-            renderCommandList();
-            cmdList?.querySelector('.cmd-item.active')?.scrollIntoView({ block: 'nearest' });
-        } else if (e.key === 'ArrowUp') {
-            e.preventDefault();
-            activeCmdIdx = (activeCmdIdx - 1 + filteredCommands.length) % filteredCommands.length;
-            renderCommandList();
-            cmdList?.querySelector('.cmd-item.active')?.scrollIntoView({ block: 'nearest' });
-        } else if (e.key === 'Enter') {
-            e.preventDefault();
-            const chosen = filteredCommands[activeCmdIdx];
-            closeCmdModal();
-            chosen?.action();
-        }
+    if (e.key === 'Escape' && specModal?.classList.contains('open')) {
+        closeSpecModal();
     }
 });
 
@@ -1013,8 +842,8 @@ const revealObserver = new IntersectionObserver((entries, observer) => {
         }
     });
 }, {
-    threshold: 0.1,
-    rootMargin: '0px 0px -40px 0px'
+    threshold: 0.02,
+    rootMargin: '0px 0px 100px 0px'
 });
 
 document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));

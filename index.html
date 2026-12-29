@@ -12,10 +12,13 @@
     <!-- Open Graph Meta Tags -->
     <meta property="og:title" content="Devin Jodiyudanto | DevOps & Cloud Engineer">
     <meta property="og:description" content="Multi-Cloud Kubernetes (GKE, EKS, TKE), Automated CI/CD & DevSecOps Pipelines, and Full-Stack Infrastructure Observability.">
-    <meta property="og:image" content="https://jodyys.web.id/preview.jpg">
+    <meta property="og:image" content="https://jodyys.web.id/assets/og-thumbnail.jpg?v=2">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="627">
     <meta property="og:url" content="https://jodyys.web.id/">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://jodyys.web.id/assets/og-thumbnail.jpg?v=2">
 
     <!-- Brutalist Terminal Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0a0a' stroke='%2322C55E' stroke-width='6'/%3E%3Ctext x='8' y='44' font-family='monospace' font-weight='900' font-size='30' fill='%2322C55E'%3E%26gt;_%3C/text%3E%3C/svg%3E">
@@ -34,7 +37,7 @@
             }
         })();
     </script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261228-36">
 </head>
 
 <body>
@@ -60,11 +63,6 @@
                 </div>
 
                 <div class="nav-utils">
-                    <button type="button" class="theme-toggle-btn" id="cmdTrigger" aria-label="Open Command Palette" title="Command Palette (Ctrl + K)">
-                        <i class="fa-solid fa-terminal"></i>
-                        <span class="cmd-toggle-label">Ctrl K</span>
-                    </button>
-
                     <button type="button" class="theme-toggle-btn" id="langToggle" aria-label="Toggle Language EN/ID" title="Switch Language (EN / ID)">
                         <i class="fa-solid fa-globe"></i>
                         <span id="langLabel">EN</span>
@@ -76,7 +74,7 @@
                     </button>
                 </div>
 
-                <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+                <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
                     <div class="nav-toggle-icon">
                         <span></span>
                         <span></span>
@@ -90,17 +88,30 @@
     <!-- POSTER HERO -->
     <section class="hero-wrapper" id="hero">
         <div class="poster-frame">
-            <!-- HEADER BAR -->
-            <div class="poster-header">
-                <span class="poster-badge-left">SYSTEM_OVERVIEW</span>
-                <span class="poster-badge-right">LOC: BEKASI, ID</span>
-            </div>
+            <!-- CLEAN HERO BODY WITH UPRIGHT HANGING LANYARD ID CARD -->
+            <div class="poster-body poster-body-with-lanyard">
+                <!-- LEFT: CLEAN TYPOGRAPHY -->
+                <div class="typo-column">
+                    <div>
+                        <div class="typo-tags">
+                            <span class="typo-tag">DEVOPS ENGINEER</span>
+                            <span class="typo-tag alt">PT LINKNET TBK</span>
+                        </div>
 
-            <!-- CLEAN 2-COLUMN BODY -->
-            <div class="poster-body">
-                <!-- LEFT: SLEEK MAC TERMINAL + STATUS WIDGET -->
-                <div class="widget-column">
-                    <div class="mac-terminal">
+                        <div class="typo-headline">
+                            <h1>
+                                <span class="headline-line" data-i18n="hero_h1_1">ENGINEERING &amp;</span>
+                                <span class="headline-line"><span class="highlight-box" data-i18n="hero_h1_2">AUTOMATING</span></span>
+                                <span class="headline-line" data-i18n="hero_h1_3">CLOUD INFRASTRUCTURE.</span>
+                            </h1>
+                        </div>
+
+                        <div class="typo-desc">
+                            <p data-i18n-html="hero_desc">Hi, I'm <strong>Devin Jodiyudanto</strong> — building reliable cloud infrastructure, automating CI/CD deployments, and keeping production running smoothly.</p>
+                        </div>
+                    </div>
+
+                    <div class="mac-terminal mac-terminal-compact">
                         <div class="mac-term-header">
                             <div class="mac-term-dots">
                                 <span class="mac-term-dot mac-dot-r"></span>
@@ -111,71 +122,38 @@
                         </div>
                         <div class="mac-term-body" id="terminalLogs"></div>
                     </div>
-
-                    <div class="status-widget float-anim">
-                        <svg class="k8s-ornament-wheel status-k8s-watermark" viewBox="0 0 100 100" aria-hidden="true">
-                            <polygon points="50,6 84.4,22.6 92.9,59.8 69.1,89.6 30.9,89.6 7.1,59.8 15.6,22.6" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round" />
-                            <circle cx="50" cy="50" r="23" fill="none" stroke="currentColor" stroke-width="4.5" />
-                            <circle cx="50" cy="50" r="8" fill="currentColor" />
-                            <line x1="50" y1="50" x2="50" y2="16" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="76.6" y2="28.8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="83.1" y2="57.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="64.8" y2="80.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="35.2" y2="80.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="16.9" y2="57.6" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                            <line x1="50" y1="50" x2="23.4" y2="28.8" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-                        </svg>
-                        <div class="status-widget-top">CURRENT_NODE // PRODUCTION</div>
-                        <div class="status-widget-main"><i class="devicon-kubernetes-plain"></i> PT LINK NET TBK</div>
-                        <div class="status-widget-sub">CLUSTERS: GKE &bull; EKS &bull; TKE</div>
-                    </div>
                 </div>
 
-                <!-- RIGHT: CLEAN TYPOGRAPHY -->
-                <div class="typo-column">
-                    <div class="typo-tags">
-                        <span class="typo-tag">DEVOPS ENGINEER</span>
-                        <span class="typo-tag alt">CLOUD ENGINEER</span>
-                    </div>
-
-                    <div class="typo-headline">
-                        <h1 data-i18n="hero_h1_1">ENGINEERING &amp;</h1>
-                        <h1><span class="highlight-box" data-i18n="hero_h1_2">AUTOMATING</span></h1>
-                        <h1 data-i18n="hero_h1_3">CLOUD INFRASTRUCTURE.</h1>
-                    </div>
-
-                    <div class="typo-desc">
-                        <p data-i18n-html="hero_desc">Hi, I'm <strong>Devin Jodiyudanto</strong> — building reliable cloud infrastructure, automating CI/CD deployments, and keeping production running smoothly.</p>
-                    </div>
+                <!-- RIGHT: UPRIGHT HANGING LANYARD & ID CARD -->
+                <div class="lanyard-column" aria-label="Interactive 3D Developer ID Card">
+                    <div class="lanyard-mount" id="lanyardMount"></div>
                 </div>
             </div>
 
             <!-- ACTION BAR -->
             <div class="action-bar">
                 <div class="action-btns">
-                    <a href="#projects" class="btn-brutal primary"><i class="fa-solid fa-server"></i> <span data-i18n="btn_projects">VIEW PROJECTS</span></a>
-                    <a href="CV_Devin_Jodiyudanto.pdf" target="_blank" rel="noopener noreferrer" class="btn-brutal"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="btn_cv">DOWNLOAD CV</span></a>
-                    <a href="https://wa.me/6283872502379" target="_blank" rel="noopener noreferrer" class="btn-brutal"><i class="fa-brands fa-whatsapp"></i> WHATSAPP</a>
-                    <a href="mailto:devinjody@gmail.com" class="btn-brutal"><i class="fa-solid fa-envelope"></i> EMAIL</a>
-                    <a href="https://linkedin.com/in/devinjodiyudanto" target="_blank" rel="noopener noreferrer" class="btn-brutal"><i class="fa-brands fa-linkedin"></i> LINKEDIN</a>
-                    <a href="https://github.com/jodyys" target="_blank" rel="noopener noreferrer" class="btn-brutal"><i class="fa-brands fa-github"></i> GITHUB</a>
+                    <a href="CV_Devin_Jodiyudanto.pdf" target="_blank" rel="noopener noreferrer" class="btn-brutal primary"><i class="fa-solid fa-file-pdf"></i> <span data-i18n="btn_cv">DOWNLOAD CV</span></a>
+                    <a href="#projects" class="btn-brutal"><i class="fa-solid fa-server"></i> <span data-i18n="btn_projects">VIEW PROJECTS</span></a>
                 </div>
-                <div class="action-meta">
-                    <span class="action-meta-dot"></span> <span data-i18n="hero_open">UTC+7 // OPEN TO WORK</span>
+                <div class="action-socials">
+                    <a href="https://wa.me/6283872502379" target="_blank" rel="noopener noreferrer" class="btn-brutal btn-compact" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i> <span>WhatsApp</span></a>
+                    <a href="mailto:devinjody@gmail.com" class="btn-brutal btn-compact" aria-label="Email"><i class="fa-solid fa-envelope"></i> <span>Email</span></a>
+                    <a href="https://linkedin.com/in/devinjodiyudanto" target="_blank" rel="noopener noreferrer" class="btn-brutal btn-compact" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i> <span>LinkedIn</span></a>
+                    <a href="https://github.com/jodyys" target="_blank" rel="noopener noreferrer" class="btn-brutal btn-compact" aria-label="GitHub"><i class="fa-brands fa-github"></i> <span>GitHub</span></a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 001 // ABOUT BENTO SECTION -->
+    <!-- ABOUT SECTION -->
     <section class="section-wrapper" id="about">
         <div class="section-head-row reveal">
-            <h2 class="section-header" data-i18n="sec_about_title">001 // ABOUT_ME</h2>
-            <span class="section-sub-note" data-i18n="sec_about_sub">// ARCHITECTURE, AUTOMATION &amp; RELIABILITY</span>
+            <h2 class="section-header" data-i18n="sec_about_title">About</h2>
         </div>
 
         <div class="about-bento">
-            <div class="card reveal delay-100" style="border-top: 8px solid var(--accent-purple);">
+            <div class="card card-accent-purple reveal delay-100">
                 <div class="card-tag" data-i18n="about_tag">PROFILE_SUMMARY</div>
                 <div class="about-copy">
                     <p data-i18n-html="about_p1">
@@ -189,31 +167,31 @@
                 <div class="about-pillars">
                     <div class="pillar-item">
                         <div class="pillar-label">01 // ORCHESTRATION</div>
-                        <div class="pillar-val">GKE • EKS • TKE • K3s</div>
+                        <div class="pillar-val">GKE &bull; EKS &bull; TKE &bull; K3s</div>
                     </div>
                     <div class="pillar-item">
                         <div class="pillar-label">02 // CI/CD &amp; IAC</div>
-                        <div class="pillar-val">Azure DevOps • Jenkins • Terraform</div>
+                        <div class="pillar-val">Azure DevOps &bull; Jenkins &bull; Terraform</div>
                     </div>
                     <div class="pillar-item">
                         <div class="pillar-label">03 // DEVSECOPS</div>
-                        <div class="pillar-val">SonarQube • Trivy • FortiGate</div>
+                        <div class="pillar-val">SonarQube &bull; Trivy &bull; FortiGate</div>
                     </div>
                     <div class="pillar-item">
                         <div class="pillar-label">04 // OBSERVABILITY</div>
-                        <div class="pillar-val">Prometheus • Grafana • Kibana</div>
+                        <div class="pillar-val">Prometheus &bull; Grafana &bull; Kibana</div>
                     </div>
                 </div>
             </div>
 
             <!-- Brutalist Spec Sheet -->
-            <div class="card spec-card reveal delay-200" style="border-top: 8px solid var(--accent-cyan);">
+            <div class="card card-accent-cyan spec-card reveal delay-200">
                 <div>
                     <span class="spec-title">ENGINEER_SPEC.YAML</span>
                     <div class="spec-rows">
                         <div class="spec-row">
                             <span class="spec-k">CURRENT_ROLE</span>
-                            <span class="spec-v" style="color: var(--accent-orange);">DevOps Engineer @ PT Link Net Tbk</span>
+                            <span class="spec-v highlight">DevOps Engineer @ PT LinkNet Tbk</span>
                         </div>
                         <div class="spec-row">
                             <span class="spec-k">ACTIVE_CLUSTERS</span>
@@ -224,7 +202,7 @@
                             <span class="spec-v">Azure DevOps Pipelines &amp; Jenkins</span>
                         </div>
                         <div class="spec-row">
-                            <span class="spec-k">SECRET_&_FIREWALL</span>
+                            <span class="spec-k">SECRET_&amp;_FIREWALL</span>
                             <span class="spec-v">Azure Key Vault (ESO), FortiGate, FortiWeb</span>
                         </div>
                         <div class="spec-row">
@@ -234,9 +212,9 @@
                     </div>
                 </div>
 
-                <div style="margin-top: 20px; padding-top: 14px; border-top: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.78rem;">
+                <div class="spec-footer-status">
                     <span style="color: var(--text-muted);">STATUS:</span>
-                    <span style="color: var(--accent-text-green); font-weight: 700;" data-i18n="about_status">● OPEN FOR OPPORTUNITIES</span>
+                    <span class="spec-footer-status-val" data-i18n="about_status">&bull; OPEN FOR OPPORTUNITIES</span>
                 </div>
             </div>
         </div>
@@ -245,8 +223,7 @@
     <!-- 002 // TECHNICAL SKILLS MATRIX -->
     <section class="section-wrapper" id="skills">
         <div class="section-head-row reveal">
-            <h2 class="section-header">002 // TECH_STACK</h2>
-            <span class="section-sub-note" data-i18n="sec_stack_sub">// FILTERABLE INFRASTRUCTURE &amp; DEVOPS MATRIX</span>
+            <h2 class="section-header">Tech Stack</h2>
         </div>
 
         <div class="skills-matrix-panel reveal delay-100">
@@ -392,8 +369,7 @@
     <!-- 003 // INTERACTIVE KUBERNETES ARCHITECTURE BLUEPRINT -->
     <section class="section-wrapper" id="k8s">
         <div class="section-head-row reveal">
-            <h2 class="section-header" data-i18n="sec_k8s_title">003 // K8S_ARCHITECTURE</h2>
-            <span class="section-sub-note" data-i18n="sec_k8s_sub">// MULTI-CLOUD KUBERNETES BLUEPRINT (GKE • EKS • TKE)</span>
+            <h2 class="section-header" data-i18n="sec_k8s_title">Kubernetes Architecture</h2>
         </div>
 
         <div class="k8s-panel reveal delay-100">
@@ -491,12 +467,11 @@
     <!-- 004 // EXPERIENCE DEPLOYMENT LOGS -->
     <section class="section-wrapper" id="experience">
         <div class="section-head-row reveal">
-            <h2 class="section-header">004 // EXP_LOGS</h2>
-            <span class="section-sub-note" data-i18n="sec_exp_sub">// PRODUCTION WORKLOADS &amp; OPERATIONS</span>
+            <h2 class="section-header">Experience</h2>
         </div>
 
         <div class="exp-list">
-            <!-- PT Link Net Tbk -->
+            <!-- PT LinkNet Tbk -->
             <article class="card exp-card active-role reveal delay-100">
                 <div class="exp-sidebar">
                     <svg class="k8s-ornament-wheel exp-k8s-watermark" viewBox="0 0 100 100" aria-hidden="true">
@@ -517,33 +492,29 @@
                             <span data-i18n="exp1_date">JUL 2026 - PRESENT</span>
                         </div>
                         <h3 class="exp-role-title">DevOps Engineer</h3>
-                        <div class="exp-company-name"><i class="fa-solid fa-building"></i> PT Link Net Tbk</div>
+                        <div class="exp-company-name"><i class="fa-solid fa-building"></i> PT LinkNet Tbk</div>
                         <div class="exp-loc-badge"><i class="fa-solid fa-location-dot"></i> Tangerang, Indonesia</div>
                     </div>
 
-                    <div style="position: relative; z-index: 1; font-family: var(--font-mono); font-size: 0.75rem; border-top: 2px solid rgba(255,255,255,0.4); padding-top: 10px; display: flex; align-items: center; gap: 6px;">
+                    <div class="exp-sidebar-foot">
                         <i class="devicon-kubernetes-plain"></i> STATUS: ACTIVE_NODE // MULTI-CLOUD
                     </div>
                 </div>
 
                 <div class="exp-body">
                     <ul class="exp-bullets">
-                        <li data-i18n-html="exp1_b1">Maintained production Kubernetes clusters across <strong>GKE, TKE, and multi-account AWS EKS</strong> environments, managing container image lifecycles in <strong>Amazon ECR</strong>.</li>
-                        <li data-i18n-html="exp1_b2">Engineered and maintained <strong>Azure DevOps CI/CD and IaC pipelines</strong>, covering Service Connections, multi-environment release promotion (Dev &rarr; Staging &rarr; Prod), and PR approval gates.</li>
-                        <li data-i18n-html="exp1_b3">Administered Kubernetes resources (Deployments, Services, Ingress, TLS, ConfigMaps) and synced secrets securely via <strong>External Secrets Operator (ExternalSecret)</strong> with <strong>Azure Key Vault</strong>.</li>
-                        <li data-i18n-html="exp1_b4">Diagnosed production incidents (<span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, <span class="code-chip">CreateContainerConfigError</span>, <span class="code-chip">OOMKilled</span>) and cross-VPC/internal connectivity issues using <span class="code-chip">kubectl debug</span> (netshoot, curl).</li>
-                        <li data-i18n-html="exp1_b5">Collaborated with Developer, QA, DBA, and Infrastructure teams on rolling updates and release validations, while authoring internal DevOps SOPs for pipelines, AKV, and K8s operations.</li>
+                        <li data-i18n-html="exp1_b1">Supported and maintained production Kubernetes clusters across <strong>GKE, EKS, and TKE</strong> environments.</li>
+                        <li data-i18n-html="exp1_b2">Managed and maintained <strong>Azure DevOps</strong> CI/CD pipelines to support application deployment and release processes.</li>
+                        <li data-i18n-html="exp1_b3">Collaborated with Developer, QA, DBA, and Infrastructure teams to troubleshoot deployment issues, coordinate releases, and maintain application availability.</li>
+                        <li data-i18n-html="exp1_b4">Administered Kubernetes resources (Deployments, Services, Ingress, ConfigMaps, Secrets) with <strong>Azure Key Vault</strong> integration.</li>
+                        <li data-i18n-html="exp1_b5">Diagnosed and resolved production Kubernetes issues (<span class="code-chip">CrashLoopBackOff</span>, <span class="code-chip">ImagePullBackOff</span>, <span class="code-chip">CreateContainerConfigError</span>) and performed rolling updates, pod restarts, and deployment validations.</li>
                     </ul>
 
                     <div class="exp-stack-row">
-                        <span class="tech-pill">GKE</span>
-                        <span class="tech-pill">EKS</span>
-                        <span class="tech-pill">TKE</span>
+                        <span class="tech-pill">GKE / EKS / TKE</span>
                         <span class="tech-pill">Kubernetes</span>
                         <span class="tech-pill">Azure DevOps</span>
-                        <span class="tech-pill">External Secrets</span>
                         <span class="tech-pill">Azure Key Vault</span>
-                        <span class="tech-pill">Amazon ECR</span>
                     </div>
                 </div>
             </article>
@@ -552,33 +523,31 @@
             <article class="card exp-card reveal delay-200">
                 <div class="exp-sidebar">
                     <div>
-                        <div class="exp-status-pill" style="color: var(--accent-text-cyan);" data-i18n="exp2_date">
+                        <div class="exp-status-pill past" data-i18n="exp2_date">
                             AUG 2025 - JUL 2026
                         </div>
                         <h3 class="exp-role-title">DevOps Engineer</h3>
-                        <div class="exp-company-name" style="color: var(--accent-text-cyan);"><i class="fa-solid fa-building"></i> PT Buana Media Teknologi</div>
-                        <div class="exp-loc-badge" style="color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> Jakarta, Indonesia</div>
+                        <div class="exp-company-name past"><i class="fa-solid fa-building"></i> PT Buana Media Teknologi</div>
+                        <div class="exp-loc-badge past"><i class="fa-solid fa-location-dot"></i> Jakarta, Indonesia</div>
                     </div>
 
-                    <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); border-top: 2px dashed var(--divider-dashed); padding-top: 10px;">
+                    <div class="exp-sidebar-foot past">
                         OBSERVABILITY &amp; INFRA SECURITY
                     </div>
                 </div>
 
                 <div class="exp-body">
                     <ul class="exp-bullets">
-                        <li data-i18n-html="exp2_b1">Set up and configured system monitoring and log analytics using <strong>Prometheus, Grafana, Kibana, FortiWeb, and FortiGate</strong> for full infrastructure observability.</li>
-                        <li data-i18n-html="exp2_b2">Automated deployment of monitoring agents (<strong>Node Exporter, cAdvisor</strong>) across <strong>7 Linux servers</strong> using <strong>Ansible</strong> playbooks.</li>
-                        <li data-i18n-html="exp2_b3">Configured and managed <strong>FortiGate</strong> firewall security, web filtering rules, security profiles, firmware updates, and Data Loss Prevention (DLP) policies.</li>
-                        <li data-i18n-html="exp2_b4">Configured <strong>Prometheus</strong> alerting rules and customized <strong>Grafana</strong> dashboards for real-time infrastructure threshold monitoring.</li>
-                        <li data-i18n-html="exp2_b5">Wrote automated <strong>Bash</strong> scripts and scheduled cron jobs for NAS backups, supporting data integrity and disaster recovery readiness.</li>
+                        <li data-i18n-html="exp2_b1"><strong>Infrastructure Automation:</strong> Automated <strong>Node Exporter &amp; cAdvisor</strong> deployment across <strong>7 Linux servers</strong> using <strong>Ansible</strong> playbooks.</li>
+                        <li data-i18n-html="exp2_b2"><strong>Full-Stack Observability:</strong> Configured <strong>Prometheus</strong> alerting rules, custom <strong>Grafana</strong> dashboards, and <strong>Kibana</strong> log analytics for real-time threshold monitoring.</li>
+                        <li data-i18n-html="exp2_b3"><strong>Network &amp; Firewall Security:</strong> Managed <strong>FortiGate &amp; FortiWeb</strong> security profiles, web filtering, firmware updates, and Data Loss Prevention (DLP) policies.</li>
+                        <li data-i18n-html="exp2_b4"><strong>Disaster Recovery Readiness:</strong> Built automated <strong>Bash</strong> backup scripts and cron schedules for NAS data integrity.</li>
                     </ul>
 
                     <div class="exp-stack-row">
                         <span class="tech-pill">Ansible</span>
                         <span class="tech-pill">Prometheus</span>
                         <span class="tech-pill">Grafana</span>
-                        <span class="tech-pill">Kibana</span>
                         <span class="tech-pill">FortiGate / FortiWeb</span>
                         <span class="tech-pill">Bash &amp; Cron</span>
                     </div>
@@ -590,8 +559,7 @@
     <!-- 005 // PERSONAL LAB PROJECTS -->
     <section class="section-wrapper" id="projects">
         <div class="section-head-row reveal">
-            <h2 class="section-header" data-i18n="sec_prj_title">005 // PERSONAL_PROJECTS</h2>
-            <span class="section-sub-note" data-i18n="sec_prj_sub">// CI/CD PIPELINES, DEVSECOPS &amp; K8S LABS</span>
+            <h2 class="section-header" data-i18n="sec_prj_title">Projects</h2>
         </div>
 
         <div class="grid-2">
@@ -609,17 +577,12 @@
                     <div class="pipeline-box">
                         <div class="pipeline-title">// SHIFT-LEFT SECURITY GATE ARCHITECTURE</div>
                         <div class="pipeline-steps">
-                            <span class="pipe-step">Git</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step sec">Gitleaks</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step sec">SonarQube</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step">Docker</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step sec">Trivy</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step k8s">Docker Hub</span>
+                            <span class="pipe-item"><span class="pipe-step">Git</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Gitleaks</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">SonarQube</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step">Docker</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Trivy</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step k8s">Docker Hub</span></span>
                         </div>
                     </div>
 
@@ -657,21 +620,17 @@
                 </div>
 
                 <div class="prj-content">
-                    <h3 class="prj-title"><i class="fa-solid fa-route" style="color: var(--accent-purple);"></i> Track App</h3>
-                    <div class="project-subtitle" style="color: var(--accent-purple);" data-i18n="prj2_sub">End-to-End K3s CD &amp; Observability</div>
+                    <h3 class="prj-title"><i class="fa-solid fa-route" style="color: var(--accent-text-purple);"></i> Track App</h3>
+                    <div class="project-subtitle purple" data-i18n="prj2_sub">End-to-End K3s CD &amp; Observability</div>
 
                     <div class="pipeline-box">
                         <div class="pipeline-title">// CONTINUOUS DELIVERY &amp; CLUSTER TELEMETRY</div>
                         <div class="pipeline-steps">
-                            <span class="pipe-step">Git</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step">Jenkins CI/CD</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step">Docker</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step k8s">K3s</span>
-                            <span class="pipe-arrow">&rarr;</span>
-                            <span class="pipe-step sec">Prometheus + Grafana</span>
+                            <span class="pipe-item"><span class="pipe-step">Git</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step">Jenkins CI/CD</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step">Docker</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step k8s">K3s</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Prometheus + Grafana</span></span>
                         </div>
                     </div>
 
@@ -706,48 +665,41 @@
     <!-- 006 // EDUCATION & CERTIFICATIONS -->
     <section class="section-wrapper" id="education" style="margin-bottom: 84px;">
         <div class="section-head-row reveal">
-            <h2 class="section-header">006 // EDU_CERTS</h2>
-            <span class="section-sub-note" data-i18n="sec_edu_sub">// DEGREES, BOOTCAMPS &amp; VERIFIED CREDENTIALS</span>
+            <h2 class="section-header">Education &amp; Certifications</h2>
         </div>
 
         <div class="grid-3">
-            <div class="card reveal delay-100" style="border-top: 8px solid var(--accent-orange);">
-                <div class="card-tag" style="background: var(--bg-card); color: var(--border);" data-i18n="edu_tag_deg">DEGREE</div>
+            <div class="card card-accent-orange reveal delay-100">
+                <div class="card-tag neutral" data-i18n="edu_tag_deg">DEGREE</div>
 
                 <div class="edu-item">
-                    <h3 style="font-size: 1.1rem; margin-bottom: 4px;"><i class="fa-solid fa-graduation-cap" style="color: var(--accent-orange);"></i> Universitas Terbuka</h3>
-                    <h4 style="font-family: var(--font-mono); font-weight: 700; font-size: 0.86rem; color: var(--accent-text-cyan);" data-i18n="edu_deg1">Bachelor's Degree, Information Systems</h4>
-                    <div class="meta-muted" data-i18n="edu_date1">Jakarta, Indonesia | AUG 2026 - PRESENT</div>
-                </div>
-
-                <div class="edu-item">
-                    <h3 style="font-size: 1.1rem; margin-bottom: 4px;"><i class="fa-solid fa-graduation-cap" style="color: var(--accent-orange);"></i> Universitas Bina Sarana Informatika</h3>
-                    <h4 style="font-family: var(--font-mono); font-weight: 700; font-size: 0.86rem; color: var(--accent-text-cyan);" data-i18n="edu_deg2">Associate Degree, Information Systems</h4>
+                    <h3 class="edu-inst"><i class="fa-solid fa-graduation-cap" style="color: var(--accent-text-orange);"></i> Universitas Bina Sarana Informatika</h3>
+                    <h4 class="edu-deg" data-i18n="edu_deg2">Associate Degree, Information Systems</h4>
                     <div class="meta-muted" data-i18n="edu_date2">Bekasi, Indonesia | AUG 2018 - NOV 2021</div>
-                    <div style="font-family: var(--font-mono); font-size: 0.78rem; font-weight: 700; margin-top: 6px; color: var(--accent-text-green);">GPA: 3.54 / 4.00</div>
+                    <div class="edu-gpa">GPA: 3.54 / 4.00</div>
                 </div>
             </div>
 
-            <div class="card reveal delay-200" style="border-top: 8px solid var(--accent-cyan);">
-                <div class="card-tag" style="background: var(--accent-orange); color: white;">BOOTCAMP</div>
-                <h3 style="font-size: 1.15rem; margin-bottom: 16px;"><i class="fa-solid fa-chalkboard-user" style="color: var(--accent-text-cyan);"></i> <span data-i18n="edu_boot_title">Intensive Training</span></h3>
+            <div class="card card-accent-cyan reveal delay-200">
+                <div class="card-tag orange">BOOTCAMP</div>
+                <h3 class="edu-card-title"><i class="fa-solid fa-chalkboard-user" style="color: var(--accent-text-cyan);"></i> <span data-i18n="edu_boot_title">Intensive Training</span></h3>
 
                 <div class="edu-item">
-                    <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem;">Orbit Future Academy</div>
-                    <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-text-cyan);">AWS re/Start Cloud Program</div>
+                    <div class="edu-inst" style="font-family: var(--font-mono); font-size: 0.92rem;">Orbit Future Academy</div>
+                    <div class="edu-deg">AWS re/Start Cloud Program</div>
                     <div class="meta-muted">Jakarta, ID | MAR 2026 - JUN 2026</div>
                 </div>
 
                 <div class="edu-item">
-                    <div style="font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem;">DigitalSkola</div>
-                    <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--accent-text-cyan);">DevOps Engineer Intensive Bootcamp</div>
+                    <div class="edu-inst" style="font-family: var(--font-mono); font-size: 0.92rem;">DigitalSkola</div>
+                    <div class="edu-deg">DevOps Engineer Intensive Bootcamp</div>
                     <div class="meta-muted">Bekasi, ID | JUL 2025 - SEP 2025</div>
                 </div>
             </div>
 
-            <div class="card reveal delay-300" style="border-top: 8px solid var(--accent-green);">
-                <div class="card-tag" style="background: var(--accent-cyan); color: var(--ink-dark);">BADGES</div>
-                <h3 style="font-size: 1.15rem; margin-bottom: 16px;"><i class="fa-solid fa-award" style="color: var(--accent-text-green);"></i> <span data-i18n="edu_cert_title">Certifications</span></h3>
+            <div class="card card-accent-green reveal delay-300">
+                <div class="card-tag">BADGES</div>
+                <h3 class="edu-card-title"><i class="fa-solid fa-award" style="color: var(--accent-text-green);"></i> <span data-i18n="edu_cert_title">Certifications</span></h3>
                 <ul class="cert-list-brutal">
                     <li>
                         <div class="cert-name"><i class="fa-brands fa-aws" style="color: #FF9900;"></i> AWS re/Start Graduate Badge</div>
@@ -758,7 +710,7 @@
                         <div class="cert-issuer">Docker Inc.</div>
                     </li>
                     <li>
-                        <div class="cert-name"><i class="fa-solid fa-gears" style="color: var(--accent-purple);"></i> DevOps Engineer Certification</div>
+                        <div class="cert-name"><i class="fa-solid fa-gears" style="color: var(--accent-text-purple);"></i> DevOps Engineer Certification</div>
                         <div class="cert-issuer">DigitalSkola</div>
                     </li>
                 </ul>
@@ -795,23 +747,6 @@
         <i class="fa-solid fa-arrow-up"></i>
     </button>
 
-    <!-- COMMAND PALETTE MODAL (CTRL + K) -->
-    <div class="brutal-modal-backdrop" id="cmdModal" aria-hidden="true">
-        <div class="brutal-modal cmd-palette" role="dialog" aria-modal="true" aria-label="Command Palette">
-            <div class="cmd-header">
-                <span class="cmd-prompt">&gt;_</span>
-                <input type="text" class="cmd-input" id="cmdInput" placeholder="Type a command or search (e.g. cv, theme, wa, stack)..." autocomplete="off">
-                <button type="button" class="modal-close-kbd" id="cmdClose">ESC</button>
-            </div>
-            <div class="cmd-list" id="cmdList"></div>
-            <div class="cmd-footer">
-                <span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> Navigate</span>
-                <span><kbd>&crarr;</kbd> Execute</span>
-                <span><kbd>ESC</kbd> Close</span>
-            </div>
-        </div>
-    </div>
-
     <!-- PIPELINE / YAML SPEC MODAL -->
     <div class="brutal-modal-backdrop" id="specModal" aria-hidden="true">
         <div class="brutal-modal spec-modal" role="dialog" aria-modal="true" aria-label="Pipeline &amp; YAML Specification">
@@ -829,7 +764,8 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=20261228-33"></script>
+    <script type="module" src="lanyard.js?v=20261228-33"></script>
 </body>
 
 </html>
