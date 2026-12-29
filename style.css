@@ -2907,66 +2907,75 @@ input:focus-visible {
 }
 
 /* ==========================================================================
-   SWISS-BRUTALIST EDITORIAL (LIGHT) + INDUSTRIAL BLUEPRINT (DARK)
+   SOFT NEO-BRUTALISM DESIGN SYSTEM (LIGHT & DARK — COHESIVE TOKENS)
    ========================================================================== */
-:root {
-    --bg-page: #fafaf8;
-    --bg-surface: #ffffff;
-    --bg-surface-2: #f4f4f0;
-    --border-color: #141413;
-    --shadow-brutal: none;
-    --shadow-brutal-sm: none;
-    --shadow-brutal-lg: none;
+:root,
+[data-theme="dark"] {
+    --bg-primary: #0e0e10;
+    --bg-card: #16161a;
+    --bg-elevated: #1f2026;
+    --text-primary: #f4f4f1;
+    --text-secondary: #c4c6cc;
+    --text-muted: #90949f;
+    --border: #34363f;
+    --border-subtle: #25272e;
+    --nav-bg: rgba(14, 14, 16, 0.92);
+    --nav-border: #2c2e36;
+    --shadow: 4px 4px 0px #060608;
+    --shadow-small: 3px 3px 0px #060608;
+    --shadow-hover: 5px 5px 0px var(--accent-orange);
+}
+
+[data-theme="light"] {
+    --bg-primary: #f4f2ec;
+    --bg-card: #ffffff;
+    --bg-elevated: #ece9e0;
+    --text-primary: #18181b;
+    --text-secondary: #3f3f46;
+    --text-muted: #52525b;
+    --border: #18181b;
+    --border-subtle: #d6d3c9;
+    --nav-bg: rgba(244, 242, 236, 0.92);
+    --nav-border: #18181b;
+    --shadow: 4px 4px 0px #18181b;
+    --shadow-small: 3px 3px 0px #18181b;
+    --shadow-hover: 5px 5px 0px var(--accent-orange);
 }
 
 body {
-    background-color: var(--bg-page);
+    background-color: var(--bg-primary);
     background-image: none;
 }
 
-.navbar,
 .poster-frame,
 .card,
-.btn-brutal,
-.tech-pill,
 .mac-terminal,
 .brutal-modal {
-    border-width: 1.5px;
-    border-radius: 3px;
-    box-shadow: none;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+.btn-brutal,
+.theme-toggle-btn {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-small);
 }
 
 .btn-brutal:hover,
-.card:hover {
+.theme-toggle-btn:hover {
+    box-shadow: var(--shadow-hover);
+}
+
+.tech-pill,
+.typo-tag {
+    border-radius: 8px;
+}
+
+.navbar {
+    border-bottom: 2px solid var(--nav-border);
     box-shadow: none;
 }
 
-[data-theme="dark"] {
-    --bg-page: #0e0e0f;
-    --bg-surface: #161618;
-    --bg-surface-2: #1f1f22;
-    --text-main: #f5f5f3;
-    --text-muted: #a1a1aa;
-    --border-color: #2f2f34;
-    --shadow-brutal: none;
-    --shadow-brutal-sm: none;
-    --shadow-brutal-lg: none;
-}
-
-[data-theme="dark"] body {
-    background-color: var(--bg-page);
-    background-image: none;
-}
-
-[data-theme="dark"] .navbar,
-[data-theme="dark"] .poster-frame,
-[data-theme="dark"] .card,
-[data-theme="dark"] .btn-brutal,
-[data-theme="dark"] .tech-pill,
-[data-theme="dark"] .mac-terminal,
-[data-theme="dark"] .brutal-modal {
-    border-width: 1.5px;
-    border-radius: 3px;
-    box-shadow: none;
-}
 
