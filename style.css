@@ -2997,6 +2997,10 @@ body {
     box-shadow: var(--shadow-hover);
 }
 
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
 .section-header,
 .tech-pill,
 .typo-tag,
@@ -3009,20 +3013,31 @@ body {
 .card-tag,
 .card-badge,
 .edu-badge {
-    border-radius: 8px;
+    border-radius: 10px !important;
 }
 
 .k8s-node-card,
 .k8s-inspector-box,
+.k8s-panel,
+.skills-matrix-panel,
 .pipeline-box,
 .spec-row,
 .about-stat-card,
+.about-pillars > *,
 .pillar-item,
 .cert-item,
+.cert-list > *,
 .skill-cat-card,
 .edu-card,
 .cert-card {
-    border-radius: 12px;
+    border-radius: 12px !important;
+}
+
+.theme-toggle-btn:active,
+.btn-brutal:active,
+.nav-toggle:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px var(--border);
 }
 
 /* Make Summary Profile & spec boxes clearly visible in both Light & Dark mode */
