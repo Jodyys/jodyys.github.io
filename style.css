@@ -2954,10 +2954,17 @@ body {
     border: 2px solid var(--border);
     border-radius: 14px;
     box-shadow: var(--shadow);
+    overflow: hidden;
 }
 
 .btn-brutal,
-.theme-toggle-btn {
+.theme-toggle-btn,
+.stack-filter-btn,
+.k8s-tab-btn,
+.spec-tab-btn,
+.spec-copy-btn,
+.modal-close-kbd,
+.scroll-top-btn {
     border: 2px solid var(--border);
     border-radius: 10px;
     box-shadow: var(--shadow-small);
@@ -2969,8 +2976,25 @@ body {
 }
 
 .tech-pill,
-.typo-tag {
+.typo-tag,
+.exp-status-pill,
+.exp-loc-badge,
+.prj-badge,
+.code-chip,
+.highlight-box,
+.nav-connect-btn {
     border-radius: 8px;
+}
+
+.k8s-node-card,
+.k8s-inspector-box,
+.pipeline-box,
+.spec-row,
+.about-stat-card,
+.skill-cat-card,
+.edu-card,
+.cert-card {
+    border-radius: 12px;
 }
 
 .navbar {
