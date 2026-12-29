@@ -3002,4 +3002,31 @@ body {
     box-shadow: none;
 }
 
+/* Tidy Hero Action Bar & Compact HR Contact Links */
+.action-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.btn-brutal.btn-compact {
+    padding: 8px 12px;
+    font-size: 0.78rem;
+}
+
+/* Silky Smooth Scrolling & GPU-Composited Reveals */
+html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: none;
+}
+
+.reveal {
+    will-change: transform, opacity;
+    transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
 
