@@ -2905,3 +2905,70 @@ input:focus-visible {
         height: 326px;
     }
 }
+
+/* ==========================================================================
+   SWISS-BRUTALIST EDITORIAL (LIGHT) + INDUSTRIAL BLUEPRINT (DARK)
+   ========================================================================== */
+:root {
+    --bg-page: #fafaf8;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #f4f4f0;
+    --border-color: #141413;
+    --shadow-brutal: none;
+    --shadow-brutal-sm: none;
+    --shadow-brutal-lg: none;
+}
+
+body {
+    background-color: var(--bg-page);
+    background-image: none;
+}
+
+.navbar,
+.poster-frame,
+.card,
+.btn-brutal,
+.tech-pill,
+.mac-terminal,
+.brutal-modal {
+    border-width: 1.5px;
+    border-radius: 3px;
+    box-shadow: none;
+}
+
+.btn-brutal:hover,
+.card:hover {
+    box-shadow: none;
+}
+
+[data-theme="dark"] {
+    --bg-page: #0b0e14;
+    --bg-surface: #121722;
+    --bg-surface-2: #171e2d;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-color: rgba(148, 163, 184, 0.28);
+    --shadow-brutal: none;
+    --shadow-brutal-sm: none;
+    --shadow-brutal-lg: none;
+}
+
+[data-theme="dark"] body {
+    background-color: #0b0e14;
+    background-image:
+        linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    background-size: 28px 28px;
+}
+
+[data-theme="dark"] .navbar,
+[data-theme="dark"] .poster-frame,
+[data-theme="dark"] .card,
+[data-theme="dark"] .btn-brutal,
+[data-theme="dark"] .mac-terminal,
+[data-theme="dark"] .brutal-modal {
+    border-width: 1px;
+    border-radius: 4px;
+    box-shadow: none;
+}
+
