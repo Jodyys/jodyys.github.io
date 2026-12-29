@@ -1051,6 +1051,10 @@ import * as THREE from './vendor/three.module.min.js';
         body.angular.addScaledVector(upAxis, impulseStrength * dir);
     };
 
+    const preventTouchScroll = (e) => {
+        if (sim.grab) e.preventDefault();
+    };
+
     window.addEventListener('pointerdown', (e) => {
         if (e.button > 0) return;
         const rect = renderer.domElement.getBoundingClientRect();
@@ -1082,6 +1086,7 @@ import * as THREE from './vendor/three.module.min.js';
                 point: hit.point.clone()
             };
             document.body.style.cursor = 'grabbing';
+            window.addEventListener('touchmove', preventTouchScroll, { passive: false });
             e.preventDefault();
         }
     });
@@ -1116,6 +1121,7 @@ import * as THREE from './vendor/three.module.min.js';
     const releaseGrab = (e) => {
         if (sim.grab) {
             sim.grab = null;
+            window.removeEventListener('touchmove', preventTouchScroll);
             if (
                 clickDownInfo &&
                 e.type === 'pointerup' &&
@@ -1130,13 +1136,13 @@ import * as THREE from './vendor/three.module.min.js';
 
     window.addEventListener('pointerup', releaseGrab);
     window.addEventListener('pointercancel', releaseGrab);
-    window.addEventListener(
-        'touchmove',
-        (e) => {
-            if (sim.grab) e.preventDefault();
-        },
-        { passive: false }
-    );
+
+    // Pause WebGL loop when hero is scrolled out of view for silky-smooth page scrolling
+    let inView = true;
+    const visObserver = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+    });
+    visObserver.observe(mount);
 
     // ------------------------------------------------------------------
     // 7. RESPONSIVE RESIZE (FULL-HERO FOREGROUND OVERLAY ON DESKTOP & MOBILE)
@@ -1318,6 +1324,10 @@ import * as THREE from './vendor/three.module.min.js';
             return;
         }
         rafId = requestAnimationFrame(animate);
+        if (!inView) {
+            lastTime = now;
+            return;
+        }
         const dt = Math.min(1 / 30, Math.max(1 / 240, (now - lastTime) / 1000));
         lastTime = now;
         elapsed += dt;
