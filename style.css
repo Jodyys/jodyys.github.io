@@ -2966,8 +2966,16 @@ body {
 .modal-close-kbd,
 .scroll-top-btn {
     border: 2px solid var(--border);
-    border-radius: 10px;
+    border-radius: 10px !important;
     box-shadow: var(--shadow-small);
+    overflow: hidden;
+}
+
+.theme-toggle-btn:focus-visible,
+.btn-brutal:focus-visible {
+    border-radius: 10px !important;
+    outline: 2px solid var(--accent-orange);
+    outline-offset: 2px;
 }
 
 .btn-brutal:hover,
@@ -2997,12 +3005,28 @@ body {
     border-radius: 12px;
 }
 
+/* Make Summary Profile & spec boxes clearly visible in both Light & Dark mode */
+.spec-row,
+.about-stat-card {
+    background-color: var(--bg-elevated);
+    border: 1.5px solid var(--border);
+    padding: 12px 14px;
+}
+
 .navbar {
     border-bottom: 2px solid var(--nav-border);
     box-shadow: none;
 }
 
 /* Tidy Hero Action Bar & Compact HR Contact Links */
+.action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
 .action-socials {
     display: flex;
     flex-wrap: wrap;
@@ -3013,6 +3037,40 @@ body {
 .btn-brutal.btn-compact {
     padding: 8px 12px;
     font-size: 0.78rem;
+}
+
+@media (max-width: 768px) {
+    .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .action-btns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .action-btns .btn-brutal {
+        justify-content: center;
+        text-align: center;
+        padding: 10px 10px;
+        font-size: 0.78rem;
+    }
+
+    .action-socials {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        width: 100%;
+    }
+
+    .action-socials .btn-brutal.btn-compact {
+        justify-content: center;
+        text-align: center;
+    }
 }
 
 /* Silky Smooth Scrolling & GPU-Composited Reveals */
