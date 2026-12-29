@@ -3042,10 +3042,11 @@ body {
 
 /* Make Summary Profile & spec boxes clearly visible in both Light & Dark mode */
 .spec-row,
+.spec-row:last-child,
 .about-stat-card {
     background-color: var(--bg-elevated);
-    border: 1.5px solid var(--border);
-    padding: 12px 14px;
+    border: 1.5px solid var(--border) !important;
+    padding: 12px 14px !important;
 }
 
 .navbar {
