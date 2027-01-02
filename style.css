@@ -3042,10 +3042,27 @@ body {
 
 /* Make Summary Profile & spec boxes clearly visible in both Light & Dark mode */
 .spec-row,
+.spec-row:last-child,
 .about-stat-card {
     background-color: var(--bg-elevated);
-    border: 1.5px solid var(--border);
-    padding: 12px 14px;
+    border: 1.5px solid var(--border) !important;
+    padding: 12px 14px !important;
+}
+
+/* Clean Tech Stack icons (remove heavy black square) */
+.matrix-icon {
+    background: var(--bg-card) !important;
+    border: 1.5px solid var(--border-subtle) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+
+.stack-module {
+    border-radius: 12px !important;
+}
+
+.filter-tab {
+    border-radius: 10px !important;
 }
 
 .navbar {
