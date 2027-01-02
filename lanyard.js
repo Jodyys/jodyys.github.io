@@ -1148,11 +1148,19 @@ import * as THREE from './vendor/three.module.min.js';
     // 7. RESPONSIVE RESIZE (FULL-HERO FOREGROUND OVERLAY ON DESKTOP & MOBILE)
     // ------------------------------------------------------------------
     let hasFramed = false;
+    let lastW = 0;
+    let lastH = 0;
+    const stableMobileH = Math.min(410, Math.max(340, window.innerHeight * 0.46));
 
     function resize() {
         const w = mount.clientWidth;
         const h = mount.clientHeight;
         if (!w || !h) return;
+        // Guard against Android URL-bar micro-resizes that clear the WebGL canvas and cause flicker
+        if (hasFramed && Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 40) return;
+        lastW = w;
+        lastH = h;
+
         const aspect = w / h;
         const isDesktop = window.innerWidth > 992;
 
@@ -1162,9 +1170,7 @@ import * as THREE from './vendor/three.module.min.js';
             const minW = cardW / 0.74;
             if (frustumH * aspect < minW) frustumH = minW / aspect;
         } else {
-            // Mobile full-hero overlay: size card cleanly to top ~400px reserved hero zone
-            const topZoneH = Math.min(440, Math.max(370, window.innerHeight * 0.5));
-            const cardPxH = topZoneH * 0.62;
+            const cardPxH = stableMobileH * 0.62;
             frustumH = (cardH / cardPxH) * h;
             const minW = cardW / 0.68;
             if (frustumH * aspect < minW) frustumH = minW / aspect;
@@ -1183,8 +1189,7 @@ import * as THREE from './vendor/three.module.min.js';
         if (isDesktop) {
             restY = frustumH / 2 - frustumH * lerp(0.12, 0.42, 0.56) + (HANG_Y - cardH / 2);
         } else {
-            const topZoneH = Math.min(440, Math.max(370, window.innerHeight * 0.5));
-            const topZoneWorld = (topZoneH / h) * frustumH;
+            const topZoneWorld = (stableMobileH / h) * frustumH;
             restY = frustumH / 2 - topZoneWorld * 0.30 + (HANG_Y - cardH / 2);
         }
 
@@ -1197,6 +1202,8 @@ import * as THREE from './vendor/three.module.min.js';
             hasFramed = true;
             resetSim(!prefersReducedMotion);
         }
+        // Immediately re-render after setSize so the canvas never flashes blank
+        renderer.render(scene, camera);
     }
 
     resize();

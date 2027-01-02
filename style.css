@@ -3092,6 +3092,14 @@ body {
 }
 
 @media (max-width: 768px) {
+    body {
+        overflow-x: hidden;
+    }
+
+    .poster-body-with-lanyard {
+        padding: clamp(340px, 46svh, 410px) 16px 20px;
+    }
+
     .action-bar {
         flex-direction: column;
         align-items: stretch;
@@ -3122,6 +3130,19 @@ body {
     .action-socials .btn-brutal.btn-compact {
         justify-content: center;
         text-align: center;
+    }
+
+    .prj-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .prj-actions {
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
     }
 }
 
