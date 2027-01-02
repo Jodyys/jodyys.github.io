@@ -3049,6 +3049,22 @@ body {
     padding: 12px 14px !important;
 }
 
+/* Clean Tech Stack icons (remove heavy black square) */
+.matrix-icon {
+    background: var(--bg-card) !important;
+    border: 1.5px solid var(--border-subtle) !important;
+    border-radius: 10px !important;
+    box-shadow: none !important;
+}
+
+.stack-module {
+    border-radius: 12px !important;
+}
+
+.filter-tab {
+    border-radius: 10px !important;
+}
+
 .navbar {
     border-bottom: 2px solid var(--nav-border);
     box-shadow: none;
