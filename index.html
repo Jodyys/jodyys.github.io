@@ -556,104 +556,212 @@
         </div>
     </section>
 
-    <!-- 005 // PERSONAL LAB PROJECTS -->
+    <!-- 005 // PRODUCTION DEVSECOPS PROJECTS -->
     <section class="section-wrapper" id="projects">
         <div class="section-head-row reveal">
             <h2 class="section-header" data-i18n="sec_prj_title">Projects</h2>
         </div>
 
         <div class="grid-2">
-            <!-- Travel Destination Hub -->
+            <!-- 1. MyPocket -->
             <article class="card prj-card reveal delay-100">
                 <div class="prj-topbar">
-                    <span>PRJ_01 // PIPELINE_LAB</span>
-                    <span class="prj-badge">DEVSECOPS / CI</span>
+                    <span>PRJ_01 // ZERO_KNOWLEDGE_VAULT</span>
+                    <span class="prj-badge">SONAR A/A/A · VAULT</span>
                 </div>
 
                 <div class="prj-content">
-                    <h3 class="prj-title"><i class="fa-solid fa-plane-departure" style="color: var(--accent-text-cyan);"></i> Travel Destination Hub</h3>
-                    <div class="project-subtitle" data-i18n="prj1_sub">Automated Jenkins DevSecOps CI Pipeline</div>
+                    <h3 class="prj-title"><i class="fa-solid fa-shield-halved" style="color: var(--accent-text-cyan);"></i> MyPocket</h3>
+                    <div class="project-subtitle" data-i18n="prj1_sub">Zero-Knowledge E2EE Password Manager &amp; DevSecOps Pipeline</div>
 
                     <div class="pipeline-box">
-                        <div class="pipeline-title">// SHIFT-LEFT SECURITY GATE ARCHITECTURE</div>
+                        <div class="pipeline-title">// 7-STAGE DEVSECOPS &amp; VAULT SECRET FLOW</div>
                         <div class="pipeline-steps">
                             <span class="pipe-item"><span class="pipe-step">Git</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-step sec">Gitleaks</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-step sec">SonarQube</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Semgrep + Sonar A</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
                             <span class="pipe-item"><span class="pipe-step">Docker</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-step sec">Trivy</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-step k8s">Docker Hub</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Trivy 0-Crit</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step k8s">Vault → Caddy</span></span>
                         </div>
                     </div>
 
                     <ul class="exp-bullets">
-                        <li data-i18n-html="prj1_b1">Built and containerized a multi-tier full-stack application (React, Node.js, PostgreSQL) using <strong>Docker &amp; Docker Compose</strong>.</li>
-                        <li data-i18n-html="prj1_b2">Engineered an automated <strong>Jenkins CI</strong> pipeline enforcing security gates: <strong>SonarQube</strong> SAST quality analysis, <strong>Gitleaks</strong> secret scanning, and <strong>Trivy</strong> container vulnerability checks.</li>
-                        <li data-i18n-html="prj1_b3">Configured automated image builds and pushes to <strong>Docker Hub</strong> exclusively upon passing all security checks.</li>
+                        <li data-i18n-html="prj1_b1">Built a <strong>Zero-Knowledge E2EE</strong> password manager (<strong>Go, React, PostgreSQL</strong>) using Argon2id + AES-GCM encryption, HttpOnly cookie sessions, and DB-backed profiles (zero localStorage secrets).</li>
+                        <li data-i18n-html="prj1_b2">Engineered a <strong>7-stage Jenkins DevSecOps pipeline</strong> enforcing Go tests, <strong>Semgrep SAST</strong>, <strong>SonarCloud Quality Gate (A/A/A/A, 0 Security)</strong>, and strict <strong>Trivy 0-CRITICAL</strong> container scans with auto-rollback.</li>
+                        <li data-i18n-html="prj1_b3">Eliminated plaintext <code>.env</code> files on disk using <strong>HashiCorp Vault (Raft)</strong> least-privilege AppRole policies with RAM-only <code>tmpfs</code> secret injection and automated Android APK builds.</li>
                     </ul>
                 </div>
 
                 <div class="prj-footer">
                     <div class="prj-pills">
-                        <span class="tech-pill">Docker</span>
+                        <span class="tech-pill">Go</span>
+                        <span class="tech-pill">PostgreSQL</span>
                         <span class="tech-pill">Jenkins</span>
-                        <span class="tech-pill">SonarQube</span>
+                        <span class="tech-pill">HashiCorp Vault</span>
+                        <span class="tech-pill">SonarCloud</span>
                         <span class="tech-pill">Trivy</span>
-                        <span class="tech-pill">Gitleaks</span>
                     </div>
                     <div class="prj-actions">
-                        <button type="button" class="spec-btn" data-spec="travel" title="Inspect Pipeline &amp; Compose YAML">
+                        <button type="button" class="spec-btn" data-spec="mypocket" title="Inspect Jenkinsfile &amp; Vault AppRole Script">
                             <i class="fa-solid fa-file-code"></i> SPEC
                         </button>
-                        <a href="https://github.com/jodyys/Travel-Destination-App" target="_blank" rel="noopener noreferrer" class="repo-btn">
+                        <a href="https://mypocket.jodyys.web.id" target="_blank" rel="noopener noreferrer" class="spec-btn" title="Open Live App">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> LIVE
+                        </a>
+                        <a href="https://github.com/Jodyys/MyPocket" target="_blank" rel="noopener noreferrer" class="repo-btn">
                             <i class="fa-brands fa-github"></i> REPO &nearr;
                         </a>
                     </div>
                 </div>
             </article>
 
-            <!-- Track App -->
+            <!-- 2. Scoutly -->
             <article class="card prj-card reveal delay-200">
                 <div class="prj-topbar">
-                    <span><i class="devicon-kubernetes-plain" style="color: var(--accent-text-cyan); margin-right: 4px;"></i> PRJ_02 // CLUSTER_LAB</span>
-                    <span class="prj-badge cyan">K8S / CD &amp; TELEMETRY</span>
+                    <span>PRJ_02 // AI_AUTOPILOT_PLATFORM</span>
+                    <span class="prj-badge cyan">SONAR A/A/A · AUTOPILOT</span>
                 </div>
 
                 <div class="prj-content">
-                    <h3 class="prj-title"><i class="fa-solid fa-route" style="color: var(--accent-text-purple);"></i> Track App</h3>
-                    <div class="project-subtitle purple" data-i18n="prj2_sub">End-to-End K3s CD &amp; Observability</div>
+                    <h3 class="prj-title"><i class="fa-solid fa-radar" style="color: var(--accent-text-purple);"></i> Scoutly</h3>
+                    <div class="project-subtitle purple" data-i18n="prj2_sub">AI Job Hunter, IMAP Autopilot &amp; Two-Way Telegram Bot</div>
 
                     <div class="pipeline-box">
-                        <div class="pipeline-title">// CONTINUOUS DELIVERY &amp; CLUSTER TELEMETRY</div>
+                        <div class="pipeline-title">// CI/CD SECURITY GATE &amp; AI FAILOVER PIPELINE</div>
                         <div class="pipeline-steps">
-                            <span class="pipe-item"><span class="pipe-step">Git</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-step">Jenkins CI/CD</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-step">Docker</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-step k8s">K3s</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
-                            <span class="pipe-item"><span class="pipe-step sec">Prometheus + Grafana</span></span>
+                            <span class="pipe-item"><span class="pipe-step">Vitest (55)</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Semgrep + Sonar A</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Trivy 0-Crit</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step k8s">Vault → VPS</span></span>
                         </div>
                     </div>
 
                     <ul class="exp-bullets">
-                        <li data-i18n-html="prj2_b1">Built end-to-end <strong>Jenkins CI/CD</strong> pipelines automating container packaging and deployment into lightweight <strong>Kubernetes (K3s)</strong>.</li>
-                        <li data-i18n-html="prj2_b2">Deployed and managed workloads in K3s, configuring Ingress routing rules and namespace resource isolation.</li>
-                        <li data-i18n-html="prj2_b3">Set up cluster monitoring using <strong>Prometheus, Node Exporter, and custom Grafana dashboards</strong> for real-time host telemetry.</li>
+                        <li data-i18n-html="prj2_b1">Built an automated AI career assistant (<strong>Next.js 16, TypeScript, PostgreSQL</strong>) with multi-LLM failover (Groq → Gemini → OpenRouter), read-only IMAP job alert ingestion, and 1-click ATS PDF export.</li>
+                        <li data-i18n-html="prj2_b2">Integrated a <strong>Two-Way Telegram Bot</strong> delivering AI match/gap breakdowns with inline action buttons, plus an auto-updating native <strong>Android APK</strong> built via GitHub Actions.</li>
+                        <li data-i18n-html="prj2_b3">Deployed via <strong>Jenkins 7-stage DevSecOps</strong> with hardened Alpine runner, <strong>HashiCorp Vault</strong> AppRole secrets, automated DB migrations, and <strong>SonarCloud A/A/A/A</strong> rating.</li>
                     </ul>
                 </div>
 
                 <div class="prj-footer">
                     <div class="prj-pills">
-                        <span class="tech-pill">K3s</span>
+                        <span class="tech-pill">Next.js</span>
+                        <span class="tech-pill">PostgreSQL</span>
                         <span class="tech-pill">Jenkins</span>
-                        <span class="tech-pill">Prometheus</span>
-                        <span class="tech-pill">Grafana</span>
-                        <span class="tech-pill">Node Exporter</span>
+                        <span class="tech-pill">Vault</span>
+                        <span class="tech-pill">Semgrep</span>
+                        <span class="tech-pill">Android APK</span>
                     </div>
                     <div class="prj-actions">
-                        <button type="button" class="spec-btn" data-spec="track" title="Inspect K3s &amp; Prometheus YAML">
+                        <button type="button" class="spec-btn" data-spec="scoutly" title="Inspect Scoutly Jenkinsfile &amp; Vault Config">
                             <i class="fa-solid fa-file-code"></i> SPEC
                         </button>
-                        <a href="https://github.com/jodyys/Track-App" target="_blank" rel="noopener noreferrer" class="repo-btn">
+                        <a href="https://scoutly.jodyys.web.id" target="_blank" rel="noopener noreferrer" class="spec-btn" title="Open Live App">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> LIVE
+                        </a>
+                        <a href="https://github.com/Jodyys/Scoutly" target="_blank" rel="noopener noreferrer" class="repo-btn">
+                            <i class="fa-brands fa-github"></i> REPO &nearr;
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 3. Melodi -->
+            <article class="card prj-card reveal delay-100">
+                <div class="prj-topbar">
+                    <span>PRJ_03 // FULLSTACK_FINANCE</span>
+                    <span class="prj-badge">SONAR A/A/A · DOCKER</span>
+                </div>
+
+                <div class="prj-content">
+                    <h3 class="prj-title"><i class="fa-solid fa-wallet" style="color: var(--accent-text-cyan);"></i> Melodi</h3>
+                    <div class="project-subtitle" data-i18n="prj3_sub">Couple Financial Companion &amp; Hardened Container Delivery</div>
+
+                    <div class="pipeline-box">
+                        <div class="pipeline-title">// SHIFT-LEFT CONTAINER HARDENING &amp; ROLLBACK</div>
+                        <div class="pipeline-steps">
+                            <span class="pipe-item"><span class="pipe-step">Test</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Semgrep + Sonar A</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Trivy 0-Crit</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step k8s">Vault → Deploy</span></span>
+                        </div>
+                    </div>
+
+                    <ul class="exp-bullets">
+                        <li data-i18n-html="prj3_b1">Shipped a real-time couple finance tracker (<strong>Next.js 15, Supabase, Android WebView APK</strong>) hosted behind <strong>Caddy Auto-HTTPS</strong> with strict security headers and 512MB container limits.</li>
+                        <li data-i18n-html="prj3_b2">Eliminated 6 CRITICAL container CVEs by upgrading Next.js and stripping package managers from the production Alpine runner, passing <strong>Trivy strict CRITICAL gate</strong> and <strong>SonarCloud A/A/A/A</strong>.</li>
+                        <li data-i18n-html="prj3_b3">Automated builds in <strong>Jenkins</strong> pulling Supabase build args dynamically from <strong>HashiCorp Vault</strong> with health-check auto-rollback and Telegram deploy notifications.</li>
+                    </ul>
+                </div>
+
+                <div class="prj-footer">
+                    <div class="prj-pills">
+                        <span class="tech-pill">Next.js 15</span>
+                        <span class="tech-pill">Supabase</span>
+                        <span class="tech-pill">Docker</span>
+                        <span class="tech-pill">Jenkins</span>
+                        <span class="tech-pill">Trivy</span>
+                        <span class="tech-pill">Vault</span>
+                    </div>
+                    <div class="prj-actions">
+                        <button type="button" class="spec-btn" data-spec="melodi" title="Inspect Melodi Jenkinsfile &amp; Hardened Dockerfile">
+                            <i class="fa-solid fa-file-code"></i> SPEC
+                        </button>
+                        <a href="https://melodi.jodyys.web.id" target="_blank" rel="noopener noreferrer" class="spec-btn" title="Open Live App">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> LIVE
+                        </a>
+                        <a href="https://github.com/Jodyys/Melodi-Tracker-app" target="_blank" rel="noopener noreferrer" class="repo-btn">
+                            <i class="fa-brands fa-github"></i> REPO &nearr;
+                        </a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 4. SoulMaps -->
+            <article class="card prj-card reveal delay-200">
+                <div class="prj-topbar">
+                    <span>PRJ_04 // MOBILE_EDGE_SHOWCASE</span>
+                    <span class="prj-badge cyan">SONAR 0/0/0 · 0 MB RAM</span>
+                </div>
+
+                <div class="prj-content">
+                    <h3 class="prj-title"><i class="fa-solid fa-location-dot" style="color: var(--accent-text-purple);"></i> SoulMaps</h3>
+                    <div class="project-subtitle purple" data-i18n="prj4_sub">Location Companion Mobile App &amp; Zero-RAM Static Edge</div>
+
+                    <div class="pipeline-box">
+                        <div class="pipeline-title">// MOBILE APK CI + ZERO-OVERHEAD CADDY EDGE</div>
+                        <div class="pipeline-steps">
+                            <span class="pipe-item"><span class="pipe-step">Git</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step sec">Semgrep + Sonar A</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step">Vite Dist</span><span class="pipe-arrow" aria-hidden="true">&rarr;</span></span>
+                            <span class="pipe-item"><span class="pipe-step k8s">Caddy Edge</span></span>
+                        </div>
+                    </div>
+
+                    <ul class="exp-bullets">
+                        <li data-i18n-html="prj4_b1">Built a cross-platform location &amp; companion app (<strong>React Native / Expo, Supabase</strong>) with automated GitHub Actions release APK &amp; OTA update workflows.</li>
+                        <li data-i18n-html="prj4_b2">Served the interactive <strong>Vite</strong> showcase directly via <strong>Caddy</strong> read-only volume mount at <strong>0 MB container RAM overhead</strong> with automatic TLS and live health checks.</li>
+                        <li data-i18n-html="prj4_b3">Achieved a spotless <strong>SonarCloud 0/0/0 (A/A/A/A)</strong> &amp; <strong>0.0% Duplications</strong> rating enforced on every push through Jenkins + Semgrep SAST.</li>
+                    </ul>
+                </div>
+
+                <div class="prj-footer">
+                    <div class="prj-pills">
+                        <span class="tech-pill">React Native</span>
+                        <span class="tech-pill">Expo</span>
+                        <span class="tech-pill">Vite</span>
+                        <span class="tech-pill">Caddy</span>
+                        <span class="tech-pill">Jenkins</span>
+                        <span class="tech-pill">SonarCloud</span>
+                    </div>
+                    <div class="prj-actions">
+                        <button type="button" class="spec-btn" data-spec="soulmaps" title="Inspect SoulMaps Jenkinsfile &amp; Caddy Edge Config">
+                            <i class="fa-solid fa-file-code"></i> SPEC
+                        </button>
+                        <a href="https://soulmaps.jodyys.web.id" target="_blank" rel="noopener noreferrer" class="spec-btn" title="Open Live Showcase">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> LIVE
+                        </a>
+                        <a href="https://github.com/Jodyys/SoulMaps." target="_blank" rel="noopener noreferrer" class="repo-btn">
                             <i class="fa-brands fa-github"></i> REPO &nearr;
                         </a>
                     </div>

@@ -80,8 +80,10 @@ const i18nID = {
         exp2_date: 'AGU 2025 - JUL 2026',
         sec_prj_title: '005 // PROYEK_PRIBADI',
         sec_prj_sub: '// LAB PIPELINE CI/CD, DEVSECOPS & K8S',
-        prj1_sub: 'Pipeline CI DevSecOps Otomatis Berbasis Jenkins',
-        prj2_sub: 'Continuous Delivery K3s & Observability End-to-End',
+        prj1_sub: 'Password Manager E2EE Zero-Knowledge & Pipeline DevSecOps',
+        prj2_sub: 'Asisten Pencari Kerja AI, IMAP Autopilot & Bot Telegram 2-Arah',
+        prj3_sub: 'Aplikasi Keuangan Pasangan & Container Hardening Otomatis',
+        prj4_sub: 'Aplikasi Mobile Pendamping Lokasi & Static Edge 0 MB RAM',
         sec_edu_sub: '// PENDIDIKAN, BOOTCAMP & SERTIFIKASI RESMI',
         edu_tag_deg: 'PENDIDIKAN',
         edu_deg1: 'Sarjana (S1), Sistem Informasi',
@@ -106,12 +108,18 @@ const i18nID = {
         exp2_b3: 'Mengonfigurasi dan mengelola keamanan firewall <strong>FortiGate</strong>, aturan web filtering, security profile, pembaruan firmware, serta kebijakan Data Loss Prevention (DLP).',
         exp2_b4: 'Menyusun aturan alerting <strong>Prometheus</strong> serta kustomisasi dashboard <strong>Grafana</strong> untuk pemantauan ambang batas infrastruktur secara real-time.',
         exp2_b5: 'Membuat script <strong>Bash</strong> otomatis dan jadwal cron job untuk backup berkala ke NAS demi menjaga integritas data dan kesiapan disaster recovery.',
-        prj1_b1: 'Membangun dan melakukan kontainerisasi aplikasi full-stack multi-tier (React, Node.js, PostgreSQL) menggunakan <strong>Docker &amp; Docker Compose</strong>.',
-        prj1_b2: 'Merancang pipeline <strong>Jenkins CI</strong> otomatis dengan tahapan keamanan ketat: analisis SAST <strong>SonarQube</strong>, deteksi secret <strong>Gitleaks</strong>, dan pemindaian celah kontainer <strong>Trivy</strong>.',
-        prj1_b3: 'Mengonfigurasi proses build dan push image otomatis ke <strong>Docker Hub</strong> hanya apabila seluruh pemeriksaan keamanan dinyatakan lolos.',
-        prj2_b1: 'Membangun pipeline <strong>Jenkins CI/CD</strong> end-to-end yang mengotomasi pemaketan kontainer dan deployment ke cluster <strong>Kubernetes (K3s)</strong>.',
-        prj2_b2: 'Mengelola workload aplikasi di K3s lengkap dengan aturan routing Ingress dan isolasi resource berbasis namespace.',
-        prj2_b3: 'Menyiapkan pemantauan cluster menggunakan <strong>Prometheus, Node Exporter, dan dashboard kustom Grafana</strong> untuk telemetri host secara real-time.'
+        prj1_b1: 'Membangun password manager <strong>Zero-Knowledge E2EE</strong> (<strong>Go, React, PostgreSQL</strong>) dengan enkripsi Argon2id + AES-GCM, sesi HttpOnly cookie, dan profil berbasis DB (nol secret di localStorage).',
+        prj1_b2: 'Merancang <strong>pipeline DevSecOps Jenkins 7-tahap</strong> dengan Go tests, <strong>Semgrep SAST</strong>, <strong>SonarCloud Quality Gate (A/A/A/A, 0 Security)</strong>, dan scan <strong>Trivy 0-CRITICAL</strong> + auto-rollback.',
+        prj1_b3: 'Menghilangkan 100% file <code>.env</code> plaintext di disk memakai <strong>HashiCorp Vault (Raft)</strong> dengan AppRole least-privilege, injeksi secret RAM-only (<code>tmpfs</code>), dan build Android APK otomatis.',
+        prj2_b1: 'Membangun asisten karier AI otomatis (<strong>Next.js 16, TypeScript, PostgreSQL</strong>) dengan multi-LLM failover (Groq → Gemini → OpenRouter), kolektor IMAP read-only, dan ekspor PDF ATS 1-klik.',
+        prj2_b2: 'Mengintegrasikan <strong>Bot Telegram 2-Arah</strong> yang mengirim skor kecocokan AI + gap dengan tombol aksi cepat, serta <strong>Android APK</strong> auto-update via GitHub Actions.',
+        prj2_b3: 'Deploy melalui <strong>Jenkins DevSecOps 7-tahap</strong> dengan runner Alpine ter-hardening, secret <strong>HashiCorp Vault</strong> AppRole, migrasi DB otomatis, dan rating <strong>SonarCloud A/A/A/A</strong>.',
+        prj3_b1: 'Merilis pencatat keuangan pasangan real-time (<strong>Next.js 15, Supabase, Android WebView APK</strong>) di balik <strong>Caddy Auto-HTTPS</strong> dengan security header ketat dan limit RAM 512MB.',
+        prj3_b2: 'Menutup 6 CVE CRITICAL dengan upgrade Next.js dan membersihkan package manager dari image production Alpine, lulus <strong>Trivy strict CRITICAL gate</strong> &amp; <strong>SonarCloud A/A/A/A</strong>.',
+        prj3_b3: 'Mengotomasi build di <strong>Jenkins</strong> yang menarik kredensial Supabase dinamis dari <strong>HashiCorp Vault</strong> lengkap dengan auto-rollback health check &amp; notifikasi Telegram.',
+        prj4_b1: 'Membangun aplikasi mobile lintas platform (<strong>React Native / Expo, Supabase</strong>) dengan alur build APK rilis &amp; update OTA otomatis di GitHub Actions.',
+        prj4_b2: 'Menyajikan web showcase <strong>Vite</strong> langsung lewat <strong>Caddy</strong> read-only mount dengan <strong>0 MB overhead RAM container</strong>, Auto-TLS, dan live health check.',
+        prj4_b3: 'Mencapai rating sempurna <strong>SonarCloud 0/0/0 (A/A/A/A)</strong> &amp; <strong>0.0% Duplications</strong> yang ditegakkan di setiap push lewat Jenkins + Semgrep SAST.'
     }
 };
 
@@ -396,164 +404,202 @@ const specCopyBtn = document.getElementById('specCopyBtn');
 const specCopyLabel = document.getElementById('specCopyLabel');
 
 const projectSpecs = {
-    travel: {
-        title: 'PRJ_01 // TRAVEL DESTINATION HUB — PIPELINE SPEC',
+    mypocket: {
+        title: 'PRJ_01 // MYPOCKET — DEVSECOPS PIPELINE & VAULT SPEC',
         files: [
             {
                 name: 'Jenkinsfile',
                 code: `pipeline {
-    agent any
-    environment {
-        IMAGE_REPO = "jodyys/travel-destination-hub"
-        IMAGE_TAG  = "\${env.BUILD_NUMBER}"
+  agent any
+  stages {
+    stage('1-2. Checkout & Go Tests') {
+      steps { sh 'docker run --rm -v /opt/apps/mypocket/apps/api:/src -w /src golang:alpine sh -c "go vet ./... && go test ./..."' }
     }
-    stages {
-        stage('01 // Secret Scan (Gitleaks)') {
-            steps {
-                sh 'gitleaks detect --source . --no-git --exit-code 1'
-            }
-        }
-        stage('02 // SAST & Quality Gate (SonarQube)') {
-            steps {
-                withSonarQubeEnv('SonarQube-Server') {
-                    sh 'sonar-scanner -Dsonar.projectKey=travel-hub'
-                }
-                timeout(time: 5, unit: 'MINUTES') {
-                    waitForQualityGate abortPipeline: true
-                }
-            }
-        }
-        stage('03 // Build Container Image') {
-            steps {
-                sh "docker build -t \${IMAGE_REPO}:\${IMAGE_TAG} ."
-            }
-        }
-        stage('04 // Container Vulnerability Scan (Trivy)') {
-            steps {
-                sh "trivy image --exit-code 1 --severity HIGH,CRITICAL \${IMAGE_REPO}:\${IMAGE_TAG}"
-            }
-        }
-        stage('05 // Push Verified Image to Docker Hub') {
-            steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'USER', passwordVariable: 'PASS')]) {
-                    sh 'echo "$PASS" | docker login -u "$USER" --password-stdin'
-                    sh "docker push \${IMAGE_REPO}:\${IMAGE_TAG}"
-                }
-            }
-        }
+    stage('3. Semgrep SAST & SonarCloud Quality Gate (A/A/A/A)') {
+      steps {
+        sh '''
+          docker run --rm -v /opt/apps/mypocket:/src -w /src semgrep/semgrep:latest \\
+            semgrep scan --config p/owasp-top-ten --config p/secrets --severity ERROR --error --quiet
+          SONAR_TOKEN="$(/opt/scripts/vault-get-sonar-token.sh)"
+          docker run --rm -v /opt/apps/mypocket:/usr/src -e SONAR_TOKEN="$SONAR_TOKEN" \\
+            sonarsource/sonar-scanner-cli:latest -Dsonar.host.url=https://sonarcloud.io -Dsonar.qualitygate.wait=true
+        '''
+      }
     }
+    stage('4-5. Build BE/FE & Trivy Strict 0-CRITICAL Gate') {
+      steps {
+        sh '''
+          docker build -f Dockerfile.be -t jodyys/mypocket-be:latest .
+          docker build -f Dockerfile.fe -t jodyys/mypocket-fe:latest .
+          trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 jodyys/mypocket-be:latest
+          trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 jodyys/mypocket-fe:latest
+        '''
+      }
+    }
+    stage('6-7. Push Docker Hub, Pull Vault AppRole & Deploy') {
+      steps {
+        sh '''
+          /opt/scripts/vault-pull-env.sh mypocket
+          cd /opt/apps && docker compose up -d --no-deps mypocket-be mypocket-fe
+          curl -fsSI https://mypocket.jodyys.web.id
+        '''
+      }
+    }
+  }
 }`
             },
             {
-                name: 'docker-compose.yml',
-                code: `version: "3.9"
-services:
-  frontend:
-    build: ./client
-    ports:
-      - "3000:80"
-    depends_on:
-      - backend
-    restart: unless-stopped
+                name: 'vault-pull-env.sh',
+                code: `# Least-privilege HashiCorp Vault AppRole -> RAM-only tmpfs (/dev/shm/vault-env)
+VTOKEN="$(curl -fsS -X POST http://127.0.0.1:8200/v1/auth/approle/login \\
+  -d "{\\"role_id\\":\\"$VAULT_ROLE_ID\\",\\"secret_id\\":\\"$VAULT_SECRET_ID\\"}" | jq -r .auth.client_token)"
 
-  backend:
-    image: jodyys/travel-destination-hub:latest
-    environment:
-      NODE_ENV: production
-      DB_HOST: postgres
-      DB_NAME: travel_db
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: unless-stopped
+# Revoke short-lived token automatically on exit
+trap 'curl -fsS -X POST -H "X-Vault-Token: $VTOKEN" http://127.0.0.1:8200/v1/auth/token/revoke-self' EXIT
 
-  postgres:
-    image: postgres:15-alpine
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
-      interval: 10s
-      retries: 5
-
-volumes:
-  pgdata:`
+# Write secrets strictly into RAM tmpfs (chmod 600, never written to SSD)
+curl -fsS -H "X-Vault-Token: $VTOKEN" http://127.0.0.1:8200/v1/secret/data/mypocket \\
+  | jq -r '.data.data | to_entries[] | "\\(.key)=\\(.value)"' > /dev/shm/vault-env/mypocket.env`
             }
         ]
     },
-    track: {
-        title: 'PRJ_02 // TRACK APP — K3S & OBSERVABILITY SPEC',
+    scoutly: {
+        title: 'PRJ_02 // SCOUTLY — AI AUTOPILOT & VAULT SPEC',
         files: [
             {
-                name: 'k8s-deployment.yaml',
-                code: `apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: track-app
-  namespace: track-prod
-spec:
-  replicas: 2
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
-  selector:
-    matchLabels:
-      app: track-app
-  template:
-    metadata:
-      labels:
-        app: track-app
-    spec:
-      containers:
-        - name: track-app
-          image: jodyys/track-app:latest
-          ports:
-            - containerPort: 8080
-          resources:
-            requests:
-              cpu: "100m"
-              memory: "128Mi"
-            limits:
-              cpu: "300m"
-              memory: "256Mi"
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: track-app-ingress
-  namespace: track-prod
-spec:
-  rules:
-    - host: track.jodyys.local
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: track-app-svc
-                port:
-                  number: 80`
+                name: 'Jenkinsfile',
+                code: `pipeline {
+  agent any
+  stages {
+    stage('1-2. Sync & Vitest (55 Unit Tests + Typecheck)') {
+      steps { sh 'docker run --rm -v /opt/apps/scoutly:/app -w /app/apps/web node:22-alpine sh -c "npm run typecheck && npm test"' }
+    }
+    stage('3. Semgrep SAST & SonarCloud (A/A/A/A)') {
+      steps {
+        sh '''
+          docker run --rm -v /opt/apps/scoutly:/src -w /src semgrep/semgrep:latest \\
+            semgrep scan --config p/owasp-top-ten --config p/secrets --severity ERROR --error --quiet
+          SONAR_TOKEN="$(/opt/scripts/vault-get-sonar-token.sh)"
+          docker run --rm -v /opt/apps/scoutly:/usr/src -e SONAR_TOKEN="$SONAR_TOKEN" \\
+            sonarsource/sonar-scanner-cli:latest -Dsonar.host.url=https://sonarcloud.io -Dsonar.qualitygate.wait=true
+        '''
+      }
+    }
+    stage('4-5. Hardened Docker Build & Trivy 0-CRITICAL Gate') {
+      steps {
+        sh '''
+          docker build -f apps/web/Dockerfile -t jodyys/scoutly-web:latest .
+          trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 jodyys/scoutly-web:latest
+        '''
+      }
+    }
+    stage('6-7. Vault AppRole, DB Migrate & Auto-Rollback') {
+      steps {
+        sh '''
+          /opt/scripts/vault-pull-env.sh scoutly
+          cd /opt/apps && docker compose up -d --no-deps scoutly-web
+          docker compose exec -T scoutly-web node db/migrate.mjs
+          curl -fsS https://scoutly.jodyys.web.id/api/health
+        '''
+      }
+    }
+  }
+}`
             },
             {
-                name: 'prometheus.yml',
-                code: `global:
-  scrape_interval: 15s
-  evaluation_interval: 15s
+                name: 'vault.hcl',
+                code: `ui            = true
+disable_mlock = true
 
-scrape_configs:
-  - job_name: 'prometheus-core'
-    static_configs:
-      - targets: ['localhost:9090']
+storage "raft" {
+  path    = "/vault/file"
+  node_id = "vps-node-1"
+}
 
-  - job_name: 'k3s-node-exporter'
-    static_configs:
-      - targets: ['node-exporter.monitoring.svc:9100']
-        labels:
-          cluster: 'k3s-lab'
-          env: 'production'`
+listener "tcp" {
+  address     = "0.0.0.0:8200" # Host-bound strictly to 127.0.0.1:8200
+  tls_disable = 1
+}`
+            }
+        ]
+    },
+    melodi: {
+        title: 'PRJ_03 // MELODI — HARDENED CONTAINER & CI/CD SPEC',
+        files: [
+            {
+                name: 'Dockerfile',
+                code: `FROM node:22-alpine AS runner
+ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
+# Strip npm/npx/yarn/corepack from runtime image -> 0 CRITICAL CVEs on Trivy
+RUN apk upgrade --no-cache \\
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* \\
+ && addgroup -S nextjs && adduser -S nextjs -G nextjs
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+USER nextjs
+EXPOSE 3000
+CMD ["node", "server.js"]`
+            },
+            {
+                name: 'Jenkinsfile',
+                code: `stage('4. Build with Vault AppRole Secrets') {
+  steps {
+    sh '''
+      /opt/scripts/vault-pull-env.sh melodi
+      set -a && . /dev/shm/vault-env/melodi.env && set +a
+      docker build \\
+        --build-arg NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" \\
+        --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY="$NEXT_PUBLIC_SUPABASE_ANON_KEY" \\
+        -t jodyys/melodi-web:latest /opt/apps/melodi
+    '''
+  }
+}`
+            }
+        ]
+    },
+    soulmaps: {
+        title: 'PRJ_04 // SOULMAPS — ZERO-RAM CADDY EDGE SPEC',
+        files: [
+            {
+                name: 'Jenkinsfile',
+                code: `pipeline {
+  agent any
+  stages {
+    stage('1-2. Semgrep SAST & SonarCloud (0/0/0 A/A/A/A)') {
+      steps {
+        sh '''
+          docker run --rm -v /opt/apps/soulmaps:/src -w /src semgrep/semgrep:latest \\
+            semgrep scan --config p/owasp-top-ten --config p/secrets --severity ERROR --error --quiet
+          SONAR_TOKEN="$(/opt/scripts/vault-get-sonar-token.sh)"
+          docker run --rm -v /opt/apps/soulmaps:/usr/src -e SONAR_TOKEN="$SONAR_TOKEN" \\
+            sonarsource/sonar-scanner-cli:latest -Dsonar.host.url=https://sonarcloud.io -Dsonar.qualitygate.wait=true
+        '''
+      }
+    }
+    stage('3-4. Build Static Dist & Health Check') {
+      steps {
+        sh '''
+          docker run --rm -v /opt/apps/soulmaps:/app -w /app/web node:22-alpine sh -c "npm ci && npm run build && rm -rf node_modules"
+          curl -fsSI https://soulmaps.jodyys.web.id
+        '''
+      }
+    }
+  }
+}`
+            },
+            {
+                name: 'Caddyfile',
+                code: `soulmaps.jodyys.web.id {
+    root * /srv/soulmaps
+    encode zstd gzip
+    file_server
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+    }
+}`
             }
         ]
     },
