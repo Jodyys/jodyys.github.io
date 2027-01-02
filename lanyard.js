@@ -845,12 +845,16 @@ import * as THREE from './vendor/three.module.min.js';
         nodes[0].copy(anchor);
         for (let i = 1; i <= NODES; i++) {
             nodes[i].copy(nodes[i - 1]);
-            if (withIntroDrop) nodes[i].x += sim.rest;
-            else nodes[i].y -= sim.rest;
+            if (withIntroDrop) {
+                nodes[i].x += sim.rest * 0.36;
+                nodes[i].y -= sim.rest * 0.88;
+            } else {
+                nodes[i].y -= sim.rest;
+            }
         }
         body.quaternion.identity();
         if (withIntroDrop) {
-            body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+            body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 6.5);
         }
         body.hang.set(0, HANG_Y, 0);
         const arm = scratch.a.copy(body.hang).applyQuaternion(body.quaternion);
@@ -860,8 +864,8 @@ import * as THREE from './vendor/three.module.min.js';
         body.velocity.set(0, 0, 0);
         body.angular.set(0, 0, 0);
         if (withIntroDrop) {
-            body.velocity.set(-4.5, -1.5, 0);
-            body.angular.z = -5.5;
+            body.velocity.set(-1.3, -0.35, 0);
+            body.angular.set(0, 1.4, -1.1);
         }
         for (let i = 0; i <= NODES; i++) {
             previous[i].copy(nodes[i]);
