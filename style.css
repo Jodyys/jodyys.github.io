@@ -3159,5 +3159,35 @@ html {
                 transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Keep CI/CD pipeline steps in a single crisp straight horizontal line */
+.pipeline-steps {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+}
+
+.pipeline-steps::-webkit-scrollbar {
+    display: none;
+}
+
+.pipe-item {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.pipe-step {
+    white-space: nowrap;
+    font-size: 0.72rem;
+    padding: 4px 8px;
+}
+
+
 
 
