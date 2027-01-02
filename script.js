@@ -31,7 +31,7 @@ syncThemeUI();
 themeToggle?.addEventListener('click', toggleTheme);
 
 // ==========================================================================
-// 1. BILINGUAL LANGUAGE TOGGLE (EN / ID — PERSISTENT)
+// 1. BILINGUAL LANGUAGE TOGGLE (EN / ID - PERSISTENT)
 // ==========================================================================
 const langToggle = document.getElementById('langToggle');
 const langLabel = document.getElementById('langLabel');
@@ -82,7 +82,7 @@ const i18nID = {
         sec_prj_sub: '// LAB PIPELINE CI/CD, DEVSECOPS & K8S',
         prj1_sub: 'Password Manager E2EE Zero-Knowledge & Pipeline DevSecOps',
         prj2_sub: 'Asisten Pencari Kerja AI, IMAP Autopilot & Bot Telegram 2-Arah',
-        prj3_sub: 'Aplikasi Keuangan Pasangan & Container Hardening Otomatis',
+        prj3_sub: 'Aplikasi Keuangan Pasangan & Pengiriman Docker Otomatis',
         prj4_sub: 'Aplikasi Mobile Pendamping Lokasi & Static Edge 0 MB RAM',
         sec_edu_sub: '// PENDIDIKAN, BOOTCAMP & SERTIFIKASI RESMI',
         edu_tag_deg: 'PENDIDIKAN',
@@ -95,9 +95,9 @@ const i18nID = {
         footer_status: 'STATUS: TERBUKA UNTUK POSISI DEVOPS & CLOUD ENGINEER'
     },
     html: {
-        hero_desc: 'Halo, saya <strong>Devin Jodiyudanto</strong> — membangun infrastruktur cloud yang andal, mengotomasi deployment CI/CD, dan menjaga sistem production tetap stabil.',
+        hero_desc: 'Halo, saya <strong>Devin Jodiyudanto</strong>, membangun infrastruktur cloud yang andal, mengotomasi deployment CI/CD, dan menjaga sistem production tetap stabil.',
         about_p1: 'Saya seorang <strong>DevOps Engineer</strong> dengan <strong>pengalaman hands-on 1+ tahun</strong> mengelola cluster <strong>Kubernetes</strong> production (GKE, EKS, TKE), membangun <strong>pipeline CI/CD</strong>, dan mengotomasi infrastruktur cloud.',
-        about_p2: 'Saya fokus pada <strong>kontainerisasi, DevSecOps, dan observability</strong>—menggunakan Docker, Azure DevOps, Jenkins, Terraform, Ansible, Prometheus, dan Grafana agar proses deployment tetap cepat, aman, dan andal.',
+        about_p2: 'Saya fokus pada <strong>kontainerisasi, DevSecOps, dan observability</strong>, menggunakan Docker, Azure DevOps, Jenkins, Terraform, Ansible, Prometheus, dan Grafana agar proses deployment tetap cepat, aman, dan andal.',
         exp1_b1: 'Mendukung dan memelihara cluster Kubernetes production lintas environment <strong>GKE, EKS, dan TKE</strong>.',
         exp1_b2: 'Mengelola dan memelihara pipeline CI/CD <strong>Azure DevOps</strong> untuk mendukung proses deployment dan rilis aplikasi.',
         exp1_b3: 'Berkolaborasi dengan tim Developer, QA, DBA, dan Infrastruktur untuk troubleshooting deployment, koordinasi rilis, dan menjaga ketersediaan aplikasi.',
@@ -113,7 +113,7 @@ const i18nID = {
         prj1_b3: 'Menghilangkan 100% file <code>.env</code> plaintext di disk dengan memigrasikan secret ke <strong>HashiCorp Vault</strong> berbasis role access policy, injeksi secret saat runtime, dan build Android APK otomatis.',
         prj2_b1: 'Membangun asisten karier AI otomatis (<strong>Next.js 16, TypeScript, PostgreSQL</strong>) dengan multi-LLM failover (Groq → Gemini → OpenRouter), kolektor IMAP read-only, dan ekspor PDF ATS 1-klik.',
         prj2_b2: 'Mengintegrasikan <strong>Bot Telegram 2-Arah</strong> yang mengirim skor kecocokan AI + gap dengan tombol aksi cepat, serta <strong>Android APK</strong> auto-update via GitHub Actions.',
-        prj2_b3: 'Deploy melalui <strong>Jenkins DevSecOps 7-tahap</strong> dengan runner Alpine ter-hardening, manajemen secret <strong>HashiCorp Vault</strong>, migrasi DB otomatis, dan rating <strong>SonarCloud A/A/A/A</strong>.',
+        prj2_b3: 'Deploy melalui <strong>Jenkins DevSecOps 7-tahap</strong> dengan image Alpine minimal, manajemen secret <strong>HashiCorp Vault</strong>, migrasi DB otomatis, dan rating <strong>SonarCloud A/A/A/A</strong>.',
         prj3_b1: 'Merilis pencatat keuangan pasangan real-time (<strong>Next.js 15, Supabase, Android WebView APK</strong>) di balik <strong>Caddy Auto-HTTPS</strong> dengan security header ketat dan limit RAM 512MB.',
         prj3_b2: 'Menutup 6 CVE CRITICAL dengan upgrade Next.js dan membersihkan package manager dari image production Alpine, lulus <strong>Trivy strict CRITICAL gate</strong> &amp; <strong>SonarCloud A/A/A/A</strong>.',
         prj3_b3: 'Mengotomasi build di <strong>Jenkins</strong> yang menarik kredensial Supabase dinamis dari <strong>HashiCorp Vault</strong> lengkap dengan auto-rollback health check &amp; notifikasi Telegram.',
@@ -405,7 +405,7 @@ const specCopyLabel = document.getElementById('specCopyLabel');
 
 const projectSpecs = {
     mypocket: {
-        title: 'PRJ_01 // MYPOCKET — DEVSECOPS PIPELINE & VAULT SPEC',
+        title: 'PRJ_01 // MYPOCKET - DEVSECOPS PIPELINE & VAULT SPEC',
         files: [
             {
                 name: 'Jenkinsfile',
@@ -464,7 +464,7 @@ curl -fsS -H "X-Vault-Token: $VTOKEN" http://127.0.0.1:8200/v1/secret/data/mypoc
         ]
     },
     scoutly: {
-        title: 'PRJ_02 // SCOUTLY — AI AUTOPILOT & VAULT SPEC',
+        title: 'PRJ_02 // SCOUTLY - AI AUTOPILOT & VAULT SPEC',
         files: [
             {
                 name: 'Jenkinsfile',
@@ -485,7 +485,7 @@ curl -fsS -H "X-Vault-Token: $VTOKEN" http://127.0.0.1:8200/v1/secret/data/mypoc
         '''
       }
     }
-    stage('4-5. Hardened Docker Build & Trivy 0-CRITICAL Gate') {
+    stage('4-5. Minimal Alpine Docker Build & Trivy 0-CRITICAL Gate') {
       steps {
         sh '''
           docker build -f apps/web/Dockerfile -t jodyys/scoutly-web:latest .
@@ -524,7 +524,7 @@ listener "tcp" {
         ]
     },
     melodi: {
-        title: 'PRJ_03 // MELODI — HARDENED CONTAINER & CI/CD SPEC',
+        title: 'PRJ_03 // MELODI - DOCKER & CI/CD SPEC',
         files: [
             {
                 name: 'Dockerfile',
@@ -559,7 +559,7 @@ CMD ["node", "server.js"]`
         ]
     },
     soulmaps: {
-        title: 'PRJ_04 // SOULMAPS — ZERO-RAM CADDY EDGE SPEC',
+        title: 'PRJ_04 // SOULMAPS - STATIC CADDY EDGE SPEC',
         files: [
             {
                 name: 'Jenkinsfile',
@@ -816,8 +816,8 @@ const k8sArchLayers = {
     workloads: {
         kind: 'KIND: Deployment & ClusterIP Service',
         cmd: '$ kubectl rollout status deployment/core-api -n production',
-        en: 'Maintaining high-availability Pod replicas across GKE, EKS, and TKE—executing zero-downtime rolling updates and resolving CrashLoopBackOff, ImagePullBackOff, and OOMKilled incidents using kubectl debug and ExternalSecret syncs.',
-        id: 'Menjaga ketersediaan tinggi replika Pod di GKE, EKS, dan TKE—mengeksekusi rolling update zero-downtime serta menangani insiden CrashLoopBackOff, ImagePullBackOff, dan OOMKilled menggunakan kubectl debug dan sinkronisasi ExternalSecret.'
+        en: 'Maintaining high-availability Pod replicas across GKE, EKS, and TKE, executing zero-downtime rolling updates and resolving CrashLoopBackOff, ImagePullBackOff, and OOMKilled incidents using kubectl debug and ExternalSecret syncs.',
+        id: 'Menjaga ketersediaan tinggi replika Pod di GKE, EKS, dan TKE, mengeksekusi rolling update zero-downtime serta menangani insiden CrashLoopBackOff, ImagePullBackOff, dan OOMKilled menggunakan kubectl debug dan sinkronisasi ExternalSecret.'
     },
     secrets: {
         kind: 'KIND: ConfigMap & ExternalSecret (Azure Key Vault)',
@@ -828,8 +828,8 @@ const k8sArchLayers = {
     telemetry: {
         kind: 'STACK: Prometheus, Node Exporter, cAdvisor & Grafana',
         cmd: '$ kubectl top nodes && kubectl top pods -n production',
-        en: 'Scraping node and container telemetry using Prometheus, Node Exporter, and cAdvisor—paired with custom Grafana threshold alerts and Kibana centralized log analytics.',
-        id: 'Mengumpulkan metrik node dan kontainer menggunakan Prometheus, Node Exporter, dan cAdvisor—dipadukan dengan alerting ambang batas kustom di Grafana serta analitik log Kibana.'
+        en: 'Scraping node and container telemetry using Prometheus, Node Exporter, and cAdvisor, paired with custom Grafana threshold alerts and Kibana centralized log analytics.',
+        id: 'Mengumpulkan metrik node dan kontainer menggunakan Prometheus, Node Exporter, dan cAdvisor, dipadukan dengan alerting ambang batas kustom di Grafana serta analitik log Kibana.'
     }
 };
 
